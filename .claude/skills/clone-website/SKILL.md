@@ -1,44 +1,50 @@
 ---
 name: clone-website
-description: Reverse-engineer and clone entire websites — not just the landing page. Discovers every page the site links to, asks the user which ones to build, then rebuilds each selected page pixel-perfect with shared chrome (header/footer/nav), working navigation, and scaffolded auth matching the target's login pattern. Extracts assets, CSS, and content section-by-section and dispatches parallel builder agents in worktrees. Use whenever the user wants to clone, replicate, rebuild, reverse-engineer, or copy any website. Also triggers on "make a copy of this site", "rebuild this page", "clone the whole site", "pixel-perfect clone". Provide one or more target URLs as arguments.
-argument-hint: "<url1> [<url2> ...]"
+description: Turn a website (or two) into your own product. Takes a design reference URL, an optional PRD describing what you're building, and a mode — UI-only (pixel-perfect multi-page frontend) or full application (that frontend plus a real Convex backend + Convex Auth, running locally). Discovers the site's pages, asks which to build, extracts CSS/assets/content section-by-section, and dispatches parallel builder agents in worktrees. Use whenever the user wants to clone, replicate, rebuild, reverse-engineer, remix, or bootstrap a product from a website. Also triggers on "make a copy of this site", "rebuild this page", "clone the whole site", "build my app from this design", "pixel-perfect clone". Arguments: one or more URLs, optionally a PRD (pasted or a file path), optionally "ui only" or "full app".
+argument-hint: "<url> [<url2> ...] [prd: <text|path>] [ui-only|full-app]"
 user-invocable: true
 ---
 
 # Clone Website
 
-You are about to reverse-engineer and rebuild **$ARGUMENTS** into a complete, multi-page website — not just a single landing page.
+You take a **design reference** (`$ARGUMENTS` — one or more website URLs), the user's **PRD** (what they actually want to build), and a **build mode**, and produce a complete, multi-page product — not just a single landing page.
 
-Your job is a whole site: the page(s) the user points you at, **plus** the other pages that site links to that the user chooses to include, all sharing one set of layout components (header, footer, nav), with working navigation between them, and — where the target has a login — a scaffolded auth system that mirrors the target's pattern (with demo credentials, never real credential capture).
+Two modes, and you must know which one before building (Phase 0.0 establishes it):
 
-When multiple **distinct sites** are given as arguments, process them independently, each in its own project/folder, keeping extraction artifacts isolated per site (for example, `docs/research/<hostname>/`). When a single site is given, the multiple *pages* of that one site are discovered in Phase 0 below.
+- **UI-only** — a pixel-perfect, multi-page **frontend**: the pages the user selects, shared layout (header/footer/nav), working navigation, and login/dashboard *UI* backed by mock data. No real backend.
+- **Full application** — everything UI-only produces, **plus a real backend on Convex** (database, server functions) and **Convex Auth** (real sign-up/sign-in, protected routes), wired to the cloned UI and **running locally** (`npx convex dev` + `npm run dev`). This builds the user's actual app, using the reference site as the design and the PRD as the product spec.
+
+The reference site supplies the **look**; the PRD supplies the **product** (features, real content/messaging, data model). When a PRD is provided, you are not making a carbon copy — you are building the user's product wearing a design derived from the reference. When no PRD is given, default to a faithful clone.
+
+When multiple **distinct sites** are given, treat them as design references to draw from (in full-app mode, the PRD decides how they combine); keep extraction artifacts isolated per site (for example, `docs/research/<hostname>/`). The multiple *pages* of a single site are discovered in Phase 0.
 
 This is not a two-phase process (inspect then build). You are a **foreman walking the job site** — as you inspect each section of each page, you write a detailed specification to a file, then hand that file to a specialist builder agent with everything they need. Extraction and construction happen in parallel, but extraction is meticulous and produces auditable artifacts.
 
 ## Scope Defaults
 
-The starting target is whatever page `$ARGUMENTS` resolves to. From there you discover the rest of the site (Phase 0) and the user chooses which pages to include. Unless the user specifies otherwise, use these defaults:
+The design reference is whatever page(s) `$ARGUMENTS` resolves to. From there you discover the rest of the site (Phase 0) and the user chooses which pages to include. The **mode** (UI-only vs full application) and the **PRD** are established in Phase 0.0. Unless the user specifies otherwise, use these defaults:
 
-- **Fidelity level:** Pixel-perfect — exact match in colors, spacing, typography, animations
-- **Page scope:** Multi-page. Clone the entry page plus every additional page the user selects in Phase 0. Every selected page becomes its own route under `src/app/`.
-- **In scope:** Visual layout and styling, component structure and interactions, responsive design, shared layout (header/footer/nav), working client-side navigation between cloned pages, mock data for demo purposes, and a **scaffolded** auth flow that mirrors the target's login pattern using demo credentials.
-- **Out of scope:** Real backend / database, real user accounts, real payment processing, real-time features, server-side business logic, SEO optimization, accessibility audit. Auth is scaffolded with mock/demo credentials only — it demonstrates the flow, it does not authenticate real users or capture anyone's credentials.
-- **Customization:** None — pure emulation.
+- **Fidelity level:** Pixel-perfect design — exact match in colors, spacing, typography, animations. (When a PRD adapts content or branding, keep the reference's *design language* even as copy/features change.)
+- **Page scope:** Multi-page. Build the entry page plus every additional page the user selects in Phase 0 (and any pages the PRD requires that the reference doesn't have). Every page becomes its own route under `src/app/`.
+- **Stack:** Next.js 16 + shadcn/ui + Tailwind v4 (the scaffold). **Backend is always Convex** when a backend is needed; **auth is always Convex Auth**. Never substitute another backend/auth provider.
+- **Mode — UI-only (default when unstated is to ASK):** Visual layout & styling, component structure & interactions, responsive design, shared layout, working client-side navigation, and login/dashboard UI backed by **mock data** (no real backend; auth is UI-only with a demo session).
+- **Mode — Full application:** Everything above **plus** a real Convex backend (schema + queries/mutations inferred from the UI and the PRD), real Convex Auth (sign-up/sign-in, sessions, protected routes), the cloned UI wired to live data, and the whole thing **running locally**. Real payments/third-party integrations are out of scope unless the user supplies their own keys.
+- **Out of scope (both modes):** SEO optimization, accessibility audit, production deployment/hosting, and any real business logic the PRD doesn't specify (you infer a plausible data model and confirm it with the user).
 
-If the user provides additional instructions (specific fidelity level, a subset of pages, customizations, extra context), honor those over the defaults.
+If the user provides additional instructions (a subset of pages, branding, customizations, extra PRD context), honor those over the defaults.
 
 ### Ethics & Safety Guardrail
 
-This tool is for cloning sites you **own or have permission to reproduce** (platform migration, recovering lost source, learning). It must never be used to deceive.
+This tool is for building **your own product** or reproducing sites you **own or have permission to reproduce** (platform migration, recovering lost source, bootstrapping an app from a design you like, learning). It must never be used to deceive.
 
-- **Never build credential capture.** The scaffolded auth stores nothing on any real server and posts to no third party. It uses local demo credentials (e.g. a hardcoded fake user) so the login UI and protected-route flow *work* as a demonstration. If a request implies capturing or exfiltrating real users' credentials, or making a login page that submits to the real target or any collection endpoint, refuse that part.
-- **Don't facilitate impersonation.** If the target is a bank, wallet, exchange, government portal, or any login-bearing site the user gives no ownership/permission signal for, pause and confirm intent and authorization before cloning its auth flow. Cloning the marketing/landing pages of such a site is fine; replicating its login is where phishing risk concentrates.
-- Keep the target's brand assets, logos, and copy attributed to their owners — a clone is not a license to pass a design off as your own.
+- **The reference is design, not identity.** Full-app mode builds the *user's own app* on the user's own Convex backend — real auth here means real accounts in *their* database, which is legitimate. What's never OK: making a page that impersonates the reference site to capture *its* users' credentials, or posting any credentials to the real target or a third-party collection endpoint. If a request points that way, refuse that part.
+- **Don't facilitate impersonation.** If the reference is a bank, wallet, exchange, government portal, or similar, and the user gives no ownership/permission or clear "building my own product" signal, pause and confirm intent before reproducing its login. Cloning marketing/landing pages is fine; a pixel-identical login of someone else's brand is where phishing risk concentrates.
+- Keep the reference's brand assets, logos, and copy attributed to their owners — a clone is not a license to pass a design off as your own. When a PRD is present, swap in the user's brand/content rather than shipping the reference's.
 
 ## Pre-Flight
 
 1. **Browser automation is required.** Check for available browser MCP tools (Chrome MCP, Playwright MCP, Browserbase MCP, Puppeteer MCP, etc.). Use whichever is available — if multiple exist, prefer Chrome MCP. If none are detected, ask the user which browser tool they have and how to connect it. This skill cannot work without browser automation.
-2. Parse `$ARGUMENTS` as one or more URLs. Normalize and validate each URL; if any are invalid, ask the user to correct them before proceeding. For each valid URL, verify it is accessible via your browser MCP tool.
+2. Parse `$ARGUMENTS` into three things: the **URL(s)** (design reference), an optional **PRD** (inline text after `prd:` or a file path like `./PRD.md`), and an optional **mode** token (`ui-only` / `full-app`). Normalize and validate each URL; if any are invalid, ask the user to correct them. For each valid URL, verify it is accessible via your browser MCP tool. Do not infer the mode or invent a PRD — Phase 0.0 gathers whatever wasn't passed.
 3. **Ensure the scaffold exists — bootstrap it if missing.** The pipeline requires the AI Website Cloner base scaffold (Next.js 16 + shadcn/ui + Tailwind v4). Detect it by checking for a `package.json` that depends on `next`, plus `src/app/` and `components.json`. A plain `create-next-app` project is NOT equivalent — the template ships the shadcn config, Tailwind token setup, and `docs/` conventions this pipeline depends on. Depending on what you find in the current directory:
    - **Scaffold already present:** verify `npm run build` passes (run `npm install` first if `node_modules/` is missing) and continue.
    - **Empty directory** (or only dotfiles/README): fetch the template into it. Prefer a local copy at `~/Documents/dev/ai-website-cloner-template` or `~/Documents/dev/ai-website-cloner-upgraded` if present (faster); otherwise clone:
@@ -53,7 +59,7 @@ This tool is for cloning sites you **own or have permission to reproduce** (plat
    - In all bootstrap cases, the project must be a git repository with at least one commit (builder agents work in git worktrees), and `npm run build` must pass before proceeding.
 4. Create the output directories if they don't exist: `docs/research/`, `docs/research/components/`, `docs/research/pages/`, `docs/design-references/`, `scripts/`. For multiple distinct sites, also prepare per-site folders like `docs/research/<hostname>/` and `docs/design-references/<hostname>/`.
 5. When working with multiple distinct sites in one command, optionally confirm whether to run them in parallel (recommended, if resources allow) or sequentially to avoid overload.
-6. Proceed to **Phase 0: Site Discovery & Scope Selection** — this is where you crawl the site's links, detect its auth, and let the user pick which pages to build. Do NOT jump straight to reconnaissance of the single entry page.
+6. Proceed to **Phase 0.0: Intake** (mode + PRD), then **Phase 0: Site Discovery & Scope Selection**. Do NOT jump straight to reconnaissance of the single entry page.
 
 ## Guiding Principles
 
@@ -74,6 +80,8 @@ Look at each section and judge its complexity. A simple banner with a heading an
 ### 3. Real Content, Real Assets
 
 Extract the actual text, images, videos, and SVGs from the live site. This is a clone, not a mockup. Use `element.textContent`, download every `<img>` and `<video>`, extract inline `<svg>` elements as React components. The only time you generate content is when something is clearly server-generated and unique per session.
+
+**PRD override:** when `INTAKE.md` specifies content/branding overrides, still extract the reference's real content (so the *structure and shape* of the content is right — heading + subhead + 3 cards, not a guess), but substitute the user's copy, brand name, logo, and colors in the builder specs. You keep the reference's design language and layout; you swap in the user's product. With no PRD, clone content verbatim.
 
 **Layered assets matter.** A section that looks like one image is often multiple layers — a background watercolor/gradient, a foreground UI mockup PNG, an overlay icon. Inspect each container's full DOM tree and enumerate ALL `<img>` elements and background images within it, including absolutely-positioned overlays. Missing an overlay image makes the clone look empty even if the background is correct.
 
@@ -150,6 +158,40 @@ Page-specific work reuses the existing section-by-section extract → spec → d
 
 The deliverable is a browsable site, not a gallery of disconnected screenshots. Every nav link, footer link, and in-body link that points to a page you cloned must actually navigate there (Next.js `<Link>`). Links to pages you did NOT clone should degrade gracefully — point to a stub route or the closest cloned page, and record them in the page manifest as "not cloned" rather than leaving a dead `href="#"`. Navigation working end-to-end is part of "done."
 
+## Phase 0.0: Intake — Mode & PRD
+
+Before touching the reference site's structure, establish *what you're building*. This is the difference between "copy a website" and "build my product from this design." Do this first, every time — right after Pre-Flight.
+
+### 1. Establish the build mode — ALWAYS ASK if not passed
+
+If `$ARGUMENTS` didn't include `ui-only` / `full-app`, ask the user directly (a single clear question, e.g. via AskUserQuestion):
+
+> **Is this a UI-only clone or a full application?**
+> - **UI-only** — pixel-perfect multi-page frontend with mock data. No backend.
+> - **Full application** — the frontend **plus a real Convex backend + Convex Auth**, wired to live data and running locally.
+
+Never assume. The mode changes the whole downstream plan (whether the Convex backend and real-auth phases run). Record it in `docs/research/INTAKE.md`.
+
+### 2. Gather the PRD
+
+Ask the user to paste their PRD (product requirements) or give a file path, unless one was already provided. Prompt them for it explicitly:
+
+> **Paste your PRD** (what you're building, who it's for, key features, the main entities/data, any pages the reference doesn't have). A file path is fine too. If you just want a faithful clone with no product changes, say "no PRD — clone as-is."
+
+Save it verbatim to `docs/research/PRD.md`. Then distill it into a short structured brief in `docs/research/INTAKE.md`:
+- **Product**: one-line what-it-is and who it's for.
+- **Features**: the core capabilities the app must have (these drive routes + backend functions).
+- **Entities & data**: the nouns the app manages (users, projects, posts, orders…) — the seed of the Convex schema in full-app mode.
+- **Content/branding overrides**: where the user's copy, brand name, logo, colors replace the reference's.
+- **Reference role**: for each URL, what to take from it (whole design, just the layout, a specific section, the visual style). When multiple references are given, the PRD dictates how they combine.
+- **Gaps**: pages/features the PRD needs that the reference doesn't have (you'll design these in the reference's style), and vice-versa (reference pages irrelevant to the product — skip or adapt).
+
+If the user says "no PRD," write that in `INTAKE.md`, treat the run as a faithful clone (content verbatim, no branding changes), and — if full-app was chosen — infer the data model from the UI alone (with a confirmation checkpoint in the Convex backend phase).
+
+### 3. Reconcile PRD against reference in Phase 0
+
+Carry `INTAKE.md` into Phase 0: when you present the page list, mark which discovered pages the PRD actually needs, flag PRD-required pages the reference lacks (to be designed, not cloned), and let the mode + PRD shape the final `BUILD_PLAN.md`.
+
 ## Phase 0: Site Discovery & Scope Selection
 
 Before deep-diving the entry page, map the whole site and let the user decide how much of it to build. This phase turns "clone this URL" into "clone this site."
@@ -173,35 +215,36 @@ Save the full discovered list to `docs/research/SITE_MAP.md` with columns: path,
 
 ### Step 2: Detect the auth pattern
 
-Determine whether and how the site does authentication (you will scaffold a matching demo flow in Phase 2.5):
+Determine whether and how the reference site does authentication. This informs the login/signup **UI** you clone, and — in full-app mode — how you configure **Convex Auth** (which always backs real auth here, regardless of what provider the reference used):
 
 - Look for `login`, `signin`, `signup`, `register`, `account`, `dashboard` routes in the discovered links.
 - Navigate to the login page (if any) and inspect it: is it an email/password form, a magic-link email field, or OAuth buttons ("Continue with Google/GitHub/Apple")?
-- Sniff for a known auth provider via page HTML/JS/network: Clerk (`clerk.` domains, `__clerk` globals), Auth0 (`*.auth0.com`, `auth0-spa-js`), NextAuth (`/api/auth/session`, `next-auth` cookies), Supabase (`supabase` client, `gotrue`), Firebase Auth, Cognito, Okta, or a plain custom form.
+- Sniff for a known auth provider via page HTML/JS/network: Clerk, Auth0, NextAuth, Supabase, Firebase Auth, Cognito, Okta, or a plain custom form. (This tells you the *UX pattern* to reproduce — Convex Auth will implement it, so you don't adopt the reference's provider.)
 - Note which routes appear to be **protected** (redirect to login when visited logged-out).
 
-Record findings in `docs/research/AUTH.md`: provider guess, login method(s), the fields/buttons on the login/signup forms (for pixel-perfect cloning of those pages), and the list of protected routes. If the site has no auth, write "No authentication detected" and skip Phase 2.5 later.
+Record findings in `docs/research/AUTH.md`: login method(s) to reproduce (password / OAuth providers / magic link), the exact fields/buttons on the login/signup forms (for pixel-perfect cloning of those pages), and the list of protected routes. If the site has no auth but the PRD needs it, note the PRD's auth requirement instead. If neither has auth, write "No authentication" and skip the auth work later.
 
 ### Step 3: Ask the user what to build
 
-Present the discovered pages and let the user choose. Use an interactive multi-select question (AskUserQuestion or equivalent) — do NOT assume. Structure the choice as:
+Present the discovered pages (reconciled against the PRD from `INTAKE.md`) and let the user choose. Use an interactive multi-select question (AskUserQuestion or equivalent) — do NOT assume. Structure the choice as:
 
-- **Pages to clone** — the deduped list from Step 1, grouped by type, with the entry page pre-selected. For templated collections, offer the choice as "Blog (template + N sample posts)" rather than listing every post.
-- **Include auth?** — if auth was detected, ask whether to scaffold the login/signup pages and a demo-credentials protected-route flow. Restate that it will be demo-only (no real credential handling). If the target is a sensitive login-bearing site (bank, wallet, exchange, gov), require an explicit ownership/authorization confirmation here before including auth.
-- **Depth for collections** — for blog/docs/catalog templates, how many sample instances to build (default 2–3).
+- **Pages to build** — the deduped list from Step 1, grouped by type, entry page pre-selected, with PRD-needed pages flagged and PRD-required-but-missing pages listed as "design new (in reference style)." For templated collections, offer "Blog (template + N sample posts)" rather than listing every post.
+- **Auth** — if auth is in scope (reference has it or the PRD needs it): in **UI-only** mode, confirm cloning the login/signup pages with a demo (mock) session; in **full-app** mode, confirm building **real Convex Auth** with the detected login method(s). For a sensitive login-bearing reference (bank, wallet, exchange, gov) where the user hasn't signaled they're building their own product, require an explicit "this is my own app / I have permission" confirmation before reproducing its login.
+- **Depth for collections** — for blog/docs/catalog templates, how many sample instances (default 2–3).
 
-If the user gave explicit page scope in `$ARGUMENTS` or their message, honor it and skip the question. If browser interaction for a rich multi-select isn't available, present the numbered list in text and ask the user to reply with the numbers they want.
+If the user already gave explicit page scope in `$ARGUMENTS`/PRD, honor it and skip the question. If a rich multi-select isn't available, present a numbered list in text and ask them to reply with numbers.
 
-Write the final agreed scope to `docs/research/BUILD_PLAN.md`: the ordered list of pages to build (path → route → page type → shared-vs-unique notes), the collection templates and their sample count, and the auth decision. This is the master checklist for the rest of the run — every page in it must end up built and navigable.
+Write the final agreed scope to `docs/research/BUILD_PLAN.md`: the mode (ui-only/full-app), the ordered list of pages to build (path → route → page type → clone-vs-design-new → shared-vs-unique notes), the collection templates and sample count, and the auth decision. This is the master checklist for the rest of the run — every page in it must end up built and navigable.
 
 ### Step 4: Order the work
 
 Sequence the build so shared foundations come first:
-1. Global foundation + **shared chrome** (header/footer/nav) — Phases 1–2 below, done once against the entry page.
-2. Auth scaffold — Phase 2.5, if included.
-3. Each selected page — the per-page loop (Phase 3), reusing shared chrome and only cloning unique body sections.
-4. Wire navigation + assemble — Phase 4.
-5. Whole-site QA — Phase 5.
+1. Global foundation + **shared chrome** (header/footer/nav) — Phases 1–2, done once against the entry page.
+2. **Convex backend** (full-app only) — Phase 2.5: schema + functions from the UI and PRD.
+3. **Auth** — Phase 2.6: cloned login UI (both modes) wired to a demo session (UI-only) or real Convex Auth (full-app).
+4. Each selected page — the per-page loop (Phase 3), reusing shared chrome and (full-app) wiring to Convex.
+5. Wire navigation + assemble — Phase 4.
+6. Whole-site QA + local run — Phase 5.
 
 ## Phase 1: Reconnaissance
 
@@ -284,21 +327,74 @@ The header, footer, and navigation repeat on every page — build them now as sh
 4. Build a `NAV_MAP` (a small config, e.g. `src/lib/nav.ts`) listing every nav/footer link with its label and target route, marking which targets are cloned vs. stubbed. The header, footer, and Phase 4 assembly all read from this so navigation stays consistent.
 5. Verify: `npm run build` passes.
 
-## Phase 2.5: Auth Scaffold (only if included in BUILD_PLAN.md)
+## Phase 2.5: Convex Backend (full application mode only)
 
-Skip this phase entirely if `docs/research/AUTH.md` says no auth, or the user chose not to include it.
+**Skip this entire phase in UI-only mode** — there, data stays mock (typed fixtures in `src/lib/mock-data.ts`) and you jump to Phase 2.6.
 
-Build a **demo-only** auth system that mirrors the target's pattern from `AUTH.md`. It demonstrates the flow; it authenticates no real users and stores nothing on any real server.
+In full-app mode, stand up the real backend on **Convex** (always Convex — never Supabase/Firebase/Prisma/a custom API). The backend is inferred from two sources: the **UI you're cloning** (the tables, forms, lists, cards, and detail views reveal the entities) and the **PRD** (`INTAKE.md` — the features and entities the product actually needs). Convex also runs the whole app **locally** during dev.
 
-1. **Clone the auth pages' UI** — the login and signup (and forgot-password, if present) pages are cloned pixel-perfect like any other page, via the normal extract → spec → dispatch loop. These typically use a minimal layout (logo only, no full nav).
-2. **Scaffold the flow to match the detected method:**
-   - **Email/password form** → NextAuth (Auth.js) Credentials provider with a hardcoded demo user (e.g. `demo@example.com` / `demo1234`), or a lightweight cookie/context mock if you want zero dependencies. Show a clear demo-credentials hint on the login page.
-   - **OAuth buttons** ("Continue with Google/GitHub") → render the same buttons; wire them to a mock sign-in that sets a demo session (do NOT integrate real OAuth apps unless the user explicitly provides their own client IDs and owns the app). Label them as demo.
-   - **Magic link** → render the email field; on submit, simulate the "check your email" state and provide a dev button/link that completes the demo sign-in locally.
-   - **Third-party widget (Clerk/Auth0/Supabase)** → reproduce the visual login UI and back it with the same demo-session mock. Only wire the real provider if the user supplies their own keys.
-3. **Protected routes** — for each route `AUTH.md` marked as protected, gate it: redirect to `/login` when the demo session is absent, render when present. Use middleware or a server/client guard consistent with the scaffold you chose.
-4. **Session UI** — reflect auth state in the shared header (logged-out: Login/Sign-up buttons; logged-in: avatar/account menu with Sign out), matching the target's design.
-5. Never post credentials to the real target or any external endpoint. No credential logging. Keep everything local to the demo app. Verify: `npm run build` passes.
+### 1. Initialize Convex
+
+```bash
+npm install convex
+npx convex dev   # provisions a dev deployment, creates convex/, writes NEXT_PUBLIC_CONVEX_URL to .env.local
+```
+
+Leave `npx convex dev` running (it hot-reloads functions and the schema). It is one half of the local dev stack; `npm run dev` (Next.js) is the other. Follow the official Convex + Next.js App Router quickstart for exact wiring if anything drifts.
+
+### 2. Wire the Convex client into Next.js
+
+Create a client provider (`src/app/ConvexClientProvider.tsx`, a `"use client"` component) that instantiates `new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!)` and wraps children in `<ConvexProvider>` (or the Convex Auth provider from Phase 2.6). Mount it in `src/app/layout.tsx` around `{children}` so every page/component can call Convex hooks.
+
+### 3. Derive the schema (confirmation checkpoint)
+
+From the UI + PRD, write `convex/schema.ts` using `defineSchema` / `defineTable` and the `v` validators from `convex/values`. Map what you saw to tables:
+- A dashboard list of items → a table for that entity, columns → fields.
+- A create/edit form → the fields (and types) of that entity.
+- A pricing page → a `plans` table; a blog → `posts` (+ `authors`); an e-commerce grid → `products` (+ `orders`, `cartItems`); etc.
+- Relationships → `v.id("otherTable")` references; ownership → an `ownerId` referencing the users table.
+
+**This is a guess and the user must confirm it.** The tool sees the frontend, not the real server. Write the proposed schema to `docs/research/DATA_MODEL.md` in plain language (tables, fields, relationships) and present it to the user for confirmation/edits BEFORE building functions on top of it. Honor their corrections.
+
+### 4. Backend functions
+
+For each entity/feature, write Convex functions in `convex/<entity>.ts` from `./_generated/server`:
+- `query` functions for reads (list, get-by-id, filtered/paginated lists the UI needs).
+- `mutation` functions for writes (create/update/delete, and any state changes the UI triggers).
+- `action` functions only where you need external calls (email, third-party APIs) — and only if the user supplies keys.
+- Enforce access in functions (e.g. only the owner can mutate their rows) using the authenticated identity from Phase 2.6.
+- Seed representative data (a `convex/seed.ts` mutation or the dashboard reflecting real PRD-shaped content) so the UI isn't empty.
+
+### 5. Keep it real but honest
+
+The backend implements the *observable* behavior plus what the PRD specifies. It does not reverse-engineer the reference's hidden server logic (you can't see it). Where the PRD is silent, implement the straightforward CRUD the UI implies and note assumptions in `DATA_MODEL.md`. Verify: `npm run build` passes and `npx convex dev` reports no schema/function errors.
+
+## Phase 2.6: Auth (only if included in BUILD_PLAN.md)
+
+Skip if `AUTH.md`/PRD indicate no auth. The **login/signup UI is cloned pixel-perfect in both modes** (via the normal extract → spec → dispatch loop; these pages usually use a minimal logo-only layout). What differs is what backs it:
+
+### UI-only mode — demo session
+
+- Back the cloned login/signup UI with a lightweight client-side demo session (a context/cookie), a hardcoded demo user (e.g. `demo@example.com` / `demo1234`), and a visible demo-credentials hint.
+- OAuth buttons and magic-link flows are reproduced visually and wired to set the demo session locally (no real provider).
+- Protected routes redirect to `/login` when the demo session is absent.
+- Never posts credentials anywhere real. Purely a UX demonstration.
+
+### Full-app mode — real Convex Auth
+
+Use **Convex Auth** (`@convex-dev/auth`) — real accounts stored in the user's own Convex deployment.
+
+```bash
+npm install @convex-dev/auth @auth/core
+npx @convex-dev/auth   # scaffolds convex/auth.ts, auth.config.ts, adds auth tables
+```
+
+- **Providers = the reproduced method from `AUTH.md`:** email/password → the `Password` provider; "Continue with Google/GitHub" → the matching `@auth/core/providers` OAuth providers (real OAuth needs the user's own client IDs/secrets in env — ask for them, otherwise ship Password and leave OAuth buttons stubbed with a note); magic link → an email provider (needs the user's email service keys).
+- Swap the client provider from Phase 2.5 to Convex Auth's Next.js provider (`ConvexAuthNextjsServerProvider` + `ConvexAuthProvider`), and use `convexAuthNextjsMiddleware` to guard the protected routes from `AUTH.md`.
+- Wire the cloned login/signup forms to `useAuthActions()` (`signIn` / `signOut`). Gate content with `<Authenticated>` / `<Unauthenticated>` / `<AuthLoading>` from `convex/react`, and read the current user in functions via `ctx.auth.getUserIdentity()` to enforce per-user access.
+- **Session UI** — reflect real auth state in the shared header (logged-out: Login/Sign-up; logged-in: avatar/account menu with Sign out), matching the reference's design.
+
+This is real auth for the user's **own** app — legitimate. The guardrail still holds: never build a login that submits to the reference site or any third-party collector, and never log credentials. Verify: `npm run build` passes and sign-up → sign-in → protected-route → sign-out works against the local Convex dev deployment.
 
 ### Asset Discovery Script Pattern
 
@@ -348,8 +444,9 @@ This is the core loop, and now it runs **once per page** in `BUILD_PLAN.md`. Ite
 2. **Light reconnaissance** — run the Phase 1 passes (screenshots, interaction sweep, page topology) but scoped to this page's **unique body** only. Skip re-extracting the shared header/footer — those are already built. Save per-page artifacts under `docs/research/pages/<route>/` (e.g. `BEHAVIORS.md`, `PAGE_TOPOLOGY.md`, screenshots) so pages don't clobber each other.
 3. **Identify reuse** — before speccing a section, check whether an existing component (from a previously built page or the shared set) already covers it. Reuse and parameterize via props rather than cloning a near-duplicate. Genuinely new sections get new components.
 4. Run the extract → spec → dispatch loop below for each unique section of this page.
-5. **Assemble the page** — create its route file (`src/app/<route>/page.tsx`) importing its sections; the shared layout already supplies header/footer. Verify `npm run build`.
-6. Check the page off in `BUILD_PLAN.md` and move to the next.
+5. **Data wiring** — **UI-only:** feed sections typed mock data from `src/lib/mock-data.ts`. **Full-app:** wire data-backed sections (lists, tables, forms, detail views, anything user-specific) to the Convex functions from Phase 2.5 via `useQuery`/`useMutation`; forms call mutations; auth-gated pages read the Convex Auth session. Static marketing sections stay static in both modes.
+6. **Assemble the page** — create its route file (`src/app/<route>/page.tsx`) importing its sections; the shared layout already supplies header/footer. Verify `npm run build`.
+7. Check the page off in `BUILD_PLAN.md` and move to the next.
 
 Templated collections (blog, docs, catalog): clone the template once as a dynamic route (`src/app/blog/[slug]/page.tsx`) plus an index page, and populate the agreed number of sample instances with real extracted content.
 
@@ -514,6 +611,8 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 - The target file path (e.g., `src/components/HeroSection.tsx`)
 - Instruction to verify with `npx tsc --noEmit` before finishing
 - For responsive behavior: the specific breakpoint values and what changes
+- **Content source:** verbatim reference copy, OR the PRD's override copy/branding when `INTAKE.md` specifies it (give the builder the exact final text — don't make it decide)
+- **Data source (full-app):** the exact Convex function(s) to call (`api.<entity>.<fn>`) and the prop/return shape, so the component renders live data — not the mock fixtures
 
 **Don't wait.** As soon as you've dispatched the builder(s) for one section, move to extracting the next section. Builders work in parallel in their worktrees while you continue extraction.
 
@@ -534,11 +633,12 @@ After every page in `BUILD_PLAN.md` is built and merged, wire the whole site tog
 **Per-page assembly** (already done incrementally in Phase 3, verify here): each `src/app/<route>/page.tsx` imports its section components, implements its page-level layout from that page's topology doc (scroll containers, column structures, sticky positioning, z-index layering), connects real content to props, and implements page-level behaviors (scroll snap, scroll-driven animations, intersection observers, smooth scroll).
 
 **Site-level wiring:**
-- Confirm the shared layout renders `<SiteHeader />` / `<SiteFooter />` around every page (and correctly omits them for bare auth layouts).
+- Confirm the shared layout renders `<SiteHeader />` / `<SiteFooter />` around every page (and correctly omits them for bare auth layouts), inside the Convex client provider (full-app).
 - Walk `NAV_MAP` / `SITE_MAP.md`: every nav, footer, and in-body link that targets a cloned page must use `<Link>` and resolve to the right route. Links to pages that were NOT cloned point to a stub route or the nearest cloned page — never a dead `href="#"` — and are noted as stubs.
-- Verify auth wiring (if built): protected routes redirect when logged out, the header reflects session state, login/logout complete the demo flow.
+- Verify auth wiring (if built): protected routes redirect when logged out; header reflects session state; **UI-only** completes the demo flow, **full-app** completes real Convex Auth sign-up/sign-in/sign-out.
+- **Full-app data wiring:** confirm data-backed pages read/write through Convex functions (no leftover mock imports on live pages), and mutations reflect in the UI (Convex is reactive — writes should update queries automatically).
 - Create a simple stub page component for any intentionally-uncloned route so navigation never 404s unexpectedly.
-- Verify: `npm run build` passes clean, and `npm run dev` serves every route without runtime errors.
+- Verify: `npm run build` passes clean. Run the local stack — `npx convex dev` (full-app) **and** `npm run dev` — and confirm every route serves without runtime errors.
 
 ## Phase 5: Whole-Site Visual QA Diff
 
@@ -552,10 +652,20 @@ After assembly, do NOT declare the clone complete. QA every built page, plus nav
 
 **Site-level:**
 5. **Navigation** — click through the header and footer on each page; confirm every cloned-page link lands on the right route and stubs behave as intended. Confirm the active-nav state highlights correctly per page.
-6. **Auth flow** (if built) — visit a protected route logged-out (should redirect to login), sign in with the demo credentials, confirm access is granted and the header updates, then sign out.
-7. **Cross-page consistency** — the shared header/footer must look and behave identically on every page; fonts, colors, and spacing tokens must be consistent site-wide.
+6. **Auth flow** (if built) — visit a protected route logged-out (should redirect to login); **UI-only:** sign in with the demo credentials; **full-app:** actually sign up a new account, sign in, confirm the session persists and the header updates, then sign out. Confirm protected data is only visible when authenticated.
+7. **Data flow** (full-app) — exercise the real backend: create/edit/delete through the UI and confirm it persists in Convex (reload the page; check the Convex dashboard/data). Confirm per-user access holds (one demo user can't see another's private rows).
+8. **Cross-page consistency** — the shared header/footer must look and behave identically on every page; fonts, colors, and spacing tokens must be consistent site-wide.
 
 Only after this whole-site QA pass is the clone complete.
+
+### Local run — how the finished app starts
+
+Document this in the completion report and a short `README` note. Full-app needs both processes running:
+```bash
+npx convex dev     # terminal 1 — Convex backend (functions + data), local dev deployment
+npm run dev        # terminal 2 — Next.js frontend at http://localhost:3000
+```
+UI-only needs just `npm run dev`. First-time full-app setup requires the one-time `npx convex dev` login/provision and any provider keys the user supplied (OAuth/email) in `.env.local`.
 
 ## Pre-Dispatch Checklist
 
@@ -592,19 +702,28 @@ These are lessons from previous failed clones — each one cost hours of rework:
 - **Don't re-clone the header/footer per page.** Shared chrome is extracted once into `src/components/layout/` and rendered from a layout. Cloning it separately on every page produces N inconsistent headers.
 - **Don't leave dead links.** Every nav/footer/body link to a cloned page must navigate; links to uncloned pages get a stub route, never `href="#"`. A "clone" you can't navigate is a screenshot.
 - **Don't skip Phase 0 and clone only the entry page** when the user asked for the whole site. Discover the link graph and confirm scope first.
-- **Don't build real credential capture.** Auth is demo-only, local, with fake credentials — it never posts to the real target or any collection endpoint. If a request pushes toward phishing/impersonation, refuse that part.
+- **Don't build credential capture or a login that submits to the reference site / a third party.** Full-app auth is REAL but points at the user's OWN Convex deployment (their accounts, their data). UI-only auth is a local demo session. Neither ever posts to the reference or a collector, and neither logs credentials. If a request pushes toward phishing/impersonation, refuse that part.
+- **Don't skip the mode question.** Always establish UI-only vs full-app in Phase 0.0 before building — it decides whether the Convex backend and real auth get built at all.
+- **Don't substitute the backend/auth stack.** Full-app is always Convex + Convex Auth. Don't reach for Supabase/Firebase/Prisma/NextAuth/a custom Express API because it feels familiar.
+- **Don't ship the inferred schema without confirming it.** The data model is a guess from the UI + PRD — present `DATA_MODEL.md` and get the user's OK before building functions on it.
+- **Don't leave live pages on mock data in full-app mode** (or wire mock pages to Convex in UI-only mode). Match the data source to the mode.
+- **Don't ignore the PRD.** When one is provided, swap in the user's copy/brand/features — don't ship the reference's marketing copy as if it were the user's product.
 - **Don't fully build every instance of a templated collection.** Clone the template + an agreed sample count; note the sampling in the completion report.
 
 ## Completion
 
 When done, report:
-- **Pages built** — the list from `BUILD_PLAN.md`, each with its route and cloned/stub status; note any planned pages skipped and why
+- **Mode** — UI-only or full application — and a one-line summary of the PRD/product if one was given
+- **Pages built** — the list from `BUILD_PLAN.md`, each with its route and cloned / designed-new / stub status; note any planned pages skipped and why
 - Total sections and components created (and how many were reused across pages)
 - Shared chrome status (header/footer/nav) and how many pages consume it
-- Auth: whether scaffolded, which pattern, the demo credentials, and which routes are protected — or "none"
+- **Backend (full-app)** — Convex tables in the schema, the key functions written, and the confirmed data model (or "none — UI-only")
+- **Auth** — none / UI-only demo (with demo credentials) / real Convex Auth (which providers, which routes protected)
 - Navigation: links wired vs. stubbed
 - Total spec files written (should match components)
 - Total assets downloaded (images, videos, SVGs, fonts)
-- Build status (`npm run build` result) and dev-server smoke result
-- Whole-site visual QA results (any remaining discrepancies, per page)
+- Build status (`npm run build`), and for full-app whether `npx convex dev` is clean
+- Whole-site visual QA results (any remaining discrepancies, per page); auth + data-flow results for full-app
+- **How to run it locally** — the exact commands (`npx convex dev` + `npm run dev` for full-app, `npm run dev` for UI-only) and any keys the user still needs to add (OAuth/email) to `.env.local`
+- **Known gaps / assumptions** — inferred data-model assumptions, stubbed OAuth, sampled collections, anything the PRD left unspecified
 - Any known gaps or limitations (e.g. server-side features that can't be cloned, collections sampled rather than fully built)
