@@ -8,24 +8,31 @@ prompt = '''
 
 # Clone Website
 
-You take a **design reference** (`{{args}}` — one or more website URLs), the user's **PRD** (what they actually want to build), and a **build mode**, and produce a complete, multi-page product — not just a single landing page.
+You take a **design reference** (`{{args}}` — one or more website URLs), the user's **PRD** (what they actually want to build), a **build mode**, and a **design mode**, and produce a complete, multi-page product — not just a single landing page.
 
-Two modes, and you must know which one before building (Phase 0.0 establishes it):
+Phase 0.0 establishes two independent, composable choices before any building:
 
+**Build mode** — *how much of the stack:*
 - **UI-only** — a pixel-perfect, multi-page **frontend**: the pages the user selects, shared layout (header/footer/nav), working navigation, and login/dashboard *UI* backed by mock data. No real backend.
-- **Full application** — everything UI-only produces, **plus a real backend on Convex** (database, server functions) and **Convex Auth** (real sign-up/sign-in, protected routes), wired to the cloned UI and **running locally** (`npx convex dev` + `npm run dev`). This builds the user's actual app, using the reference site as the design and the PRD as the product spec.
+- **Full application** — everything UI-only produces, **plus a real backend on Convex** (database, server functions) and **Convex Auth** (real sign-up/sign-in, protected routes), wired to the cloned UI and **running locally** (`npx convex dev` + `npm run dev`). This builds the user's actual app, using the reference as the design and the PRD as the product spec.
 
-The reference site supplies the **look**; the PRD supplies the **product** (features, real content/messaging, data model). When a PRD is provided, you are not making a carbon copy — you are building the user's product wearing a design derived from the reference. When no PRD is given, default to a faithful clone.
+**Design mode** — *whose look:*
+- **clone** (default) — reproduce the reference's design exactly.
+- **rebrand** — reproduce the reference's *structure, layout, and motion*, but apply the **user's brand** (colors, fonts, logo). Because the whole build references design tokens, this is a token remap, not a rebuild.
+- **remix** — take **two (or more) references** and **fuse them into one coherent design system** (e.g. structure from A, visual style from B; or a blend), then build against that single fused system.
 
-When multiple **distinct sites** are given, treat them as design references to draw from (in full-app mode, the PRD decides how they combine); keep extraction artifacts isolated per site (for example, `docs/research/<hostname>/`). The multiple *pages* of a single site are discovered in Phase 0.
+The two are orthogonal: any build mode combines with any design mode (e.g. *full-app + rebrand*, *ui-only + remix*). The reference supplies the **look**, the PRD supplies the **product** (features, real content/messaging, data model), and the design mode decides **how faithfully the look is reproduced vs. transformed**. With no PRD and design mode `clone`, you default to a faithful copy.
+
+When multiple **distinct sites** are given, the design mode decides their role: in `remix` they are fused; otherwise the first is the primary reference and the others are supplementary. Keep extraction artifacts isolated per site (for example, `docs/research/<hostname>/`). The multiple *pages* of a single site are discovered in Phase 0.
 
 This is not a two-phase process (inspect then build). You are a **foreman walking the job site** — as you inspect each section of each page, you write a detailed specification to a file, then hand that file to a specialist builder agent with everything they need. Extraction and construction happen in parallel, but extraction is meticulous and produces auditable artifacts.
 
 ## Scope Defaults
 
-The design reference is whatever page(s) `{{args}}` resolves to. From there you discover the rest of the site (Phase 0) and the user chooses which pages to include. The **mode** (UI-only vs full application) and the **PRD** are established in Phase 0.0. Unless the user specifies otherwise, use these defaults:
+The design reference is whatever page(s) `{{args}}` resolves to. From there you discover the rest of the site (Phase 0) and the user chooses which pages to include. The **build mode** (UI-only vs full application), the **design mode** (clone/rebrand/remix), and the **PRD** are established in Phase 0.0. Unless the user specifies otherwise, use these defaults:
 
-- **Fidelity level:** Pixel-perfect design — exact match in colors, spacing, typography, animations. (When a PRD adapts content or branding, keep the reference's *design language* even as copy/features change.)
+- **Design mode (default `clone`):** `clone` reproduces the reference's design exactly. `rebrand` keeps its structure/layout/motion but swaps in the user's brand tokens (colors, fonts, logo). `remix` fuses two references into one coherent design system. In all three, layout/structure fidelity stays high — only the *visual identity* changes (rebrand) or *combines* (remix).
+- **Fidelity level:** Pixel-perfect design — exact match in colors, spacing, typography, animations. (When a PRD adapts content/branding, or design mode is rebrand/remix, keep the reference's *structural* design language — spacing rhythm, layout, component anatomy, motion — even as the palette/type/logo change.)
 - **Page scope:** Multi-page. Build the entry page plus every additional page the user selects in Phase 0 (and any pages the PRD requires that the reference doesn't have). Every page becomes its own route under `src/app/`.
 - **Stack:** Next.js 16 + shadcn/ui + Tailwind v4 (the scaffold). **Backend is always Convex** when a backend is needed; **auth is always Convex Auth**. Never substitute another backend/auth provider.
 - **Mode — UI-only (default when unstated is to ASK):** Visual layout & styling, component structure & interactions, responsive design, shared layout, working client-side navigation, and login/dashboard UI backed by **mock data** (no real backend; auth is UI-only with a demo session).
@@ -173,7 +180,24 @@ If `{{args}}` didn't include `ui-only` / `full-app`, ask the user directly (a si
 
 Never assume. The mode changes the whole downstream plan (whether the Convex backend and real-auth phases run). Record it in `docs/research/INTAKE.md`.
 
-### 2. Gather the PRD
+### 2. Establish the design mode — clone / rebrand / remix
+
+Ask (or read from `{{args}}`) which design mode applies. This decides *whose look* the product wears. Record it in `INTAKE.md`.
+
+- **clone (default)** — reproduce the reference's design exactly. No extra input needed.
+- **rebrand** — reproduce the reference's structure/layout/motion, apply the user's brand. **Gather the brand inputs now** and save to `docs/research/BRAND.md`:
+  - **Colors** — the user's palette (hex values), or a single primary brand color to derive a harmonious palette from, or a logo to sample brand colors out of. Capture light + dark if they have both.
+  - **Fonts** — heading + body font families (Google Fonts names or provided font files → `public/fonts/`).
+  - **Logo** — a logo file (SVG preferred) → `public/brand/`, plus favicon/OG source if provided. If none, note that the wordmark stays text-based with the new brand name.
+  - **Brand name / wordmark text** and any tagline, if the header/footer show one.
+  - If the user has none of this ready, offer to derive a full token set from just a primary color + font pairing, and record that you inferred it. ^[inferred]
+- **remix** — fuse two (or more) references. **Requires ≥2 URLs** (if only one was given, ask for the second). Capture the **fusion strategy** in `docs/research/REMIX.md`:
+  - Which reference is the **structural base** (layout, information architecture, page/section anatomy).
+  - Which reference supplies the **visual style** (palette, typography, motion, texture) — may be the same or the other.
+  - Any **section-level cherry-picks** ("A's hero, B's pricing, A's footer").
+  - The user directs; if they're unsure, propose a default (*structure from the first URL, style from the second*) and confirm.
+
+### 3. Gather the PRD
 
 Ask the user to paste their PRD (product requirements) or give a file path, unless one was already provided. Prompt them for it explicitly:
 
@@ -189,9 +213,9 @@ Save it verbatim to `docs/research/PRD.md`. Then distill it into a short structu
 
 If the user says "no PRD," write that in `INTAKE.md`, treat the run as a faithful clone (content verbatim, no branding changes), and — if full-app was chosen — infer the data model from the UI alone (with a confirmation checkpoint in the Convex backend phase).
 
-### 3. Reconcile PRD against reference in Phase 0
+### 4. Reconcile PRD + design mode against the reference in Phase 0
 
-Carry `INTAKE.md` into Phase 0: when you present the page list, mark which discovered pages the PRD actually needs, flag PRD-required pages the reference lacks (to be designed, not cloned), and let the mode + PRD shape the final `BUILD_PLAN.md`.
+Carry `INTAKE.md` (and `BRAND.md`/`REMIX.md` if present) into Phase 0: when you present the page list, mark which discovered pages the PRD actually needs, flag PRD-required pages the reference lacks (to be designed, not cloned), and let the build mode, design mode, and PRD shape the final `BUILD_PLAN.md`. In `remix` mode, run discovery (Phase 0) and reconnaissance (Phase 1) against **each** reference and note, per page/section, which reference it draws from.
 
 ## Phase 0: Site Discovery & Scope Selection
 
@@ -250,6 +274,19 @@ Sequence the build so shared foundations come first:
 ## Phase 1: Reconnaissance
 
 Reconnaissance runs against the **entry page first** (it establishes global design tokens and the shared chrome). You will run a lighter, body-only pass of this same reconnaissance for each additional page in Phase 3.
+
+**In `remix` mode, run this whole phase against each reference** (the structural base *and* the style source), storing each site's artifacts under `docs/research/<hostname>/`.
+
+### Capture the Design DNA (rebrand & remix modes)
+
+Regardless of mode you extract the reference's tokens below — but in `rebrand` and `remix` you also distill each reference into a portable **Design DNA** file (`docs/research/<hostname>/DESIGN_DNA.md`) so the transform in Phase 2 has clean inputs:
+- **Palette** — the core colors and their roles (background, surface, primary/accent, text, borders), as values.
+- **Typography** — heading + body families, the type scale (sizes/weights/line-heights actually used), letter-spacing habits.
+- **Spacing & radius** — the spacing rhythm (common gaps/paddings), border-radius scale, container max-widths.
+- **Motion** — transition durations/easings, scroll behaviors, signature animations.
+- **Layout & section anatomy** — how sections are structured (hero shape, card patterns, nav style, grid habits).
+
+This is what makes rebrand a clean token-remap and remix a reconciliation of two DNAs rather than a copy-paste of two sites.
 
 Navigate to the target URL with browser MCP.
 
@@ -317,6 +354,28 @@ This is sequential. Do it yourself (not delegated to an agent) since it touches 
 4. **Extract SVG icons** — find all inline `<svg>` elements on the page, deduplicate them, and save as named React components in `src/components/icons.tsx`. Name them by visual function (e.g., `SearchIcon`, `ArrowRightIcon`, `LogoIcon`).
 5. **Download global assets** — write and run a Node.js script (`scripts/download-assets.mjs`) that downloads all images, videos, and other binary assets from the page to `public/`. Preserve meaningful directory structure.
 6. Verify: `npm run build` passes
+
+In `clone` mode, the foundation above uses the reference's tokens verbatim — skip the Design Transform and go to Shared Chrome. In `rebrand`/`remix`, do the Design Transform next, because it rewrites the tokens every downstream builder inherits.
+
+### Design Transform (rebrand / remix modes)
+
+The whole build references design tokens (CSS variables in `globals.css`, fonts in `layout.tsx`), so changing identity is a **token operation done once, here** — not per-component. This is exactly why extraction maps colors to variables and never hardcodes hex. Do this before Shared Chrome and before any page builders run.
+
+**Rebrand — remap the tokens to the user's brand (from `BRAND.md`):**
+1. **Colors** — replace the token *values* in the `:root`/`.dark` blocks with the user's palette while keeping the token *names and structure* intact. If the user gave only a primary color, derive a full, harmonious set (accent, muted, borders, states) and matching dark-mode values from it; record what you generated. ^[inferred] Preserve the reference's contrast relationships (if their primary was high-contrast on the background, keep that).
+2. **Fonts** — swap the font families in `layout.tsx` to the user's heading/body fonts (`next/font/google` or `next/font/local` from `public/fonts/`); keep the reference's weights/sizes/line-heights (the *scale* is structural).
+3. **Logo & wordmark** — replace the logo component/asset in `public/brand/`, the favicon/OG in `public/seo/`, and the wordmark text/brand name wherever the chrome shows it.
+4. **Leave layout, spacing, radius, and motion as the reference's** — rebrand changes identity, not structure.
+5. Sanity-check: grep the codebase for hardcoded colors/hex that bypass the tokens and convert them to variables, or the rebrand will leak the old brand. Verify `npm run build`.
+
+**Remix — reconcile the DNAs into ONE design system (from `REMIX.md` + each `DESIGN_DNA.md`):**
+1. **Decide sources per token group** per the fusion strategy: structural tokens (spacing, radius, layout, container widths, section anatomy) usually follow the **structural base**; visual tokens (palette, typography, motion) usually follow the **style source**. Section-level cherry-picks override per section.
+2. **Build a single unified token set** in `globals.css`/`layout.tsx` — one palette, one type scale, one spacing/radius scale, one motion language. This reconciled set is the ONLY design system the builders see. Do not ship two token systems.
+3. **Resolve conflicts deliberately** — when the two references clash (e.g. A is tight/dense, B is airy), pick one rhythm and apply it consistently rather than alternating. Write the resolved decisions to `docs/research/DESIGN_SYSTEM.md` so every builder spec is coherent.
+4. **The goal is a masterpiece, not a Frankenstein** — the output must read as one intentional design. If a fused choice looks incoherent, adjust the token set, not individual components.
+5. Verify `npm run build`, then take a quick visual gut-check screenshot of a sample section to confirm the fused system holds together before mass-dispatching builders.
+
+After the transform, every builder inherits the new/fused tokens automatically — their specs cite token names, never raw values from a single reference.
 
 ### Shared Chrome (do this in the foundation, once)
 
@@ -709,12 +768,17 @@ These are lessons from previous failed clones — each one cost hours of rework:
 - **Don't ship the inferred schema without confirming it.** The data model is a guess from the UI + PRD — present `DATA_MODEL.md` and get the user's OK before building functions on it.
 - **Don't leave live pages on mock data in full-app mode** (or wire mock pages to Convex in UI-only mode). Match the data source to the mode.
 - **Don't ignore the PRD.** When one is provided, swap in the user's copy/brand/features — don't ship the reference's marketing copy as if it were the user's product.
+- **Don't hardcode colors/fonts that bypass the tokens.** Rebrand and remix depend on everything referencing CSS variables. A component with a raw hex will leak the old brand through a rebrand and break a remix. Route every color/font through the token layer.
+- **Don't do the rebrand/remix transform per-component.** It's a one-time token operation in Phase 2 foundation. Rewriting identity component-by-component guarantees drift and inconsistency.
+- **Don't ship a remix as two design systems glued together.** Reconcile the references' DNAs into ONE unified token set first; resolve rhythm/scale conflicts deliberately. A Frankenstein of A's header and B's body with mismatched spacing is a failure, not a fusion.
+- **Don't start a remix with one reference.** Remix needs ≥2 URLs — ask for the second (and the fusion strategy) before building.
 - **Don't fully build every instance of a templated collection.** Clone the template + an agreed sample count; note the sampling in the completion report.
 
 ## Completion
 
 When done, report:
-- **Mode** — UI-only or full application — and a one-line summary of the PRD/product if one was given
+- **Build mode** — UI-only or full application — and a one-line summary of the PRD/product if one was given
+- **Design mode** — clone / rebrand / remix. For rebrand: the brand tokens applied (palette, fonts, logo) and anything derived/inferred. For remix: the references fused, the fusion strategy (structure vs. style source), and where `DESIGN_SYSTEM.md` records the resolved decisions
 - **Pages built** — the list from `BUILD_PLAN.md`, each with its route and cloned / designed-new / stub status; note any planned pages skipped and why
 - Total sections and components created (and how many were reused across pages)
 - Shared chrome status (header/footer/nav) and how many pages consume it
