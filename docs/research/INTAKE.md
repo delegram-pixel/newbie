@@ -10,5 +10,4 @@ During inspection, record each animation and interaction, including its trigger,
 timing, easing and end state on desktop and mobile. Document any behavior that
 cannot be verified and the asset or observation needed to reproduce it.
 
-The workspace could not resolve the reference hostname. Site discovery and page
-selection are pending a browser-saved copy or export in `docs/design-references/`.
+The user supplied the saved homepage and chose all linked pages. Full source models take precedence over excerpt previews. The Newbie Parent proposal and new brand are deferred at the user’s request. Current route coverage is recorded in BUILD_PLAN.md.

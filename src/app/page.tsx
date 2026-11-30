@@ -1,9 +1,13 @@
-export default function Home() {
-  return (
-    <main className="flex min-h-screen items-center justify-center">
-      <p className="text-muted-foreground">
-        Clone target not yet built. Run <code className="font-mono text-foreground">/clone-website</code> to start.
-      </p>
-    </main>
-  );
+import { notFound } from "next/navigation";
+import { SitePage } from "@/components/SitePage";
+import { readSitePage } from "@/lib/site";
+
+export async function generateMetadata() {
+  return (await readSitePage("/"))?.state.pagemeta;
+}
+
+export default async function Home() {
+  const page = await readSitePage("/");
+  if (!page) notFound();
+  return <SitePage page={page} />;
 }

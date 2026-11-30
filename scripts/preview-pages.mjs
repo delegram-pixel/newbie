@@ -59,10 +59,11 @@ function articleCard(item) {
   };
 }
 
-export function buildPreviews(home, capturedPaths = []) {
+export function buildPreviews(home, capturedPaths = [], additionalModels = []) {
   const { model } = home;
   const paths = new Set();
   linkedPaths(model, paths);
+  for (const additional of additionalModels) linkedPaths(additional, paths);
   const captured = new Set(Array.from(capturedPaths, pagePath));
   const byType = type => model.blocks.find(block => block.type === type);
   const homeHero = byType('home_hero_2024');

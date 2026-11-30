@@ -29,6 +29,10 @@ export function adaptRuntime(source) {
     'window.sitePreview.onLoad(function(){d.isDomContentLoaded=!0,d.introIsEntered=!0,d.isBlocksVisible=!0})'
   );
   replace('axios.post("/!/newsletter",{email:t.email})', 'window.sitePreview.submitNewsletter(t.email)');
+  // The homepage logo strip has no heading or animated copy to add to its timeline.
+  replace('u((0,s.Xo)(o.el.value)),[o.logos', 'u((0,s.Xo)(o.el.value)||[]),[o.logos');
+  replace('i=(0,c.f)({}).headings,s=(0,l.M)(o.el).visible,d=(0,u.J)',
+    'i=(0,c.f)({headingLevel:e.headingLevel}).headings,s=(0,l.M)(o.el).visible,d=(0,u.J)');
   replace(' Thank you for registering. ', ' Demo complete. No email was sent. ');
   replace(',gtag({event:"easteregg",eventCategory:"start",eventAction:"click",eventLabel:"Smiley face"})', '');
   replaceSection(
