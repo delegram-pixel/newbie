@@ -1,0 +1,66 @@
+import { createHash } from "node:crypto";
+
+/**
+ * Keep the captured layout/motion code and adapt its CMS integration points.
+ * Fail loudly if a new capture changes one of the source functions we depend on.
+ */
+export function adaptRuntime(source) {
+  function replace(original, adapted) {
+    const first = source.indexOf(original);
+    if (first < 0 || source.indexOf(original, first + 1) !== -1) {
+      throw new Error("Unrecognized or ambiguous reference code: " + original.slice(0, 70));
+    }
+    source = source.slice(0, first) + adapted + source.slice(first + original.length);
+  }
+
+  // Verify longer compiled handlers by content instead of duplicating them here.
+  function replaceSection(start, end, digest, adapted) {
+    const first = source.indexOf(start);
+    const last = source.indexOf(end, first + start.length);
+    const original = source.slice(first, last);
+    if (first < 0 || last < 0 || createHash("sha256").update(original).digest("hex") !== digest) {
+      throw new Error("Unrecognized reference handler: " + start);
+    }
+    replace(original, adapted);
+  }
+
+  replace(
+    'window.addEventListener("load",(function(){d.isDomContentLoaded=!0,d.introIsEntered=!0,d.isBlocksVisible=!0}))',
+    'window.sitePreview.onLoad(function(){d.isDomContentLoaded=!0,d.introIsEntered=!0,d.isBlocksVisible=!0})'
+  );
+  replace('axios.post("/!/newsletter",{email:t.email})', 'window.sitePreview.submitNewsletter(t.email)');
+  replace(' Thank you for registering. ', ' Demo complete. No email was sent. ');
+  replace(',gtag({event:"easteregg",eventCategory:"start",eventAction:"click",eventLabel:"Smiley face"})', '');
+  replaceSection(
+    '(0,r.wB)((function(){return t.analytics}),(function(e,t){if(!t||e)',
+    'document.addEventListener("click",(function(e){var t=e.target.closest("a");"#customise-cookies"',
+    '0b506e8e93cbf00e6c54eada4cea9268d629cf9645af27b429ad2df63493ab9c',
+    ''
+  );
+
+  // Next serves each page as a document. Only the newsletter is a local dialog.
+  replaceSection(
+    'history.replaceState({state:JSON.parse(JSON.stringify(t.value))}',
+    'var d=(0,r.lW)(i,"introIsEntered")',
+    '76d239cc6a7d9aa65f3f3432101ef1e6470991a9bc53aadb18a809571cb5f286',
+    'window.sitePreview.bindNewsletter(function(link){i.isNewsletterOpen=true;i.newsletterOpener=link});'
+  );
+
+  // Opening, cancelling, and reopening may overlap asynchronous timeline callbacks.
+  replace('var u=(0,r.KR)(null),d=null;var f,p,h=', 'var u=(0,r.KR)(null),d=null,opening=0;var f,p,h=');
+  replace('var n=e.el;t.value="entering";', 'var n=e.el,run=++opening;d=null;u.value=null;t.value="entering";');
+  replace('return g().intro()})),(f=s.I', 'if(run===opening&&t.value==="entering")return g().intro()})),(f=s.I');
+  replace('case"entering":return{__proto__:h,intro:function(){return t.value="intro",f.play(),f.finished.then((function(){return g().play()}))}}',
+    'case"entering":return{__proto__:h,leave:function(){t.value="ending";m.value=false},intro:function(){var run=opening;t.value="intro";f.play();return f.finished.then(function(){if(run===opening&&t.value==="intro")return g().play()})}}');
+  replace('t.value="playing",o.video.value.play(),i.i(o.video.value',
+    't.value="playing",window.sitePreview.playCalm(o.video.value,function(step){d=step;u.value=step},function(){if(t.value==="playing")g().outro()}),i.i(o.video.value');
+  replace('t.value="ending",o.video.value.pause(),m.value=!1',
+    't.value="ending",window.sitePreview.stopCalm(o.video.value),m.value=!1');
+  replace('t.value="outro",i.i(o.video.value', 'var run=opening;t.value="outro",window.sitePreview.stopCalm(o.video.value),i.i(o.video.value');
+  replace('return e.then((function(){return m.value=!1})),e}};case"outro"',
+    'return e.then(function(){if(run===opening&&t.value==="outro"){t.value="ending";m.value=false}}),e}};case"outro"');
+  replace('.value.model.settings.easter_egg.video;', '.value.model.settings.easter_egg?.video??{};');
+  replace('onVideoEnded:function(e){g().outro()}', 'onVideoEnded:function(){if(t.value==="playing")g().outro()}');
+  replace('i.video.value.$el.play(),h.value=!0', 'window.sitePreview.playOptional(i.video.value?.$el).then(function(played){h.value=played})');
+  return source;
+}
