@@ -3,13 +3,13 @@ import { CookiePreferences } from "@/components/layout/CookiePreferences";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Few and Far",
-  icons: { icon: "/static/images/marque.svg" },
+  title: "The Newbie Parent",
+  icons: { icon: "/newbie/logo.webp" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en-GB">
       <head>
         {/* The importer publishes the reference stylesheet with its local media URLs. */}
         {/* eslint-disable-next-line @next/next/no-css-tags */}

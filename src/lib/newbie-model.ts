@@ -1,0 +1,154 @@
+import { playlistUrl } from "@/content/newbie-podcast";
+import type { ReferenceBlock, ReferencePageModel } from "@/lib/site-model";
+
+type NavigationItem = {
+  copy: { text: string };
+  link: { href: string; target: "_blank" | null };
+  indicator?: boolean;
+};
+
+function nav(text: string, href: string, indicator?: boolean): NavigationItem {
+  return { copy: { text }, link: { href, target: href.startsWith("https:") ? "_blank" : null }, indicator };
+}
+
+const about = nav("About us", "/about/");
+const work = nav("Our work", "/our-work/");
+const podcast = nav("Podcast", "/podcast/");
+const resources = nav("Resources", "/resources/");
+const involved = nav("Get involved", "/get-involved/", true);
+const contact = nav("Contact us", "/contact/");
+
+const sectionParents: Record<string, NavigationItem> = {
+  "/the-cic": about,
+  "/team-and-governance": about,
+  "/founders": about,
+  "/impact": work,
+  "/events": work,
+  "/volunteer": involved,
+  "/partners": involved,
+  "/media": contact,
+  "/safeguarding": about,
+};
+
+function menuCard({
+  title,
+  description,
+  href,
+  image,
+  alt,
+  width,
+  height,
+  overlay,
+}: {
+  title: string;
+  description: string;
+  href: string;
+  image: string;
+  alt: string;
+  width: number;
+  height: number;
+  overlay: number;
+}) {
+  return {
+    asset: { image: { src: `/newbie/${image}.webp`, alt, width, height } },
+    overlay_opacity: overlay,
+    label: null,
+    heading: { html: title },
+    description: { html: `<p>${description}</p>` },
+    cta: { link: { href }, copy: null, type: null },
+  };
+}
+
+const header = {
+  menu_ctas: [
+    menuCard({
+      title: "The Newbie Parent CIC",
+      description: "Meet the organisation behind our community programmes and partnerships.",
+      href: "/the-cic/",
+      image: "family",
+      alt: "A parent sitting with their young child",
+      width: 1216,
+      height: 896,
+      overlay: 75,
+    }),
+    menuCard({
+      title: "Volunteer with us",
+      description: "Bring your time, skills and ideas to work that supports families.",
+      href: "/volunteer/",
+      image: "community",
+      alt: "Parents and caregivers sitting with their children",
+      width: 1216,
+      height: 896,
+      overlay: 80,
+    }),
+    menuCard({
+      title: "Partner with us",
+      description: "Work with us to help more families find practical, inclusive support.",
+      href: "/partners/",
+      image: "family",
+      alt: "A caregiver holds their child close",
+      width: 1216,
+      height: 896,
+      overlay: 60,
+    }),
+  ],
+};
+
+const navs = {
+  header: [about, work, podcast],
+  menu: [about, work, podcast, resources, involved, contact],
+  social: [
+    nav("YouTube", playlistUrl),
+    nav("Instagram", "https://www.instagram.com/thenewbieparent"),
+    nav("Facebook", "https://www.facebook.com/thenewbieparent"),
+    nav("TikTok", "https://www.tiktok.com/@thenewbieparent"),
+  ],
+  footer: [],
+  footer_misc: [
+    nav("Team and governance", "/team-and-governance/"),
+    nav("Safeguarding", "/safeguarding/"),
+    nav("Privacy", "/privacy/"),
+    nav("Cookie policy", "/cookie-policy/"),
+  ],
+};
+
+const footer = {
+  creds_heading: { html: "Led by <em>community</em>" },
+  creds_description: { html: '<p>The Newbie Parent CIC oversees our community programmes and partnerships. Our board, advisers, volunteers and partners help deliver the work.</p><p><a href="/the-cic/">Learn about the CIC</a></p>' },
+  creds_logos: [],
+  newsletter_heading: { html: "News for parents and caregivers" },
+  newsletter_description: { html: "<p>Keep up with new podcast episodes, resources, community events and ways to get involved.</p>" },
+  footnotes: { html: "<p>Community education, family wellbeing and support.</p>" },
+};
+
+export function buildNewbieModel(
+  reference: ReferencePageModel,
+  route: string,
+  title: string,
+  label: string,
+  description: string,
+  blocks: ReferenceBlock[],
+) {
+  const parent = sectionParents[route];
+  const breadcrumb = [nav("Home", "/")];
+  if (parent) breadcrumb.push(parent);
+  if (route !== "/") breadcrumb.push(nav(label, `${route}/`));
+
+  return {
+    pagemeta: {
+      title: route === "/" ? "The Newbie Parent | Family and community support" : `${title} | The Newbie Parent`,
+      description,
+      noindex: false,
+    },
+    model: {
+      ...reference,
+      blueprint: route === "/" ? reference.blueprint : "page",
+      header,
+      breadcrumb,
+      navs,
+      footer,
+      page: "blocks",
+      blocks,
+    },
+  };
+}

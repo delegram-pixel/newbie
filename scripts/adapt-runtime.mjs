@@ -66,5 +66,40 @@ export function adaptRuntime(source) {
   replace('.value.model.settings.easter_egg.video;', '.value.model.settings.easter_egg?.video??{};');
   replace('onVideoEnded:function(e){g().outro()}', 'onVideoEnded:function(){if(t.value==="playing")g().outro()}');
   replace('i.video.value.$el.play(),h.value=!0', 'window.sitePreview.playOptional(i.video.value?.$el).then(function(played){h.value=played})');
+
+  // Swap the wordmark artwork while keeping the original header's logo refs,
+  // viewport breakpoints, hover behaviour and menu/scroll timelines.
+  const logo = '(0,r.Lk)("image",{href:"/newbie/logo.webp",x:0,y:-2,width:34,height:34},null,-1)';
+  replaceSection(
+    '(0,r.Lk)("g",{ref:u.refs.logoFewAnd,class:"-translate-x-[20%]"},',
+    ',(0,r.Lk)("g",{ref:u.refs.logoMarque',
+    'dbcfa9f255fb77aa517ebbc297319d5a5e5eab8ab02bf24ee1ee938b918a39c1',
+    '(0,r.Lk)("g",{ref:u.refs.logoFewAnd},[' + logo + '],512)'
+  );
+  replaceSection(
+    '(0,r.Lk)("g",{ref:u.refs.logoMarque,class:"opacity-0"},',
+    '])])),((0,r.uX)(),(0,r.CE)("svg",{ref:u.refs.logoFarWrapper',
+    '96dcc145401c03dbfaf75f35c08274e6960d40670866a6500bf9db5f0e8975eb',
+    '(0,r.Lk)("g",{ref:u.refs.logoMarque,class:"opacity-0"},[' + logo + '],512)'
+  );
+  replaceSection(
+    't[3]||(t[3]=[(0,r.Lk)("path",{d:"M171.3988427',
+    ',2)],512)],512)),t[4]',
+    '11b268bd44273b42ac7d4ec8d6118bb82d4c0a795798ad2863d87b057942df8a',
+    '[(0,r.Lk)("text",{x:52,y:21,"font-size":17}, "The Newbie Parent",-1)]'
+  );
+  replace('h-full overflow-visible -translate-x-[20%]",fill:"currentColor"', 'h-full overflow-visible",fill:"currentColor"');
+  replace(
+    'u.ui.isMenuOpen?"translate-x-[calc(100vw-100%)] sm:translate-x-[calc(100vw-150%)]',
+    'u.ui.isMenuOpen?"newbie-name-open translate-x-[calc(100vw-100%)] sm:translate-x-[calc(100vw-150%)]'
+  );
+  replace('src:"/static/images/logo-black.svg",width:"200",height:"30",alt:"Few and Far"', 'src:"/newbie/logo.webp",width:"34",height:"34",alt:"The Newbie Parent"');
+  replace('viewBox:"0 0 200 30",alt:"Few and Far",class:"w-[165px]', 'viewBox:"0 0 200 30",class:"w-[165px]');
+  replace('viewBox:"0 0 200 30",alt:"Few and Far",class:"absolute inset-0', 'viewBox:"0 0 200 30",class:"absolute inset-0');
+  replace('src:"/static/images/marque.svg",width:"26",height:"26",alt:"Few and Far logo"', 'src:"/newbie/logo.webp",width:"38",height:"38",alt:"The Newbie Parent"');
+  replace(' © Few and Far Ltd ', ' © The Newbie Parent CIC ');
+  replace('flex gap-[20px] text-[14px] text-brand-white', 'flex flex-wrap gap-[20px] text-[14px] text-brand-white');
+  replace(' Digital tips and charity tricks to your inbox ', ' News for parents and caregivers ');
+
   return source;
 }

@@ -81,7 +81,7 @@ function PreferencesPanel() {
           onSubmit={event => { event.preventDefault(); save(analytics); }}>
           <div className="font-bold text-brand-white">Cookie preferences</div>
           <div className="prose leading-[inherit] text-grey [&_a]:text-brand-white text-[1em]">
-            <p>You can choose which you consent to below, then click save configuration to confirm. At any time you can return to our <a href="/cookie-policy" target="_blank" rel="noopener">Cookie Policy</a> page to change your preferences.</p>
+            <p>Choose your preferences below, then save them. You can return to our <a href="/cookie-policy/" target="_blank" rel="noopener">Cookie Policy</a> page to change them any time.</p>
           </div>
           <ul className="mt-1em grid gap-1em [&_label]:text-brand-white">
             <li>
@@ -94,13 +94,13 @@ function PreferencesPanel() {
                 <input id="cookie-consent-analytics" type="checkbox" checked={analytics}
                   onChange={event => setAnalytics(event.target.checked)} />
               </div>
-              <p>Analytics cookies allows us to understand how people are using the site and improve the experience. We do not use the information we gather this way to market to you.</p>
+              <p>This site currently uses no analytics cookies.</p>
             </li>
           </ul>
           <button type="submit" className="underline underline-offset-[0.25em] text-brand-white mt-[5px]">Save preferences</button>
         </form>
         <div className="flex items-center gap-1em p-1em py-0.75em">
-          <p className="prose text-[1em] text-brand-white">This website uses <a href="/cookie-policy" target="_blank" rel="noopener">cookies</a>.</p>
+          <p className="prose text-[1em] text-brand-white">This website uses <a href="/cookie-policy/" target="_blank" rel="noopener">cookies</a>.</p>
           <div className="ml-auto flex items-center gap-0.5em">
             <button type="button" className="whitespace-nowrap text-grey p-0.25em px-0.75em"
               aria-expanded={customising} aria-controls="cookie-preferences-form"

@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 async function resolvePage({ params }: Props) {
   const { slug } = await params;
-  const page = await readSitePage("/" + slug.join("/"));
+  const page = readSitePage("/" + slug.join("/"));
   if (!page) notFound();
   return page;
 }

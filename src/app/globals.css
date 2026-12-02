@@ -24,3 +24,15 @@
 }
 .page-fallback p { max-width: 54ch; }
 .page-fallback a { text-decoration: underline; }
+
+@media (max-width: 639px) {
+  #app .newbie-name-open { --tw-translate-x: calc(100vw - 100% - 4.5rem); }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #content:has([aria-label="Bulletin pagination"]) #section-4 { overflow-x: clip; }
+}
+
+@media (max-width: 359px) {
+  #content a.grid[class~="group/item"] { column-gap: 20px; }
+}
