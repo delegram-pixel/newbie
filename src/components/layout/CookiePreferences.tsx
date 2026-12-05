@@ -74,7 +74,7 @@ function PreferencesPanel() {
 
   if (!open) return null;
   return (
-    <section role="dialog" aria-label="Cookie preferences" className="fixed mx-auto px-[--gutter] inset-x-0 text-[12px] p-1em bottom-0 z-overlay">
+    <section role="dialog" aria-label="Cookie preferences" className="cookie-preferences fixed mx-auto px-[--gutter] inset-x-0 text-[12px] p-1em bottom-0 z-overlay">
       <div className="ml-auto max-w-max-content bg-brand-black border border-[#32302E] rounded-[10px]">
         <form id="cookie-preferences-form" hidden={!customising}
           className="p-1em py-0.75em max-w-36em border-b border-[#32302E]"

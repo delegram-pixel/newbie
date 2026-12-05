@@ -30,6 +30,8 @@ const sectionParents: Record<string, NavigationItem> = {
   "/safeguarding": about,
 };
 
+const lavenderHeroes = new Set(["/the-cic", "/impact", "/podcast"]);
+
 function menuCard({
   title,
   description,
@@ -133,6 +135,9 @@ export function buildNewbieModel(
   const breadcrumb = [nav("Home", "/")];
   if (parent) breadcrumb.push(parent);
   if (route !== "/") breadcrumb.push(nav(label, `${route}/`));
+  const heroSurface: ReferencePageModel["heroSurface"] = route !== "/" && blocks[0]?.asset
+    ? "photo"
+    : lavenderHeroes.has(route) ? "lavender" : "cream";
 
   return {
     pagemeta: {
@@ -143,6 +148,7 @@ export function buildNewbieModel(
     model: {
       ...reference,
       blueprint: route === "/" ? reference.blueprint : "page",
+      heroSurface,
       header,
       breadcrumb,
       navs,

@@ -78,7 +78,7 @@ const programmes = [
     heading: heading("A place to meet other families and learn together"),
     description: description("Our community events and workshops bring parents and caregivers together to share what they know, ask questions and hear how other families handle the same challenges."),
     cta: cta("Explore events", "/events/"),
-    background_colour: "#211E1C",
+    background_colour: "var(--color-background-secondary)",
   },
   {
     asset: newestEpisode,
@@ -86,7 +86,7 @@ const programmes = [
     heading: heading("Honest conversations about raising children"),
     description: description("Paul and Eugenia speak with parents and guests about the experiences, decisions and everyday questions that shape family life."),
     cta: cta("Browse the podcast", "/podcast/"),
-    background_colour: "#211E1C",
+    background_colour: "var(--color-background)",
   },
   {
     asset: family,
@@ -94,7 +94,7 @@ const programmes = [
     heading: heading("Useful information when you need somewhere to start"),
     description: description("Find resources that help you prepare for a baby, settle into the early years and decide where to ask for more specialised support."),
     cta: cta("Find resources", "/resources/"),
-    background_colour: "#211E1C",
+    background_colour: "var(--color-background)",
   },
 ];
 

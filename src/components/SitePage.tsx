@@ -13,7 +13,11 @@ export function SitePage({ page }: { page: PageData }) {
   return (
     <>
       <script id="app-json" type="application/json" dangerouslySetInnerHTML={{ __html: json }} />
-      <div id="app">
+      <div
+        id="app"
+        data-template={page.state.model.blocks[0]?.type === "home_hero_2024" ? "home" : "editorial"}
+        data-hero-surface={page.state.model.heroSurface}
+      >
         <main className="page-fallback">
           <Link href="/">The Newbie Parent</Link>
           <h1>{text(page.state.model.blocks[0]?.heading?.html) || page.state.pagemeta.title}</h1>

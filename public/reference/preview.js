@@ -63,7 +63,7 @@
       backdrop.setAttribute("aria-hidden", "true");
       Object.assign(backdrop.style, {
         position: "absolute", inset: "0", pointerEvents: "none",
-        background: "radial-gradient(ellipse at center, #52665a 0, #202922 37%, transparent 68%)"
+        background: "radial-gradient(ellipse at center, var(--color-primary) 0, var(--color-text) 37%, transparent 68%)"
       });
       video.after(backdrop);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

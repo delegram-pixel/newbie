@@ -1,9 +1,180 @@
 :root {
-  --brand-ink: 33 30 28;
-  --brand-paper: 242 239 237;
-  --brand-muted: 179 176 174;
+  /* The captured stylesheet appends an opacity to these RGB channels. */
+  --brand-ink: 41 37 47;
+  --brand-paper: 247 242 234;
+  --brand-muted: 223 213 234;
+  --color-background: rgb(var(--brand-paper));
+  --color-primary: #b8a1df;
+  --color-background-secondary: var(--color-primary);
+  --color-accent: #fca223;
+  --color-supporting: #4ee3e6;
+  --color-text: rgb(var(--brand-ink));
+  --color-text-secondary: #51445d;
+  --color-white: #ffffff;
+  --color-border: #826b98;
+  --color-divider: #d8ccdf;
+  --color-hover: #e9ddf7;
+  --color-accent-hover: #e99521;
+  --color-disabled: #e4dce8;
+  --color-disabled-text: #5c5065;
+  --color-focus: #603a86;
+  --color-photo-overlay: rgb(var(--brand-ink) / 0.82);
   --brand-body: "PP Neue Montreal", Arial, sans-serif;
   --brand-serif: "PP Eiko", Georgia, serif;
+}
+
+body.bg-brand-off-black {
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+}
+
+/* The template uses the same light text utilities on flat sections and photos. */
+#content {
+  --section-text: var(--color-text);
+  --section-description: var(--color-text-secondary);
+  color: var(--section-description);
+}
+
+#app[data-hero-surface="photo"] #section-1,
+#app[data-template="home"] #section-7,
+#app[data-template="home"] #section-1 [role="listitem"],
+#app[data-template="home"] #section-6 .to-brand-black {
+  --section-text: var(--color-white);
+  --section-description: var(--color-white);
+  color: var(--section-description);
+}
+
+#content :is(.text-brand-white, .text-brand-cream, .prose :is(h2, h3, h4, strong)) {
+  color: var(--section-text);
+}
+
+#content :is(.text-grey, .text-brand-grey, [class~="text-brand-cream/70"]) {
+  color: var(--section-description);
+}
+
+#app[data-hero-surface="lavender"] #section-1,
+#app[data-template="home"] #section-5,
+#content footer {
+  background-color: var(--color-background-secondary);
+}
+
+#app[data-template="editorial"]:not([data-hero-surface="photo"]) header
+  :is(a[data-seamless], nav[aria-label="Quick Links"] ul) {
+  color: var(--color-text);
+}
+
+#app [class~="text-[#767676]"] {
+  color: var(--color-text-secondary);
+}
+
+#app .app-cta {
+  --button-background: var(--color-background);
+  --button-hover: var(--color-hover);
+  background-color: var(--button-background);
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+#app :is(
+  [data-template="home"] :is(#section-1, #section-7),
+  [data-hero-surface="lavender"] #section-1,
+  footer
+) .app-cta {
+  --button-background: var(--color-accent);
+  --button-hover: var(--color-accent-hover);
+}
+
+#app .app-cta:hover {
+  background-color: var(--button-hover);
+  color: var(--color-text);
+}
+
+#app .app-cta:is(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-disabled);
+  border-color: var(--color-border);
+  color: var(--color-disabled-text);
+}
+
+:is(#app, .cookie-preferences) :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-focus);
+}
+
+#content .app-section::after {
+  border-color: var(--color-divider);
+}
+
+#content .shadow-t-px,
+#content .app-section::before {
+  --tw-shadow: 0 -1px 0 var(--color-divider);
+}
+
+#content [class~="border-[#32302E]"] {
+  border-color: var(--color-border);
+}
+
+#content [class~="bg-[#333333]"] {
+  background-color: var(--color-border);
+}
+
+#app :is(.from-brand-black, .from-brand-off-black) {
+  --tw-gradient-from: var(--color-text) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(var(--brand-ink) / 0) var(--tw-gradient-to-position);
+}
+
+#app :is(.to-brand-black, .to-brand-off-black) {
+  --tw-gradient-to: var(--color-text) var(--tw-gradient-to-position);
+}
+
+#app [class~="bg-brand-off-black/80"],
+#app[data-template="home"] #section-1 [role="listitem"] {
+  background-color: var(--color-photo-overlay);
+}
+
+#app[data-template="home"] #section-1 [role="listitem"]:hover {
+  background-color: rgb(var(--brand-ink) / 0.92);
+}
+
+#app [class~="bg-[#e35e41]"] {
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-text);
+}
+
+#section-1 h1 em[data-outline] path {
+  stroke: var(--color-accent);
+}
+
+#app [aria-label="Bulletin pagination"] {
+  color: var(--color-white);
+}
+
+#app [aria-label="Bulletin pagination"] [aria-current="true"] {
+  background-color: var(--color-accent);
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-white);
+}
+
+#app [aria-label="Bulletin pagination"] [aria-current="false"] {
+  background-color: var(--color-supporting);
+  border-color: var(--color-text);
+}
+
+.cookie-preferences .bg-brand-black {
+  background-color: var(--color-background);
+  border-color: var(--color-border);
+}
+
+.cookie-preferences :is(.text-brand-white, [class~="[&_a]:text-brand-white"] a, [class~="[&_label]:text-brand-white"] label) {
+  color: var(--color-text);
+}
+
+.cookie-preferences .text-grey {
+  color: var(--color-text-secondary);
+}
+
+.cookie-preferences button:hover {
+  background-color: var(--color-hover);
 }
 
 .page-fallback {
@@ -13,8 +184,8 @@
   gap: 1.5rem;
   min-height: 100svh;
   padding: clamp(24px, 8vw, 120px);
-  background: rgb(var(--brand-ink));
-  color: rgb(var(--brand-paper));
+  background: var(--color-background);
+  color: var(--color-text);
   font-family: var(--brand-body);
 }
 .page-fallback h1 {

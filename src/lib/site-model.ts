@@ -10,6 +10,7 @@ export type ReferenceBlock = {
 export type ReferencePageModel = {
   blueprint: string;
   blocks: ReferenceBlock[];
+  heroSurface?: "cream" | "lavender" | "photo";
   [key: string]: unknown;
 };
 
