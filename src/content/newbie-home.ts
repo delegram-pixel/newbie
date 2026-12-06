@@ -139,7 +139,6 @@ export const newbieHomeBlocks = [
     asset: image("family", "A parent sitting with their young child", 1216, 896, "25% 50%"),
     asset_mobile: community,
     asset_mobile_options: "asset",
-    accreditations: [{ asset: logo, link: { href: "/the-cic/" } }],
     ctas: [cta("About us", "/about/", "pill"), cta("Get involved", "/get-involved/", "arrow")],
     bulletins,
   },

@@ -5,10 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const help = `Usage: node scripts/check-in-browser.mjs [http://localhost:3000]
 
-Start the site in another terminal with npm run dev, or serve the out/ directory after npm run build.
-Install the optional browser tools from the project directory:
-  npm install --no-save --package-lock=false playwright
-  npx playwright install chromium
+Start the site in another terminal with yarn dev, or serve the out/ directory after yarn build.
+Install Chromium from the project directory:
+  yarn playwright install chromium
 
 Checks all routes on desktop and mobile, exercises homepage controls, and saves homepage
 screenshots at 1440px, 768px, 390px and 320px in the system temporary directory.`;
@@ -105,10 +104,10 @@ async function run() {
   const base = new URL(args[0] || "http://localhost:3000");
   if (!["http:", "https:"].includes(base.protocol)) throw new Error("Pass an HTTP(S) server URL.");
   const { chromium } = await import("playwright").catch(() => {
-    throw new Error("Install Playwright first.\n" + help);
+    throw new Error("Install project dependencies with yarn install --immutable.\n" + help);
   });
   const browser = await chromium.launch().catch(error => {
-    throw new Error("Chromium could not start. Run npx playwright install chromium and check host permissions.\n" + error.message);
+    throw new Error("Chromium could not start. Run yarn playwright install chromium and check host permissions.\n" + error.message);
   });
   try {
     await mkdir(screenshots, { recursive: true });

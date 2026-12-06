@@ -10,7 +10,7 @@ Phase 0.0 establishes two independent, composable choices before any building:
 
 **Build mode** — *how much of the stack:*
 - **UI-only** — a pixel-perfect, multi-page **frontend**: the pages the user selects, shared layout (header/footer/nav), working navigation, and login/dashboard *UI* backed by mock data. No real backend.
-- **Full application** — everything UI-only produces, **plus a real backend on Convex** (database, server functions) and **Convex Auth** (real sign-up/sign-in, protected routes), wired to the cloned UI and **running locally** (`npx convex dev` + `npm run dev`). This builds the user's actual app, using the reference as the design and the PRD as the product spec.
+- **Full application** — everything UI-only produces, **plus a real backend on Convex** (database, server functions) and **Convex Auth** (real sign-up/sign-in, protected routes), wired to the cloned UI and **running locally** (`yarn convex dev` + `yarn dev`). This builds the user's actual app, using the reference as the design and the PRD as the product spec.
 
 **Design mode** — *whose look:*
 - **clone** (default) — reproduce the reference's design exactly.
@@ -50,17 +50,18 @@ This tool is for building **your own product** or reproducing sites you **own or
 1. **Browser automation is required.** Check for available browser MCP tools (Chrome MCP, Playwright MCP, Browserbase MCP, Puppeteer MCP, etc.). Use whichever is available — if multiple exist, prefer Chrome MCP. If none are detected, ask the user which browser tool they have and how to connect it. This skill cannot work without browser automation.
 2. Parse `the target URL provided by the user` into three things: the **URL(s)** (design reference), an optional **PRD** (inline text after `prd:` or a file path like `./PRD.md`), and an optional **mode** token (`ui-only` / `full-app`). Normalize and validate each URL; if any are invalid, ask the user to correct them. For each valid URL, verify it is accessible via your browser MCP tool. Do not infer the mode or invent a PRD — Phase 0.0 gathers whatever wasn't passed.
 3. **Ensure the scaffold exists — bootstrap it if missing.** The pipeline requires the AI Website Cloner base scaffold (Next.js 16 + shadcn/ui + Tailwind v4). Detect it by checking for a `package.json` that depends on `next`, plus `src/app/` and `components.json`. A plain `create-next-app` project is NOT equivalent — the template ships the shadcn config, Tailwind token setup, and `docs/` conventions this pipeline depends on. Depending on what you find in the current directory:
-   - **Scaffold already present:** verify `npm run build` passes (run `npm install` first if `node_modules/` is missing) and continue.
+   - **Scaffold already present:** verify `yarn build` passes (run `yarn install --immutable` first if `node_modules/` is missing) and continue.
    - **Empty directory** (or only dotfiles/README): fetch the template into it. Prefer a local copy at `~/Documents/dev/ai-website-cloner-template` or `~/Documents/dev/ai-website-cloner-upgraded` if present (faster); otherwise clone:
      ```bash
      git clone --depth 1 https://github.com/JCodesMore/ai-website-cloner-template.git /tmp/cloner-scaffold-$$ \
        && rsync -a --exclude .git /tmp/cloner-scaffold-$$/ ./ \
        && rm -rf /tmp/cloner-scaffold-$$
      git init 2>/dev/null; git add -A && git commit -m "chore: scaffold from ai-website-cloner-template"
-     npm install
+     corepack enable yarn
+     yarn install
      ```
    - **Non-empty directory that is NOT the scaffold** (an unrelated project): do NOT scaffold into it. Create a new subdirectory named `<hostname>-clone/`, bootstrap the template there, `cd` into it, and do all remaining work inside it. Tell the user where the clone project lives.
-   - In all bootstrap cases, the project must be a git repository with at least one commit (builder agents work in git worktrees), and `npm run build` must pass before proceeding.
+   - In all bootstrap cases, the project must be a git repository with at least one commit (builder agents work in git worktrees), and `yarn build` must pass before proceeding.
 4. Create the output directories if they don't exist: `docs/research/`, `docs/research/components/`, `docs/research/pages/`, `docs/design-references/`, `scripts/`. For multiple distinct sites, also prepare per-site folders like `docs/research/<hostname>/` and `docs/design-references/<hostname>/`.
 5. When working with multiple distinct sites in one command, optionally confirm whether to run them in parallel (recommended, if resources allow) or sequentially to avoid overload.
 6. Proceed to **Phase 0.0: Intake** (mode + PRD), then **Phase 0: Site Discovery & Scope Selection**. Do NOT jump straight to reconnaissance of the single entry page.
@@ -150,7 +151,7 @@ The spec file is not optional. It is not a nice-to-have. If you dispatch a build
 
 ### 9. Build Must Always Compile
 
-Every builder agent must verify `npx tsc --noEmit` passes before finishing. After merging worktrees, you verify `npm run build` passes. A broken build is never acceptable, even temporarily.
+Every builder agent must verify `yarn typecheck` passes before finishing. After merging worktrees, you verify `yarn build` passes. A broken build is never acceptable, even temporarily.
 
 ### 10. Shared Chrome Is Extracted Once, Not Per Page
 
@@ -349,7 +350,7 @@ This is sequential. Do it yourself (not delegated to an agent) since it touches 
 3. **Create TypeScript interfaces** in `src/types/` for the content structures you've observed
 4. **Extract SVG icons** — find all inline `<svg>` elements on the page, deduplicate them, and save as named React components in `src/components/icons.tsx`. Name them by visual function (e.g., `SearchIcon`, `ArrowRightIcon`, `LogoIcon`).
 5. **Download global assets** — write and run a Node.js script (`scripts/download-assets.mjs`) that downloads all images, videos, and other binary assets from the page to `public/`. Preserve meaningful directory structure.
-6. Verify: `npm run build` passes
+6. Verify: `yarn build` passes
 
 In `clone` mode, the foundation above uses the reference's tokens verbatim — skip the Design Transform and go to Shared Chrome. In `rebrand`/`remix`, do the Design Transform next, because it rewrites the tokens every downstream builder inherits.
 
@@ -362,14 +363,14 @@ The whole build references design tokens (CSS variables in `globals.css`, fonts 
 2. **Fonts** — swap the font families in `layout.tsx` to the user's heading/body fonts (`next/font/google` or `next/font/local` from `public/fonts/`); keep the reference's weights/sizes/line-heights (the *scale* is structural).
 3. **Logo & wordmark** — replace the logo component/asset in `public/brand/`, the favicon/OG in `public/seo/`, and the wordmark text/brand name wherever the chrome shows it.
 4. **Leave layout, spacing, radius, and motion as the reference's** — rebrand changes identity, not structure.
-5. Sanity-check: grep the codebase for hardcoded colors/hex that bypass the tokens and convert them to variables, or the rebrand will leak the old brand. Verify `npm run build`.
+5. Sanity-check: grep the codebase for hardcoded colors/hex that bypass the tokens and convert them to variables, or the rebrand will leak the old brand. Verify `yarn build`.
 
 **Remix — reconcile the DNAs into ONE design system (from `REMIX.md` + each `DESIGN_DNA.md`):**
 1. **Decide sources per token group** per the fusion strategy: structural tokens (spacing, radius, layout, container widths, section anatomy) usually follow the **structural base**; visual tokens (palette, typography, motion) usually follow the **style source**. Section-level cherry-picks override per section.
 2. **Build a single unified token set** in `globals.css`/`layout.tsx` — one palette, one type scale, one spacing/radius scale, one motion language. This reconciled set is the ONLY design system the builders see. Do not ship two token systems.
 3. **Resolve conflicts deliberately** — when the two references clash (e.g. A is tight/dense, B is airy), pick one rhythm and apply it consistently rather than alternating. Write the resolved decisions to `docs/research/DESIGN_SYSTEM.md` so every builder spec is coherent.
 4. **The goal is a masterpiece, not a Frankenstein** — the output must read as one intentional design. If a fused choice looks incoherent, adjust the token set, not individual components.
-5. Verify `npm run build`, then take a quick visual gut-check screenshot of a sample section to confirm the fused system holds together before mass-dispatching builders.
+5. Verify `yarn build`, then take a quick visual gut-check screenshot of a sample section to confirm the fused system holds together before mass-dispatching builders.
 
 After the transform, every builder inherits the new/fused tokens automatically — their specs cite token names, never raw values from a single reference.
 
@@ -381,7 +382,7 @@ The header, footer, and navigation repeat on every page — build them now as sh
 2. Build them as `src/components/layout/SiteHeader.tsx`, `SiteFooter.tsx`, and (if the mobile nav differs) `MobileNav.tsx`. The nav links should use Next.js `<Link>`; wire each `href` to the route the corresponding page will live at per `BUILD_PLAN.md` (even if that page isn't built yet — the route path is known now).
 3. Render the shared chrome from a layout, not from each page. Put `<SiteHeader />` and `<SiteFooter />` in `src/app/layout.tsx` (or a route-group layout if some pages — e.g. auth — must omit it). Individual page files then render only their unique body sections.
 4. Build a `NAV_MAP` (a small config, e.g. `src/lib/nav.ts`) listing every nav/footer link with its label and target route, marking which targets are cloned vs. stubbed. The header, footer, and Phase 4 assembly all read from this so navigation stays consistent.
-5. Verify: `npm run build` passes.
+5. Verify: `yarn build` passes.
 
 ## Phase 2.5: Convex Backend (full application mode only)
 
@@ -392,11 +393,11 @@ In full-app mode, stand up the real backend on **Convex** (always Convex — nev
 ### 1. Initialize Convex
 
 ```bash
-npm install convex
-npx convex dev   # provisions a dev deployment, creates convex/, writes NEXT_PUBLIC_CONVEX_URL to .env.local
+yarn add convex
+yarn convex dev   # provisions a dev deployment, creates convex/, writes NEXT_PUBLIC_CONVEX_URL to .env.local
 ```
 
-Leave `npx convex dev` running (it hot-reloads functions and the schema). It is one half of the local dev stack; `npm run dev` (Next.js) is the other. Follow the official Convex + Next.js App Router quickstart for exact wiring if anything drifts.
+Leave `yarn convex dev` running (it hot-reloads functions and the schema). It is one half of the local dev stack; `yarn dev` (Next.js) is the other. Follow the official Convex + Next.js App Router quickstart for exact wiring if anything drifts.
 
 ### 2. Wire the Convex client into Next.js
 
@@ -423,7 +424,7 @@ For each entity/feature, write Convex functions in `convex/<entity>.ts` from `./
 
 ### 5. Keep it real but honest
 
-The backend implements the *observable* behavior plus what the PRD specifies. It does not reverse-engineer the reference's hidden server logic (you can't see it). Where the PRD is silent, implement the straightforward CRUD the UI implies and note assumptions in `DATA_MODEL.md`. Verify: `npm run build` passes and `npx convex dev` reports no schema/function errors.
+The backend implements the *observable* behavior plus what the PRD specifies. It does not reverse-engineer the reference's hidden server logic (you can't see it). Where the PRD is silent, implement the straightforward CRUD the UI implies and note assumptions in `DATA_MODEL.md`. Verify: `yarn build` passes and `yarn convex dev` reports no schema/function errors.
 
 ## Phase 2.6: Auth (only if included in BUILD_PLAN.md)
 
@@ -441,8 +442,8 @@ Skip if `AUTH.md`/PRD indicate no auth. The **login/signup UI is cloned pixel-pe
 Use **Convex Auth** (`@convex-dev/auth`) — real accounts stored in the user's own Convex deployment.
 
 ```bash
-npm install @convex-dev/auth @auth/core
-npx @convex-dev/auth   # scaffolds convex/auth.ts, auth.config.ts, adds auth tables
+yarn add @convex-dev/auth @auth/core
+yarn dlx @convex-dev/auth   # scaffolds convex/auth.ts, auth.config.ts, adds auth tables
 ```
 
 - **Providers = the reproduced method from `AUTH.md`:** email/password → the `Password` provider; "Continue with Google/GitHub" → the matching `@auth/core/providers` OAuth providers (real OAuth needs the user's own client IDs/secrets in env — ask for them, otherwise ship Password and leave OAuth buttons stubbed with a note); magic link → an email provider (needs the user's email service keys).
@@ -450,7 +451,7 @@ npx @convex-dev/auth   # scaffolds convex/auth.ts, auth.config.ts, adds auth tab
 - Wire the cloned login/signup forms to `useAuthActions()` (`signIn` / `signOut`). Gate content with `<Authenticated>` / `<Unauthenticated>` / `<AuthLoading>` from `convex/react`, and read the current user in functions via `ctx.auth.getUserIdentity()` to enforce per-user access.
 - **Session UI** — reflect real auth state in the shared header (logged-out: Login/Sign-up; logged-in: avatar/account menu with Sign out), matching the reference's design.
 
-This is real auth for the user's **own** app — legitimate. The guardrail still holds: never build a login that submits to the reference site or any third-party collector, and never log credentials. Verify: `npm run build` passes and sign-up → sign-in → protected-route → sign-out works against the local Convex dev deployment.
+This is real auth for the user's **own** app — legitimate. The guardrail still holds: never build a login that submits to the reference site or any third-party collector, and never log credentials. Verify: `yarn build` passes and sign-up → sign-in → protected-route → sign-out works against the local Convex dev deployment.
 
 ### Asset Discovery Script Pattern
 
@@ -501,7 +502,7 @@ This is the core loop, and now it runs **once per page** in `BUILD_PLAN.md`. Ite
 3. **Identify reuse** — before speccing a section, check whether an existing component (from a previously built page or the shared set) already covers it. Reuse and parameterize via props rather than cloning a near-duplicate. Genuinely new sections get new components.
 4. Run the extract → spec → dispatch loop below for each unique section of this page.
 5. **Data wiring** — **UI-only:** feed sections typed mock data from `src/lib/mock-data.ts`. **Full-app:** wire data-backed sections (lists, tables, forms, detail views, anything user-specific) to the Convex functions from Phase 2.5 via `useQuery`/`useMutation`; forms call mutations; auth-gated pages read the Convex Auth session. Static marketing sections stay static in both modes.
-6. **Assemble the page** — create its route file (`src/app/<route>/page.tsx`) importing its sections; the shared layout already supplies header/footer. Verify `npm run build`.
+6. **Assemble the page** — create its route file (`src/app/<route>/page.tsx`) importing its sections; the shared layout already supplies header/footer. Verify `yarn build`.
 7. Check the page off in `BUILD_PLAN.md` and move to the next.
 
 Templated collections (blog, docs, catalog): clone the template once as a dynamic route (`src/app/blog/[slug]/page.tsx`) plus an index page, and populate the agreed number of sample instances with real extracted content.
@@ -665,7 +666,7 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 - Path to the section screenshot in `docs/design-references/`
 - Which shared components to import (`icons.tsx`, `cn()`, shadcn primitives)
 - The target file path (e.g., `src/components/HeroSection.tsx`)
-- Instruction to verify with `npx tsc --noEmit` before finishing
+- Instruction to verify with `yarn typecheck` before finishing
 - For responsive behavior: the specific breakpoint values and what changes
 - **Content source:** verbatim reference copy, OR the PRD's override copy/branding when `INTAKE.md` specifies it (give the builder the exact final text — don't make it decide)
 - **Data source (full-app):** the exact Convex function(s) to call (`api.<entity>.<fn>`) and the prop/return shape, so the component renders live data — not the mock fixtures
@@ -677,7 +678,7 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 As builder agents complete their work:
 - Merge their worktree branches into main
 - You have full context on what each agent built, so resolve any conflicts intelligently
-- After each merge, verify the build still passes: `npm run build`
+- After each merge, verify the build still passes: `yarn build`
 - If a merge introduces type errors, fix them immediately
 
 The extract → spec → dispatch → merge cycle continues until all sections are built.
@@ -694,7 +695,7 @@ After every page in `BUILD_PLAN.md` is built and merged, wire the whole site tog
 - Verify auth wiring (if built): protected routes redirect when logged out; header reflects session state; **UI-only** completes the demo flow, **full-app** completes real Convex Auth sign-up/sign-in/sign-out.
 - **Full-app data wiring:** confirm data-backed pages read/write through Convex functions (no leftover mock imports on live pages), and mutations reflect in the UI (Convex is reactive — writes should update queries automatically).
 - Create a simple stub page component for any intentionally-uncloned route so navigation never 404s unexpectedly.
-- Verify: `npm run build` passes clean. Run the local stack — `npx convex dev` (full-app) **and** `npm run dev` — and confirm every route serves without runtime errors.
+- Verify: `yarn build` passes clean. Run the local stack — `yarn convex dev` (full-app) **and** `yarn dev` — and confirm every route serves without runtime errors.
 
 ## Phase 5: Whole-Site Visual QA Diff
 
@@ -718,10 +719,10 @@ Only after this whole-site QA pass is the clone complete.
 
 Document this in the completion report and a short `README` note. Full-app needs both processes running:
 ```bash
-npx convex dev     # terminal 1 — Convex backend (functions + data), local dev deployment
-npm run dev        # terminal 2 — Next.js frontend at http://localhost:3000
+yarn convex dev     # terminal 1 — Convex backend (functions + data), local dev deployment
+yarn dev        # terminal 2 — Next.js frontend at http://localhost:3000
 ```
-UI-only needs just `npm run dev`. First-time full-app setup requires the one-time `npx convex dev` login/provision and any provider keys the user supplied (OAuth/email) in `.env.local`.
+UI-only needs just `yarn dev`. First-time full-app setup requires the one-time `yarn convex dev` login/provision and any provider keys the user supplied (OAuth/email) in `.env.local`.
 
 ## Pre-Dispatch Checklist
 
@@ -783,8 +784,8 @@ When done, report:
 - Navigation: links wired vs. stubbed
 - Total spec files written (should match components)
 - Total assets downloaded (images, videos, SVGs, fonts)
-- Build status (`npm run build`), and for full-app whether `npx convex dev` is clean
+- Build status (`yarn build`), and for full-app whether `yarn convex dev` is clean
 - Whole-site visual QA results (any remaining discrepancies, per page); auth + data-flow results for full-app
-- **How to run it locally** — the exact commands (`npx convex dev` + `npm run dev` for full-app, `npm run dev` for UI-only) and any keys the user still needs to add (OAuth/email) to `.env.local`
+- **How to run it locally** — the exact commands (`yarn convex dev` + `yarn dev` for full-app, `yarn dev` for UI-only) and any keys the user still needs to add (OAuth/email) to `.env.local`
 - **Known gaps / assumptions** — inferred data-model assumptions, stubbed OAuth, sampled collections, anything the PRD left unspecified
 - Any known gaps or limitations (e.g. server-side features that can't be cloned, collections sampled rather than fully built)

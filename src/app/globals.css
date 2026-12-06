@@ -58,8 +58,51 @@ body.bg-brand-off-black {
   background-color: var(--color-background-secondary);
 }
 
+/* Keep the titles and faces at the edges of the episode artwork visible. */
+#app[data-template="home"] :is(#section-4, #section-5) img[src="/newbie/featured-episode.webp"] {
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+#app[data-template="home"] #section-5 .aspect-square:has(> img[src="/newbie/featured-episode.webp"]) {
+  aspect-ratio: auto;
+}
+
+@media (min-width: 768px) {
+  #app[data-template="home"] #section-4 li:has(img[src="/newbie/featured-episode.webp"]) > .grid {
+    min-height: 0;
+    align-items: center;
+    padding-block: clamp(3rem, 8vw, 7.5rem);
+
+    > .flex {
+      padding-top: 0;
+    }
+
+    .sticky {
+      padding-bottom: 0;
+    }
+
+    > div:has(> img) {
+      margin-right: 0;
+      overflow: hidden;
+      border-radius: 30px;
+    }
+  }
+}
+
 #app[data-template="editorial"]:not([data-hero-surface="photo"]) header
   :is(a[data-seamless], nav[aria-label="Quick Links"] ul) {
+  color: var(--color-text);
+}
+
+#app[data-template="home"] header nav[aria-label="Quick Links"] ul {
+  min-height: 40px;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  background-color: var(--color-background);
   color: var(--color-text);
 }
 

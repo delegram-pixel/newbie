@@ -4,13 +4,15 @@ A Next.js 16 site for The Newbie Parent and The Newbie Parent CIC. The captured 
 
 ## Run locally
 
-Use Node.js 24. Install dependencies on a fresh checkout with `npm ci`.
+Use Node.js 24 and enable Yarn via Corepack.
 
 ```sh
-npm run dev
+corepack enable yarn
+yarn install --immutable
+yarn dev
 ```
 
-Open http://localhost:3000. For a static production preview, run `npm run build` and then `npm start`. The export is in `out/`.
+Open http://localhost:3000. For a static production preview, run `yarn build` and then `yarn start`. The export is in `out/`.
 
 ## Update content
 
@@ -23,11 +25,10 @@ The [reference capture notes](docs/research/BUILD_PLAN.md) describe the source m
 
 ## Verify
 
-`npm run check` runs ESLint, TypeScript and a production build. For the optional browser check, start the site, then run:
+`yarn check` runs ESLint, TypeScript and a production build. For the optional browser check, start the site and install Chromium through Playwright.
 
 ```sh
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
+yarn playwright install chromium
 node scripts/check-in-browser.mjs http://127.0.0.1:3000
 ```
 

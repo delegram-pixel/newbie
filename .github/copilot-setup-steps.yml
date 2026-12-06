@@ -1,3 +1,5 @@
 steps:
+  - name: Enable Yarn
+    run: corepack enable yarn
   - name: Install dependencies
-    run: npm ci
+    run: yarn install --immutable
