@@ -17,6 +17,7 @@ const routes = [
   "/", "/about", "/the-cic", "/team-and-governance", "/founders", "/our-work", "/impact",
   "/resources", "/events", "/get-involved", "/volunteer", "/partners", "/contact",
   "/safeguarding", "/privacy", "/media", "/cookie-policy", "/podcast",
+  "/projects", "/guinness-world-records",
 ];
 const knownRoutes = new Set(routes);
 const widths = [1440, 768, 390, 320];

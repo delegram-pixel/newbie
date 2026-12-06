@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EnquiryForms } from "@/components/forms/EnquiryForms";
+import { HashScroll } from "@/components/HashScroll";
 import { CookiePreferences } from "@/components/layout/CookiePreferences";
 import "./globals.css";
 
@@ -17,6 +19,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="bg-brand-off-black">
         <CookiePreferences />
+        <EnquiryForms />
+        <HashScroll />
         {children}
       </body>
     </html>

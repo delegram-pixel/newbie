@@ -13,6 +13,7 @@ function nav(text: string, href: string, indicator?: boolean): NavigationItem {
 
 const about = nav("About us", "/about/");
 const work = nav("Our work", "/our-work/");
+const projects = nav("Projects", "/projects/");
 const podcast = nav("Podcast", "/podcast/");
 const resources = nav("Resources", "/resources/");
 const involved = nav("Get involved", "/get-involved/", true);
@@ -24,6 +25,8 @@ const sectionParents: Record<string, NavigationItem> = {
   "/founders": about,
   "/impact": work,
   "/events": work,
+  "/projects": work,
+  "/guinness-world-records": work,
   "/volunteer": involved,
   "/partners": involved,
   "/media": contact,
@@ -97,8 +100,8 @@ const header = {
 };
 
 const navs = {
-  header: [about, work, podcast],
-  menu: [about, work, podcast, resources, involved, contact],
+  header: [about, work, projects, podcast],
+  menu: [about, work, projects, podcast, resources, involved, contact],
   social: [
     nav("YouTube", playlistUrl),
     nav("Instagram", "https://www.instagram.com/thenewbieparent"),
@@ -107,7 +110,9 @@ const navs = {
   ],
   footer: [],
   footer_misc: [
+    nav("Projects", "/projects/"),
     nav("Team and governance", "/team-and-governance/"),
+    nav("Guinness World Records", "/guinness-world-records/"),
     nav("Safeguarding", "/safeguarding/"),
     nav("Privacy", "/privacy/"),
     nav("Cookie policy", "/cookie-policy/"),

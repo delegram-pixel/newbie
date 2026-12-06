@@ -3,7 +3,12 @@ import { useEffect } from "react";
 
 declare global {
   interface Window {
-    Lenis: new (options: Record<string, boolean | number>) => object;
+    Lenis: new (options: Record<string, boolean | number>) => {
+      scrollTo: (target: Element | number, options?: { offset?: number; immediate?: boolean }) => void;
+    };
+    lenis?: {
+      scrollTo: (target: Element | number, options?: { offset?: number; immediate?: boolean }) => void;
+    };
   }
 }
 
@@ -23,7 +28,7 @@ async function start() {
   await loadScript("/reference/preview.js");
   await loadScript("/reference/app.js");
   await loadScript("/reference/lenis.js");
-  new window.Lenis({
+  const lenis = new window.Lenis({
     autoRaf: true,
     autoToggle: true,
     anchors: true,
@@ -32,6 +37,7 @@ async function start() {
     stopInertiaOnNavigate: true,
     duration: 1.35,
   });
+  window.lenis = lenis;
 }
 
 export function StartMotion() {

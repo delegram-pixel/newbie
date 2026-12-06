@@ -88,46 +88,6 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
     action: { label: "Start a conversation", href: "/contact/" },
   },
 
-  "team-and-governance": {
-    title: "Team and governance",
-    description:
-      "Directors, advisers, volunteers and community partners contribute to the work of The Newbie Parent.",
-    section: "About us",
-    sections: [
-      {
-        title: "Board of directors",
-        paragraphs: [
-          "The board oversees The Newbie Parent CIC and its responsibility to serve a community purpose. Governance includes setting direction, overseeing the use of resources and considering how decisions affect families and communities.",
-        ],
-        links: [{ label: "About The Newbie Parent CIC", href: "/the-cic/" }],
-      },
-      {
-        title: "Advisers",
-        paragraphs: [
-          "Advisers bring specialist knowledge and community perspectives to the questions programmes need to address. Their input can help make activities more accessible, relevant and responsive to what families tell us.",
-        ],
-      },
-      {
-        title: "Volunteers and community partners",
-        paragraphs: [
-          "Volunteers contribute skills and time. Community partners bring local knowledge, trusted relationships and a wider range of ways for families to take part. These contributions help connect our work to the people it serves.",
-        ],
-        links: [
-          { label: "Explore volunteering", href: "/volunteer/" },
-          { label: "Explore partnerships", href: "/partners/" },
-        ],
-      },
-      {
-        title: "Founders",
-        paragraphs: [
-          "Paul and Eugenia founded The Newbie Parent and launched the podcast to give families space for honest conversations about parenting.",
-        ],
-        links: [{ label: "Read the founders’ story", href: "/founders/" }],
-      },
-    ],
-    action: { label: "Contact the team", href: "/contact/" },
-  },
-
   founders: {
     title: "Meet Paul and Eugenia.",
     description:
@@ -171,6 +131,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         links: [
           { label: "Explore the podcast", href: "/podcast/" },
           { label: "Browse family resources", href: "/resources/" },
+          { label: "Explore our projects", href: "/projects/" },
         ],
       },
       {
@@ -289,7 +250,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         paragraphs: [
           "There are different ways to help. You might bring experience in community events, communications or research, or be looking for your first opportunity to volunteer.",
         ],
-        links: [{ label: "Explore volunteering", href: "/volunteer/" }],
+        links: [{ label: "Explore volunteering", href: "/volunteer/" }, { label: "Guinness World Records volunteering", href: "/guinness-world-records/#volunteer" }],
       },
       {
         title: "Work with us",
@@ -351,6 +312,9 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         paragraphs: [
           "Grants, sponsorship and in-kind support can help with things like accessible learning materials, community events and the costs of delivering a family wellbeing project.",
           "If you have a budget, a funding deadline or a particular area of interest, share it with us so we can discuss what the contribution could make possible.",
+        ],
+        links: [
+          { label: "Sponsor the record attempt", href: "/guinness-world-records/#sponsor" },
         ],
       },
       {
