@@ -45,6 +45,7 @@ const logo = image("logo-small", "The Newbie Parent", 74, 74);
 const family = image("family", "A parent sitting with their young child", 1216, 896, "61% 50%");
 const community = image("community", "Adults in a community gathering sitting with their babies", 1216, 896);
 const founders = image("founders", "Founders Paul and Eugenia with their children", 1440, 960);
+const podcastStudio = image("podcast-studio", "A podcast microphone beside a mug", 1152, 648);
 const newestEpisode = image("featured-episode", "Artwork for the newborn phase episode", 1280, 720);
 
 const bulletins = [
@@ -81,7 +82,7 @@ const programmes = [
     background_colour: "var(--color-background-secondary)",
   },
   {
-    asset: newestEpisode,
+    asset: podcastStudio,
     label: { text: "The Newbie Parenting Podcast" },
     heading: heading("Honest conversations about raising children"),
     description: description("Paul and Eugenia speak with parents and guests about the experiences, decisions and everyday questions that shape family life."),
@@ -137,7 +138,7 @@ export const newbieHomeBlocks = [
     heading: heading("We help families find <em>(support)</em> as they grow", "max-w-11em"),
     description: description("The Newbie Parent brings parents and caregivers together through practical resources, honest conversations and community programmes.", "max-w-26em"),
     asset: image("family", "A parent sitting with their young child", 1216, 896, "25% 50%"),
-    asset_mobile: community,
+    asset_mobile: family,
     asset_mobile_options: "asset",
     ctas: [cta("About us", "/about/", "pill"), cta("Get involved", "/get-involved/", "arrow")],
     bulletins,
