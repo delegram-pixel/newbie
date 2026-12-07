@@ -12,7 +12,12 @@ can move to a CMS later without rewriting the layout.
 | `src/content/newbie-team.ts` | Directors, advisers, responsibilities, expertise, optional headshots |
 | `src/content/newbie-guinness.ts` | Project facts, phases, updates, volunteer roles, sponsor tiers, FAQs |
 | `src/content/newbie-projects.ts` | Project index cards |
-| `src/content/newbie-pages.ts` | Editorial pages (about, resources, events, partners, contact…) |
+| `src/content/newbie-volunteer.ts` | Volunteer roles, application steps, commitments and notes |
+| `src/content/newbie-partners.ts` | Partner types, sponsorship packages and recognition |
+| `src/content/newbie-impact.ts` | Measures, outcomes, reporting steps and published reports |
+| `src/content/newbie-resources.ts` | Curated external resources and in-development guides |
+| `src/content/newbie-events.ts` | Event types, expectations and public listings |
+| `src/content/newbie-pages.ts` | Editorial pages (about, the CIC, founders, our work, safeguarding, privacy, media…) |
 | `src/content/newbie-site.ts` | Contact details, form endpoint, donation URL and social links |
 
 ### Add a team member or confirm a profile
@@ -50,6 +55,24 @@ Add an entry to `updates` in `src/content/newbie-guinness.ts`:
 ```
 
 The empty state on the project page is replaced automatically.
+
+### Publish an event
+
+Add a listing to `upcomingEvents` in `src/content/newbie-events.ts`:
+
+```ts
+{ title: "…", date: "12 March 2027", venue: "…", summary: "…", bookingUrl: "https://…" }
+```
+
+The Events page shows a "no confirmed dates" state while the list is empty. Booking and payment stay with the ticketing provider; the site only links to the booking page.
+
+### Edit the sponsorship packages
+
+`sponsorshipPackages` in `src/content/newbie-partners.ts` holds the indicative asks, what each level supports and the recognition offered. The figures are described as starting points on the page; replace them once the board has agreed real pricing.
+
+### Keep the resource list current
+
+`resources` in `src/content/newbie-resources.ts` links to external organisations. Check the links and descriptions at least once a year, and remove anything that has moved or closed.
 
 ## Enquiry forms
 

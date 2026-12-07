@@ -1,10 +1,16 @@
 import { escapeHtml } from "./html";
 import { guinnessProject } from "./newbie-guinness";
 import { enquiryForm, type FormField } from "./newbie-forms";
+import { icon } from "./newbie-icons";
 import { newbiePages, type EditorialLink, type EditorialPageData } from "./newbie-pages";
 import { episodes, playlistUrl } from "./newbie-podcast";
 import { projects } from "./newbie-projects";
 import { teamGroups, teamMembers, teamProfilesPending, type TeamMember } from "./newbie-team";
+import { impactMeasures, impactPrinciples, impactReports, outcomeHorizons, reportingSteps } from "./newbie-impact";
+import { partnerAsks, partnerGives, partnerTypes, recognitionChannels, sponsorshipPackages } from "./newbie-partners";
+import { eventExpectations, eventSteps, eventTypes, upcomingEvents } from "./newbie-events";
+import { resourceCategories, resources, resourceToolkits } from "./newbie-resources";
+import { volunteerAsks, volunteerGives, volunteerNotes, volunteerRoles, volunteerSteps } from "./newbie-volunteer";
 
 const heroSettings = { padding: 1, margin: 0, hide_border: true };
 const bodySettings = { padding: 1, margin: 0, hide_border: false };
@@ -55,9 +61,25 @@ const allPages: Readonly<Record<string, EditorialPageData>> = {
   "cookie-policy": cookiePage,
 };
 
-const customRoutes = ["podcast", "projects", "team-and-governance", "guinness-world-records"] as const;
+const customRoutes = [
+  "podcast",
+  "projects",
+  "team-and-governance",
+  "guinness-world-records",
+  "volunteer",
+  "partners",
+  "impact",
+  "resources",
+  "events",
+  "contact",
+] as const;
 
-export const newbieInteriorRoutes = [...Object.keys(allPages), ...customRoutes].map((slug) => "/" + slug);
+const customRouteSet = new Set<string>(customRoutes);
+
+export const newbieInteriorRoutes = [
+  ...Object.keys(allPages).filter((slug) => !customRouteSet.has(slug)),
+  ...customRoutes,
+].map((slug) => "/" + slug);
 
 function copy(value: string) {
   return { html: escapeHtml(value), classes: null };
@@ -528,6 +550,663 @@ function guinnessPage() {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Volunteer centre                                                           */
+/* -------------------------------------------------------------------------- */
+
+function bulletList(items: readonly string[]) {
+  return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function panel(title: string, items: readonly string[]) {
+  return `<div class="np-panel"><h3>${escapeHtml(title)}</h3>${bulletList(items)}</div>`;
+}
+
+function volunteerPage() {
+  const title = "Volunteer with us";
+  const description =
+    "Roles, time commitments and a straightforward application for people who want to give their time to families.";
+
+  const fields: FormField[] = [
+    { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
+    { kind: "email", name: "email", label: "Email address", required: true, autocomplete: "email" },
+    { kind: "tel", name: "phone", label: "Phone number", autocomplete: "tel", help: "Optional." },
+    {
+      kind: "checkboxes",
+      name: "roles",
+      label: "Which roles interest you?",
+      legend: "Which roles interest you?",
+      options: [...volunteerRoles.map((role) => role.title), "Not sure yet"],
+      help: "Choose as many as you like. Nothing is agreed until we have spoken.",
+    },
+    {
+      kind: "select",
+      name: "availability",
+      label: "When are you usually free?",
+      options: ["Weekdays", "Weekends", "Evenings", "Flexible"],
+    },
+    {
+      kind: "textarea",
+      name: "experience",
+      label: "Experience or skills you would like to use",
+      help: "Paid, unpaid or lived experience all count. This is optional.",
+    },
+    {
+      kind: "textarea",
+      name: "access",
+      label: "Anything that would help you take part?",
+      help: "Access, caring responsibilities or adjustments. This stays private.",
+    },
+    {
+      kind: "consent",
+      name: "consent",
+      label:
+        "I am happy for The Newbie Parent CIC to contact me about volunteering. I understand I can ask to be removed at any time.",
+      required: true,
+    },
+  ];
+
+  const html = `<p class="np-lede">Volunteers make the practical side of our work possible: welcoming families, running activities, keeping information accurate and helping the CIC stay accountable. You do not need experience to start, and every role comes with a briefing.</p>
+  <ul class="np-stats" role="list">
+    <li><strong>${volunteerRoles.length}</strong><span>roles you can apply for</span></li>
+    <li><strong>2–4</strong><span>hours a month, typically</span></li>
+    <li><strong>1</strong><span>named contact while you volunteer</span></li>
+  </ul>
+  <section class="np-section" aria-labelledby="volunteer-roles">
+    <h2 id="volunteer-roles">Where you could help</h2>
+    <p>Each role below sets out what you would actually do, roughly how much time it takes and who it tends to suit.</p>
+    <div class="np-wide"><ul class="np-roles np-roles--detailed" role="list">
+      ${volunteerRoles.map((role) => `<li class="np-role">
+        <span class="np-role__icon">${icon(role.icon)}</span>
+        <h3>${escapeHtml(role.title)}</h3>
+        <p>${escapeHtml(role.summary)}</p>
+        <p class="np-role__meta">${icon("clock")}${escapeHtml(role.commitment)}</p>
+        <ul class="np-role__tasks">${role.tasks.map((task) => `<li>${escapeHtml(task)}</li>`).join("")}</ul>
+        <p class="np-role__suited"><strong>Good for:</strong> ${escapeHtml(role.suitedTo)}</p>
+      </li>`).join("")}
+    </ul></div>
+  </section>
+  <section class="np-section" aria-labelledby="volunteer-how">
+    <h2 id="volunteer-how">How volunteering works</h2>
+    <ol class="np-steps" role="list">
+      ${volunteerSteps.map((step, index) => `<li>
+        <span class="np-step__number">0${index + 1}</span>
+        <div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p></div>
+      </li>`).join("")}
+    </ol>
+    <div class="np-split">
+      ${panel("What we ask of volunteers", volunteerAsks)}
+      ${panel("What you can expect", volunteerGives)}
+    </div>
+  </section>
+  <section class="np-section" aria-labelledby="volunteer-notes">
+    <h2 id="volunteer-notes">Good to know</h2>
+    <ul class="np-cards np-cards--3" role="list">
+      ${volunteerNotes.map((note) => `<li class="np-card">
+        <h3>${escapeHtml(note.title)}</h3><p>${escapeHtml(note.body)}</p>
+      </li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" id="volunteer-apply" aria-labelledby="volunteer-apply-heading">
+    <p class="np-eyebrow">Apply</p>
+    <h2 id="volunteer-apply-heading">Register your interest</h2>
+    <p>Send the form and we will come back to you to arrange a conversation. You can also ask about a role that is not listed.</p>
+    ${enquiryForm({
+      id: "volunteer-application",
+      fields,
+      submitLabel: "Send volunteer enquiry",
+      subject: "Volunteering enquiry",
+    })}
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Volunteer centre",
+    blocks: [
+      hero(
+        {
+          title: "Give your time to families.",
+          description:
+            "Help organise a community event, make information easier to use or put your professional skills to work on a project.",
+          section: "Volunteer centre",
+          action: { label: "Apply to volunteer", href: "#volunteer-apply" },
+        },
+        communityImage,
+      ),
+      articleHtml([html]),
+      {
+        type: "signpost_no_image",
+        settings: { ...bodySettings, hide_border: true },
+        layout: "button_right",
+        heading: copy("Not sure where you fit?"),
+        description: copyParagraph(
+          "Tell us what you enjoy doing and how much time you have. We will suggest a role that fits rather than inventing one.",
+        ),
+        ctas: [
+          cta({ label: "Ask about volunteering", href: "/contact/" }),
+          cta({ label: "Read our safeguarding information", href: "/safeguarding/" }),
+        ],
+      },
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Partners and sponsorship                                                   */
+/* -------------------------------------------------------------------------- */
+
+function partnersPage() {
+  const title = "Partners and funders";
+  const description =
+    "How organisations can fund, sponsor or deliver work with The Newbie Parent CIC, and what they can expect in return.";
+
+  const fields: FormField[] = [
+    { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
+    { kind: "text", name: "organisation", label: "Organisation", required: true, autocomplete: "organization" },
+    { kind: "email", name: "email", label: "Email address", required: true, autocomplete: "email" },
+    {
+      kind: "select",
+      name: "partnership",
+      label: "What kind of partnership?",
+      options: ["Project partner", "Funder", "In-kind supporter", "Sponsorship", "Not sure yet"],
+    },
+    {
+      kind: "textarea",
+      name: "message",
+      label: "What would you like to do together?",
+      placeholder: "The families you work with, a budget or deadline, or the support you have in mind…",
+    },
+    {
+      kind: "consent",
+      name: "consent",
+      label: "I am happy for The Newbie Parent CIC to contact me about this enquiry.",
+      required: true,
+    },
+  ];
+
+  const html = `<p class="np-lede">Partnerships work best when the purpose is clear. We agree what the contribution makes possible, how families are involved and what we will report at the end.</p>
+  <dl class="np-facts">
+    <div><dt>One contact</dt><dd>A named person for the whole partnership</dd></div>
+    <div><dt>Written scope</dt><dd>Purpose, budget and reporting agreed up front</dd></div>
+    <div><dt>Recognition</dt><dd>Agreed in advance, with an anonymous option</dd></div>
+    <div><dt>Clear exit</dt><dd>An honest conversation if the work ends</dd></div>
+  </dl>
+  <section class="np-section" aria-labelledby="partner-ways">
+    <h2 id="partner-ways">Ways to partner</h2>
+    <ul class="np-roles" role="list">
+      ${partnerTypes.map((type) => `<li class="np-role">
+        <span class="np-role__icon">${icon(type.icon)}</span>
+        <h3>${escapeHtml(type.title)}</h3>
+        <p>${escapeHtml(type.summary)}</p>
+        <ul class="np-role__tasks">${type.examples.map((example) => `<li>${escapeHtml(example)}</li>`).join("")}</ul>
+      </li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" aria-labelledby="sponsorship">
+    <h2 id="sponsorship">Sponsorship packages</h2>
+    <p>These are starting points, not fixed prices. Every partnership is scoped individually and the final figure depends on what the work needs.</p>
+    <ul class="np-tiers" role="list">
+      ${sponsorshipPackages.map((tier) => `<li class="np-tier">
+        <p class="np-tier__ask">${escapeHtml(tier.ask)}</p>
+        <h3>${escapeHtml(tier.name)}</h3>
+        <p class="np-tier__summary">${escapeHtml(tier.summary)}</p>
+        <h4>What it supports</h4>
+        <ul>${tier.includes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+        <p class="np-tier__recognition">Recognition: ${escapeHtml(tier.recognition)}</p>
+      </li>`).join("")}
+    </ul>
+    <div class="np-split">
+      ${panel("What we ask of partners", partnerAsks)}
+      ${panel("What partners can expect", partnerGives)}
+    </div>
+  </section>
+  <section class="np-section" aria-labelledby="recognition">
+    <h2 id="recognition">How we recognise support</h2>
+    <p>Recognition is agreed before work starts, so nobody is surprised by how their contribution appears.</p>
+    ${bulletList(recognitionChannels)}
+    <p class="np-note">Some supporters prefer to stay anonymous, and that is fine. We will never publish a logo, quote or family story without written consent.</p>
+  </section>
+  <section class="np-section" id="partner-enquiry" aria-labelledby="partner-enquiry-heading">
+    <p class="np-eyebrow">Enquire</p>
+    <h2 id="partner-enquiry-heading">Start a partnership conversation</h2>
+    <p>Tell us about your organisation and what you would like to make possible. If you have a deadline or a budget range, include it.</p>
+    ${enquiryForm({
+      id: "partner-enquiry",
+      fields,
+      submitLabel: "Send partnership enquiry",
+      subject: "Partnership enquiry",
+    })}
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Partners and funders",
+    blocks: [
+      hero(
+        {
+          title: "Work with us for families.",
+          description:
+            "We welcome conversations with organisations that want to help families access practical, inclusive support.",
+          section: "Partners and funders",
+          action: { label: "Start a conversation", href: "#partner-enquiry" },
+        },
+        communityImage,
+      ),
+      articleHtml([html]),
+      {
+        type: "signpost_no_image",
+        settings: { ...bodySettings, hide_border: true },
+        layout: "button_right",
+        heading: copy("Sponsor the record attempt"),
+        description: copyParagraph(
+          "The Guinness World Records attempt has its own sponsorship levels, from community supporter to headline partner.",
+        ),
+        ctas: [cta({ label: "See the project sponsorship options", href: "/guinness-world-records/#sponsor" })],
+      },
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Impact                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function impactPage() {
+  const title = "Impact";
+  const description =
+    "How The Newbie Parent CIC measures reach, experience and change, and what it publishes when a reporting cycle closes.";
+
+  const html = `<p class="np-lede">Impact is not a number on a page. It is the answer to a question we agreed before the work started: who did this reach, what changed for them and what should we do differently?</p>
+  <p class="np-note">We are building this reporting framework now. Figures are published only when the evidence has been checked with families and delivery staff.</p>
+  <section class="np-section" aria-labelledby="impact-measures">
+    <h2 id="impact-measures">What we measure</h2>
+    <ul class="np-roles" role="list">
+      ${impactMeasures.map((measure) => `<li class="np-role">
+        <span class="np-role__icon">${icon(measure.icon)}</span>
+        <h3>${escapeHtml(measure.title)}</h3>
+        <p class="np-role__question">${escapeHtml(measure.question)}</p>
+        <p>${escapeHtml(measure.body)}</p>
+      </li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" aria-labelledby="impact-outcomes">
+    <h2 id="impact-outcomes">Outcomes we look for</h2>
+    <p>Change happens at different speeds. We separate what should happen during an activity from what might show up months later.</p>
+    <ol class="np-timeline" role="list">
+      ${outcomeHorizons.map((horizon, index) => `<li>
+        <span class="np-step__number">0${index + 1}</span>
+        <div>
+          <h3>${escapeHtml(horizon.horizon)}</h3>
+          ${bulletList(horizon.outcomes)}
+        </div>
+      </li>`).join("")}
+    </ol>
+  </section>
+  <section class="np-section" aria-labelledby="impact-reporting">
+    <h2 id="impact-reporting">How reporting works</h2>
+    <ol class="np-steps" role="list">
+      ${reportingSteps.map((step, index) => `<li>
+        <span class="np-step__number">0${index + 1}</span>
+        <div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p></div>
+      </li>`).join("")}
+    </ol>
+  </section>
+  <section class="np-section" aria-labelledby="impact-principles">
+    <h2 id="impact-principles">How we handle information</h2>
+    <ul class="np-feature-list" role="list">
+      ${impactPrinciples.map((principle) => `<li>${icon("shield")}<span>${escapeHtml(principle)}</span></li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" aria-labelledby="impact-reports">
+    <h2 id="impact-reports">Reports</h2>
+    ${impactReports.length
+      ? `<ol class="np-updates" role="list">${impactReports.map((report) => `<li>
+          <p class="np-update__date">${escapeHtml(report.date)}</p>
+          <h3>${escapeHtml(report.title)}</h3>
+          <p>${escapeHtml(report.summary)}</p>
+        </li>`).join("")}</ol>`
+      : `<div class="np-empty">
+          <p>The first annual report is being prepared. It will be published here after the current reporting year closes.</p>
+          <p><a href="#newsletter">Get updates by email</a> or <a href="/contact/">ask for the latest summary</a>.</p>
+        </div>`}
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Community impact",
+    blocks: [
+      hero({
+        title: "What changes for families?",
+        description:
+          "We look at who our work reaches, what families find useful and what they say still needs to change.",
+        section: "Community impact",
+        action: { label: "Talk to us about impact", href: "/contact/" },
+      }),
+      articleHtml([html]),
+      {
+        type: "signpost_no_image",
+        settings: { ...bodySettings, hide_border: true },
+        layout: "button_right",
+        heading: copy("Evaluate a project with us"),
+        description: copyParagraph(
+          "Partners can agree what information to capture, how to ask for feedback and how findings will be shared before a project begins.",
+        ),
+        ctas: [cta({ label: "Discuss a partnership", href: "/partners/" })],
+      },
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Resources                                                                  */
+/* -------------------------------------------------------------------------- */
+
+function resourcesPage() {
+  const title = "Resources";
+  const description =
+    "Trusted starting points for pregnancy, the early years, family wellbeing, money and local support.";
+
+  const html = `<p class="np-lede">A short, checked list is more useful than a search engine at 2am. Everything below links to an established organisation and opens in a new tab.</p>
+  <ul class="np-cards np-cards--4" role="list">
+    ${resourceCategories.map((category) => `<li class="np-card">
+      <span class="np-role__icon">${icon(category.icon)}</span>
+      <h3>${escapeHtml(category.name)}</h3>
+      <p>${escapeHtml(category.summary)}</p>
+    </li>`).join("")}
+  </ul>
+  <section class="np-section" aria-labelledby="resource-library">
+    <h2 id="resource-library">Browse the library</h2>
+    <p>We link to the source rather than summarising it, so the information stays current and you can see who is responsible for it.</p>
+    <div class="np-wide"><ul class="np-resource-grid" role="list">
+      ${resources.map((resource) => `<li class="np-resource">
+        <p class="np-resource__source">${escapeHtml(resource.source)} · ${escapeHtml(resource.category)}</p>
+        <h3><a href="${escapeHtml(resource.href)}" target="_blank" rel="noreferrer noopener">${escapeHtml(resource.title)}${icon("external")}</a></h3>
+        <p>${escapeHtml(resource.description)}</p>
+      </li>`).join("")}
+    </ul></div>
+  </section>
+  <section class="np-section" aria-labelledby="resource-toolkits">
+    <h2 id="resource-toolkits">Our own guides</h2>
+    <p>We are writing short, plain-English guides for the questions families ask us most often. They will be free to download when they are ready.</p>
+    <ul class="np-cards np-cards--3" role="list">
+      ${resourceToolkits.map((toolkit) => `<li class="np-card">
+        <p class="np-eyebrow">In development</p>
+        <h3>${escapeHtml(toolkit.title)}</h3>
+        <p>${escapeHtml(toolkit.summary)}</p>
+      </li>`).join("")}
+    </ul>
+    <p><a href="/contact/">Suggest a guide</a> or <a href="#newsletter">get told when they are published</a>.</p>
+  </section>
+  <section class="np-section" aria-labelledby="resource-policy">
+    <h2 id="resource-policy">How we choose resources</h2>
+    <p>We look for information from public services, established charities or professional bodies, with a clear owner and a recent update. A link is not an endorsement of everything on a website, and it is not a substitute for advice from a midwife, health visitor, GP or other professional who knows your family.</p>
+    <p>If a link is out of date or you know a better source, <a href="/contact/">tell us</a>.</p>
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Family resources",
+    blocks: [
+      hero(
+        {
+          title: "Good information, close at hand.",
+          description:
+            "Find trusted starting points for questions that come up as you prepare for a baby, settle into a new routine or look for local support.",
+          section: "Family resources",
+          action: { label: "Browse the library", href: "#resource-library" },
+        },
+        familyImage,
+      ),
+      articleHtml([html]),
+      {
+        type: "signpost_no_image",
+        settings: { ...bodySettings, hide_border: true },
+        layout: "button_right",
+        heading: copy("Looking for a conversation instead?"),
+        description: copyParagraph(
+          "The podcast covers the questions families bring to us, with parents and guests speaking from experience.",
+        ),
+        ctas: [
+          cta({ label: "Explore the podcast", href: "/podcast/" }),
+          cta({ label: "Suggest a topic", href: "/contact/" }),
+        ],
+      },
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Events                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function eventsPage() {
+  const title = "Events";
+  const description =
+    "Community meet-ups, workshops and family days from The Newbie Parent CIC, and how to host one with us.";
+
+  const fields: FormField[] = [
+    { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
+    { kind: "text", name: "organisation", label: "Organisation or group", autocomplete: "organization" },
+    { kind: "email", name: "email", label: "Email address", required: true, autocomplete: "email" },
+    {
+      kind: "select",
+      name: "eventType",
+      label: "What kind of event?",
+      options: ["Community meet-up", "Workshop", "Family fun day", "Something else"],
+    },
+    { kind: "text", name: "venue", label: "Possible venue or area" },
+    {
+      kind: "textarea",
+      name: "message",
+      label: "Tell us about the idea",
+      placeholder: "Who it is for, what you would like to cover and any dates you have in mind…",
+    },
+    {
+      kind: "consent",
+      name: "consent",
+      label: "I am happy for The Newbie Parent CIC to contact me about this event idea.",
+      required: true,
+    },
+  ];
+
+  const listing = upcomingEvents.length
+    ? `<ul class="np-updates" role="list">${upcomingEvents.map((event) => `<li>
+        <p class="np-update__date">${escapeHtml(event.date)} · ${escapeHtml(event.venue)}</p>
+        <h3>${escapeHtml(event.title)}</h3>
+        <p>${escapeHtml(event.summary)}</p>
+        ${event.bookingUrl ? `<p><a href="${escapeHtml(event.bookingUrl)}">Book a place</a></p>` : ""}
+      </li>`).join("")}</ul>`
+    : `<div class="np-empty">
+        <p>There are no public dates confirmed yet. New events are announced to the newsletter and on Instagram first.</p>
+        <p><a href="#newsletter">Join the newsletter</a> or <a href="/contact/">ask about an event</a>.</p>
+      </div>`;
+
+  const html = `<p class="np-lede">Our events are designed to be easy to walk into: a clear purpose, a welcome at the door and no expectation that you already know anyone.</p>
+  <section class="np-section" aria-labelledby="event-listing">
+    <h2 id="event-listing">What is coming up</h2>
+    ${listing}
+  </section>
+  <section class="np-section" aria-labelledby="event-types">
+    <h2 id="event-types">What our events look like</h2>
+    <ul class="np-roles" role="list">
+      ${eventTypes.map((type) => `<li class="np-role">
+        <span class="np-role__icon">${icon(type.icon)}</span>
+        <h3>${escapeHtml(type.title)}</h3>
+        <p>${escapeHtml(type.summary)}</p>
+        <p class="np-role__meta">${icon("users")}${escapeHtml(type.whoFor)}</p>
+        <p class="np-role__meta">${icon("pound")}${escapeHtml(type.cost)}</p>
+      </li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" aria-labelledby="event-expect">
+    <h2 id="event-expect">What to expect</h2>
+    <ul class="np-cards" role="list">
+      ${eventExpectations.map((item) => `<li class="np-card">
+        <h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.body)}</p>
+      </li>`).join("")}
+    </ul>
+  </section>
+  <section class="np-section" aria-labelledby="event-host">
+    <h2 id="event-host">Host or propose an event</h2>
+    <p>If you run a family group, community space or local service, we can plan something together. These are the steps we usually work through.</p>
+    <ol class="np-steps" role="list">
+      ${eventSteps.map((step, index) => `<li>
+        <span class="np-step__number">0${index + 1}</span>
+        <div><p>${escapeHtml(step)}</p></div>
+      </li>`).join("")}
+    </ol>
+  </section>
+  <section class="np-section" id="propose-event" aria-labelledby="propose-event-heading">
+    <p class="np-eyebrow">Propose</p>
+    <h2 id="propose-event-heading">Tell us about your idea</h2>
+    ${enquiryForm({
+      id: "event-enquiry",
+      fields,
+      submitLabel: "Send event idea",
+      subject: "Event enquiry",
+    })}
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Events and workshops",
+    blocks: [
+      hero(
+        {
+          title: "Make time to come together.",
+          description:
+            "Our community events and workshops bring parents and caregivers together to share experiences and learn something useful.",
+          section: "Events and workshops",
+          action: { label: "Propose an event", href: "#propose-event" },
+        },
+        communityImage,
+      ),
+      articleHtml([html]),
+      {
+        type: "signpost_no_image",
+        settings: { ...bodySettings, hide_border: true },
+        layout: "button_right",
+        heading: copy("Bring an event to your community"),
+        description: copyParagraph(
+          "We work with venues, family groups and local services to shape events around the families already in the room.",
+        ),
+        ctas: [cta({ label: "Talk to us about an event", href: "/contact/" })],
+      },
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Contact                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function contactPage() {
+  const title = "Contact";
+  const description =
+    "Contact The Newbie Parent CIC about volunteering, partnerships, funding, podcast guests, press or community events.";
+
+  const fields: FormField[] = [
+    { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
+    { kind: "email", name: "email", label: "Email address", required: true, autocomplete: "email" },
+    {
+      kind: "select",
+      name: "topic",
+      label: "What is it about?",
+      options: [
+        "Volunteering",
+        "Partnerships and funding",
+        "Podcast or media",
+        "Community event",
+        "Safeguarding",
+        "Something else",
+      ],
+    },
+    {
+      kind: "textarea",
+      name: "message",
+      label: "Your message",
+      required: true,
+      rows: 6,
+      help: "Please do not include personal details about children or families in this form.",
+    },
+    {
+      kind: "consent",
+      name: "consent",
+      label: "I am happy for The Newbie Parent CIC to contact me about this message.",
+      required: true,
+    },
+  ];
+
+  const html = `<p class="np-lede">Use the form for a straightforward enquiry, or message us on Instagram or Facebook if that is easier. If your question is about a specific project, mention it so it reaches the right person.</p>
+  <section class="np-section" id="contact-form" aria-labelledby="contact-form-heading">
+    <h2 id="contact-form-heading">Send us a message</h2>
+    ${enquiryForm({
+      id: "contact-enquiry",
+      fields,
+      submitLabel: "Send message",
+      subject: "Website contact",
+    })}
+  </section>
+  <section class="np-section" aria-labelledby="contact-next">
+    <h2 id="contact-next">What happens next</h2>
+    <ol class="np-steps" role="list">
+      <li><span class="np-step__number">01</span><div><h3>We read it</h3><p>Your message goes to the team member responsible for that area, not into a general inbox that nobody checks.</p></div></li>
+      <li><span class="np-step__number">02</span><div><h3>We reply</h3><p>We aim to reply within five working days. If it is urgent and relates to safeguarding, say so in the subject.</p></div></li>
+      <li><span class="np-step__number">03</span><div><h3>We agree next steps</h3><p>If a conversation would help, we suggest a time. If we are not the right people, we say so and point you elsewhere where we can.</p></div></li>
+    </ol>
+  </section>
+  <section class="np-section" aria-labelledby="contact-other">
+    <h2 id="contact-other">Other ways to reach us</h2>
+    <ul class="np-resource-grid" role="list">
+      <li class="np-resource">
+        <p class="np-resource__source">Social</p>
+        <h3>Instagram and Facebook</h3>
+        <p>Quick questions and day-to-day updates. Please keep personal details out of public comments.</p>
+        <p class="np-resource__links"><a href="https://www.instagram.com/thenewbieparent">Instagram</a> · <a href="https://www.facebook.com/thenewbieparent">Facebook</a></p>
+      </li>
+      <li class="np-resource">
+        <p class="np-resource__source">Press</p>
+        <h3>Media enquiries</h3>
+        <p>Interviews, photography and comment on parenting, family wellbeing and community support.</p>
+        <p class="np-resource__links"><a href="/media/">Media and press</a></p>
+      </li>
+      <li class="np-resource">
+        <p class="np-resource__source">Safety</p>
+        <h3>Safeguarding</h3>
+        <p>How to raise a concern about an activity, and what to do if someone is in immediate danger.</p>
+        <p class="np-resource__links"><a href="/safeguarding/">Safeguarding information</a></p>
+      </li>
+      <li class="np-resource">
+        <p class="np-resource__source">Privacy</p>
+        <h3>Your information</h3>
+        <p>What happens to the details you share, and how to ask a question about them.</p>
+        <p class="np-resource__links"><a href="/privacy/">Privacy information</a></p>
+      </li>
+    </ul>
+  </section>`;
+
+  return {
+    title,
+    description,
+    label: "Contact",
+    blocks: [
+      hero({
+        title: "Let's talk.",
+        description:
+          "Get in touch about volunteering, partnerships, funding, podcast guests, press or community events.",
+        section: "Contact",
+        action: { label: "Send a message", href: "#contact-form" },
+      }),
+      articleHtml([html]),
+    ],
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Projects index                                                             */
 /* -------------------------------------------------------------------------- */
 
@@ -588,6 +1267,12 @@ export function buildNewbieInterior(route: string) {
   if (slug === "team-and-governance") return teamPage();
   if (slug === "guinness-world-records") return guinnessPage();
   if (slug === "projects") return projectsPage();
+  if (slug === "volunteer") return volunteerPage();
+  if (slug === "partners") return partnersPage();
+  if (slug === "impact") return impactPage();
+  if (slug === "resources") return resourcesPage();
+  if (slug === "events") return eventsPage();
+  if (slug === "contact") return contactPage();
   if (!Object.hasOwn(allPages, slug)) return null;
 
   const page = allPages[slug];
