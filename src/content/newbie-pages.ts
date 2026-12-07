@@ -16,9 +16,6 @@ export type EditorialPageData = {
   action?: EditorialLink;
 };
 
-const instagram = "https://www.instagram.com/thenewbieparent";
-const facebook = "https://www.facebook.com/thenewbieparent";
-
 export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
   about: {
     title: "Every family deserves support.",
@@ -51,41 +48,6 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       },
     ],
     action: { label: "Get involved", href: "/get-involved/" },
-  },
-
-  "the-cic": {
-    title: "The Newbie Parent CIC",
-    description:
-      "The Community Interest Company provides the governance structure for our programmes, partnerships and initiatives.",
-    section: "About us",
-    sections: [
-      {
-        title: "Our community purpose",
-        paragraphs: [
-          "The CIC exists to support work that benefits parents, caregivers and families. That includes community education, family wellbeing, research and awareness initiatives, and collaboration with people and organisations working towards similar goals.",
-        ],
-        links: [{ label: "Explore our work", href: "/our-work/" }],
-      },
-      {
-        title: "How the CIC is governed",
-        paragraphs: [
-          "The board of directors has oversight of the CIC. Advisers contribute specialist perspectives, while volunteers and partners help shape and deliver work with communities.",
-          "When discussing a new project, we want to understand who it will serve, what they need and how we will assess its benefit to families.",
-        ],
-        links: [
-          { label: "Team and governance", href: "/team-and-governance/" },
-          { label: "How we approach impact", href: "/impact/" },
-        ],
-      },
-      {
-        title: "Work with the CIC",
-        paragraphs: [
-          "We welcome conversations with funders, community groups and organisations interested in developing practical support with families. Tell us who you work with and what you would like to achieve together.",
-        ],
-        links: [{ label: "Partnerships and funding", href: "/partners/" }],
-      },
-    ],
-    action: { label: "Start a conversation", href: "/contact/" },
   },
 
   founders: {
@@ -174,6 +136,13 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
           "If your organisation works with families or wants to help them access support, get in touch to discuss a project, sponsorship, funding or another way to collaborate.",
         ],
         links: [{ label: "Explore partnerships and funding", href: "/partners/" }],
+      },
+      {
+        title: "Donate or fundraise",
+        paragraphs: [
+          "One-off and monthly gifts pay for materials, venue costs, volunteer expenses and accessible resources. You can also fundraise for us through a sponsored event, a workplace collection or a celebration.",
+        ],
+        links: [{ label: "Ways to give", href: "/donate/" }],
       },
       {
         title: "Bring a perspective to the podcast",

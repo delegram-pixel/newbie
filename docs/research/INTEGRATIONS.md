@@ -17,8 +17,28 @@ can move to a CMS later without rewriting the layout.
 | `src/content/newbie-impact.ts` | Measures, outcomes, reporting steps and published reports |
 | `src/content/newbie-resources.ts` | Curated external resources and in-development guides |
 | `src/content/newbie-events.ts` | Event types, expectations and public listings |
-| `src/content/newbie-pages.ts` | Editorial pages (about, the CIC, founders, our work, safeguarding, privacy, media…) |
+| `src/content/newbie-cic.ts` | CIC facts, pillars, governance and "what a CIC is" copy |
+| `src/content/newbie-donate.ts` | Giving options, donation impact examples, pledge amounts and FAQs |
+| `src/content/newbie-pages.ts` | Editorial pages (about, founders, our work, safeguarding, privacy, media…) |
 | `src/content/newbie-site.ts` | Contact details, form endpoint, donation URL and social links |
+
+## Placeholder data
+
+Some content is deliberately placeholder so the pages can be reviewed in full
+before the client supplies final copy. Anything marked this way must be
+replaced before launch:
+
+- `teamMembers` in `newbie-team.ts` — names and profiles are placeholders and
+  render a "Placeholder profile" label.
+- `impactStats`, `impactNote` and `projectOutcomes` in `newbie-impact.ts` — a
+  working baseline pending verification.
+- `sponsorshipPackages`, `grantPriorities` and `grantWindow` in
+  `newbie-partners.ts` — indicative figures and review windows.
+- `impactReports` — one placeholder report entry; replace it with a real file
+  link when the first report is signed off.
+
+The honesty of the site depends on these being corrected, not quietly left in
+place. Search for `placeholder` and read the comments beside each collection.
 
 ### Add a team member or confirm a profile
 
@@ -70,6 +90,10 @@ The Events page shows a "no confirmed dates" state while the list is empty. Book
 
 `sponsorshipPackages` in `src/content/newbie-partners.ts` holds the indicative asks, what each level supports and the recognition offered. The figures are described as starting points on the page; replace them once the board has agreed real pricing.
 
+### Edit the grant criteria
+
+`grantPriorities`, `grantCriteria`, `grantSteps` and `grantWindow` in `src/content/newbie-partners.ts` drive the grant funding section on `/partners/`. The ranges and review months are indicative. Replace them with the board's approved policy, and keep the "tell us if your funder has a fixed deadline" caveat unless that stops being true.
+
 ### Keep the resource list current
 
 `resources` in `src/content/newbie-resources.ts` links to external organisations. Check the links and descriptions at least once a year, and remove anything that has moved or closed.
@@ -111,10 +135,18 @@ implemented yet.
 
 ### Donations
 
-`siteConfig.donationUrl` exists for a hosted payment page (Stripe Payment Link,
-JustGiving, Enthuse, Givey). Put a donate link in the header CTA or a dedicated
-support section. Recurring giving, Gift Aid declarations and donor receipts
-should stay inside the payment provider; do not collect card data in this app.
+`/donate/` is live. It reads `siteConfig.donationUrl`:
+
+- **Set** (`NEXT_PUBLIC_DONATION_URL`): the page shows a "Donate securely" button
+  that opens the hosted payment page and a short "tell us about your gift"
+  form.
+- **Unset**: the page shows a pledge form and says online card giving is being
+  set up. Submissions go through the same form endpoint as every other enquiry.
+
+Recurring giving, Gift Aid declarations and donor receipts should stay inside
+the payment provider; do not collect card data in this app. The page already
+explains that the CIC is not a registered charity and cannot claim Gift Aid, so
+update that answer if the status changes.
 
 ### Membership
 

@@ -16,10 +16,11 @@ Open http://localhost:3000. For a static production preview, run `yarn build` an
 
 ## Update content
 
-- The [homepage model](src/content/newbie-home.ts) fills the original eight homepage blocks. The [interior page copy](src/content/newbie-pages.ts) is rendered through the template’s hero, article and signpost blocks.
+- The [homepage model](src/content/newbie-home.ts) fills the original eight homepage blocks. Editorial pages live in [newbie-pages.ts](src/content/newbie-pages.ts); the structured pages (team, projects, volunteer, partners, impact, resources, events, contact, the CIC and donations) each read from their own module under `src/content/`.
 - The [podcast catalogue](src/content/newbie-podcast.ts) uses episodes from the [official YouTube playlist](https://www.youtube.com/playlist?list=PLgXAdSzPEizOGVTiSwH_MJLQv3qdajEbI).
 - The [brand artwork and family photography](public/newbie) come from [The Newbie Parent’s existing website](https://thenewbieparent.com/). The featured episode artwork is the official YouTube thumbnail. The podcast overview uses a [stock recording photo from Unsplash](https://images.unsplash.com/photo-1648146490209-cc874294354a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D).
-- Contact and collaboration pages point to the official Instagram and Facebook channels. Volunteer intake, newsletter sign-up and donations require live services before those journeys can accept submissions.
+- The donate page reads `NEXT_PUBLIC_DONATION_URL`. Until it is set, visitors can pledge and the site says online card giving is being set up. Team names, impact figures, grant criteria and sponsorship prices are placeholder data that must be confirmed before launch; [INTEGRATIONS.md](docs/research/INTEGRATIONS.md) lists exactly what to replace.
+- Contact and collaboration pages point to the official Instagram and Facebook channels. Volunteer intake, newsletter sign-up and other forms need `NEXT_PUBLIC_FORM_ENDPOINT` (or `NEXT_PUBLIC_CONTACT_EMAIL`) before they can accept submissions.
 
 The [reference capture notes](docs/research/BUILD_PLAN.md) describe the source models. The [runtime adapter](scripts/adapt-runtime.mjs) applies the logo and organisation name when the original renderer is imported.
 

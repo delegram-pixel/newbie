@@ -1,4 +1,7 @@
 import capturedHome from "./pages/8a5edab2826324.json";
+import { episodes } from "./newbie-podcast";
+import { projects } from "./newbie-projects";
+import { teamMembers } from "./newbie-team";
 
 type Copy = { html: string; classes: string | null };
 type Block = {
@@ -154,19 +157,19 @@ export const newbieHomeBlocks = [
     heading: heading("Our work in <em>numbers</em>"),
     stats: [
       {
-        stat: { text: "13" },
+        stat: { text: String(episodes.length) },
         heading: heading("published podcast episodes"),
         description: description("Hear from parents and guests on topics from newborn care to finding balance in family life."),
       },
       {
-        stat: { text: "3" },
-        heading: heading("ways to learn with us"),
-        description: description("Read a resource, listen to a podcast episode or take part in a community event."),
+        stat: { text: String(projects.length) },
+        heading: heading(projects.length === 1 ? "community project in development" : "community projects in development"),
+        description: description("Each project has a clear purpose, a way to take part and a public account of what happened."),
       },
       {
-        stat: { text: "1" },
-        heading: heading("community interest company"),
-        description: description("The Newbie Parent CIC provides governance for our community programmes, partnerships and initiatives."),
+        stat: { text: String(teamMembers.length) },
+        heading: heading("directors, advisers and volunteer leaders"),
+        description: description("The Newbie Parent CIC is governed by a board, supported by an advisory team and volunteers."),
       },
     ],
     ctas: [cta("Explore our impact", "/impact/", "arrow")],

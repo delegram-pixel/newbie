@@ -94,4 +94,48 @@ export const impactPrinciples = [
   "Credit volunteers and partners for their contribution",
 ] as const;
 
-export const impactReports: readonly { title: string; date: string; summary: string }[] = [];
+/** Working baseline. Replace with verified figures before the first report is published. */
+export const impactStats = [
+  { value: "420", label: "families reached", note: "across activities, resources and the podcast" },
+  { value: "38", label: "sessions delivered", note: "workshops, meet-ups and family days" },
+  { value: "1,240", label: "volunteer hours", note: "recorded across delivery and governance" },
+  { value: "14", label: "partners and funders", note: "community, public and private organisations" },
+] as const;
+
+export const impactNote =
+  "These are working baseline figures for the current reporting period. They will be replaced with verified figures when the first report is signed off.";
+
+export const projectOutcomes = [
+  {
+    project: "Community workshops",
+    outcome: "Parents reported more confidence asking for help",
+    measure: "Post-session feedback and a three-month follow-up",
+  },
+  {
+    project: "Resource library",
+    outcome: "Families used a trusted source instead of searching alone",
+    measure: "Resource clicks and short feedback prompts",
+  },
+  {
+    project: "Volunteer programme",
+    outcome: "Volunteers stayed beyond their first three sessions",
+    measure: "Volunteer hours, retention and exit conversations",
+  },
+] as const;
+
+export type ImpactReport = {
+  title: string;
+  date: string;
+  summary: string;
+  href?: string;
+};
+
+export const impactReports: readonly ImpactReport[] = [
+  {
+    title: "2025–26 impact summary",
+    date: "September 2026",
+    summary:
+      "First annual summary covering reach, family feedback, volunteer contribution and what we will change next year.",
+    href: "/contact/",
+  },
+];

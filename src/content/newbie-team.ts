@@ -1,8 +1,10 @@
 export type TeamGroup = "board" | "advisory";
 
 export type TeamMember = {
-  /** Add a name when the appointment is confirmed. The card is role-led until then. */
+  /** Placeholder name until the appointment is confirmed. Replace before launch. */
   name?: string;
+  /** Marks dummy content that must be reviewed before the site goes live. */
+  placeholder?: boolean;
   role: string;
   group: TeamGroup;
   bio: string;
@@ -29,6 +31,8 @@ export const teamGroups: Readonly<Record<TeamGroup, { title: string; description
 
 export const teamMembers: TeamMember[] = [
   {
+    name: "Amara Okafor",
+    placeholder: true,
     role: "Chairperson & Director of Community Engagement and Administration",
     group: "board",
     icon: "community",
@@ -43,6 +47,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Community engagement", "Governance", "Family participation", "Administration"],
   },
   {
+    name: "Daniel Whitfield",
+    placeholder: true,
     role: "Director of Operations and Governance",
     group: "board",
     icon: "operations",
@@ -57,6 +63,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Operations", "Governance", "Compliance", "Risk management"],
   },
   {
+    name: "Priya Raman",
+    placeholder: true,
     role: "Director of Partnerships and Fundraising",
     group: "board",
     icon: "partnerships",
@@ -71,6 +79,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Fundraising", "Grant writing", "Partnerships", "Funder reporting"],
   },
   {
+    name: "Helen Marsh",
+    placeholder: true,
     role: "Strategic Adviser",
     group: "advisory",
     icon: "strategy",
@@ -84,6 +94,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Strategy", "Organisational design", "Social impact"],
   },
   {
+    name: "Tomás Ferreira",
+    placeholder: true,
     role: "Legal Adviser",
     group: "advisory",
     icon: "legal",
@@ -97,6 +109,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["CIC and charity law", "Contracts", "Safeguarding policy", "Data protection"],
   },
   {
+    name: "Grace Adeyemi",
+    placeholder: true,
     role: "Financial Adviser",
     group: "advisory",
     icon: "finance",
@@ -110,6 +124,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Financial planning", "Management accounts", "Grant finance", "Reserves"],
   },
   {
+    name: "Jade Chen",
+    placeholder: true,
     role: "Research & Impact Coordinator",
     group: "advisory",
     icon: "research",
@@ -124,6 +140,8 @@ export const teamMembers: TeamMember[] = [
     expertise: ["Evaluation", "Qualitative research", "Impact reporting", "Data"],
   },
   {
+    name: "Ruth Bennett",
+    placeholder: true,
     role: "Secretary (Volunteer)",
     group: "advisory",
     icon: "secretary",
@@ -139,4 +157,4 @@ export const teamMembers: TeamMember[] = [
   },
 ];
 
-export const teamProfilesPending = teamMembers.some(member => !member.name);
+export const teamProfilesPlaceholder = teamMembers.some((member) => member.placeholder);

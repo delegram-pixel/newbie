@@ -107,3 +107,54 @@ export const recognitionChannels = [
   "Project pages and announcements related to the work you support",
   "The annual report, once published",
 ] as const;
+
+export const grantPriorities = [
+  {
+    title: "Early years support",
+    icon: "baby",
+    summary: "Practical information and peer support for families in the first thousand days.",
+    range: "£500–£5,000",
+  },
+  {
+    title: "Community events",
+    icon: "users",
+    summary: "Accessible meet-ups and workshops that reduce isolation and build local connection.",
+    range: "£250–£3,000",
+  },
+  {
+    title: "Research and listening",
+    icon: "search",
+    summary: "Small-scale projects that help services hear what families actually need.",
+    range: "£1,000–£8,000",
+  },
+] as const;
+
+export const grantCriteria = [
+  "The work benefits parents, caregivers and families",
+  "Families help shape the questions and the delivery",
+  "The budget is proportionate and clearly costed",
+  "Access and safeguarding are planned from the start",
+  "You are willing to share what worked and what did not",
+] as const;
+
+export const grantSteps = [
+  {
+    title: "Check the fit",
+    body: "Read the priorities above and send a short enquiry through the form on this page.",
+  },
+  {
+    title: "Agree the scope",
+    body: "We turn the idea into a one-page plan: purpose, audience, budget and reporting.",
+  },
+  {
+    title: "Make a decision",
+    body: "The board or delegated panel decides, and we tell you either way with reasons.",
+  },
+  {
+    title: "Deliver and report",
+    body: "We agree reporting points before work starts and share a short summary at the end.",
+  },
+] as const;
+
+export const grantWindow =
+  "Enquiries are reviewed in March and September. If your funder has a fixed deadline, tell us the date and we will try to fit the conversation around it.";

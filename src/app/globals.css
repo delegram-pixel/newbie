@@ -645,6 +645,8 @@ body.bg-brand-off-black {
   margin: 1.25rem 0 0;
 }
 
+.np-roles--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
 .np-roles > li {
   padding: 1.1rem;
   border: 1px solid var(--color-divider);
@@ -1262,6 +1264,103 @@ body.bg-brand-off-black {
   text-transform: uppercase;
 }
 
+/* CIC, donations and data tables ------------------------------------------ */
+
+.np-stats--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.np-person__draft {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.5rem;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.np-subhead {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.np-amounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.875rem;
+  margin: 1.5rem 0;
+}
+
+.np-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.15rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.np-amount strong {
+  color: var(--color-text);
+  font-family: var(--brand-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.np-amount span {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.np-table-wrap {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--color-divider);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.np-table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.np-table th,
+.np-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-divider);
+  text-align: left;
+  vertical-align: top;
+}
+
+.np-table thead th {
+  color: var(--color-text-secondary);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.np-table tbody th {
+  color: var(--color-text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.np-table td { color: var(--color-text-secondary); }
+.np-table tr:last-child th,
+.np-table tr:last-child td { border-bottom: 0; }
+
+a.np-button {
+  text-decoration: none;
+}
+
 /* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 980px) {
@@ -1269,7 +1368,10 @@ body.bg-brand-off-black {
   .np-cards--3,
   .np-cards--4,
   .np-roles,
-  .np-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .np-roles--4,
+  .np-tiers,
+  .np-stats--4,
+  .np-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .np-project { grid-template-columns: 1fr; }
   .np-project__media img { aspect-ratio: 16 / 9; }
 }
@@ -1290,7 +1392,9 @@ body.bg-brand-off-black {
   .np-cards--3,
   .np-cards--4,
   .np-roles,
-  .np-tiers { grid-template-columns: 1fr; }
+  .np-roles--4,
+  .np-tiers,
+  .np-amounts { grid-template-columns: 1fr; }
   .np-steps > li,
   .np-timeline > li { grid-template-columns: 2rem 1fr; gap: 0.75rem; }
   .np-form { padding: 1.1rem; }

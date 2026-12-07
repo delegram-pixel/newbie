@@ -15,7 +15,7 @@ screenshots at 1440px, 768px, 390px and 320px in the system temporary directory.
 const screenshots = pathToFileURL(tmpdir() + "/newbie-template-qa/");
 const routes = [
   "/", "/about", "/the-cic", "/team-and-governance", "/founders", "/our-work", "/impact",
-  "/resources", "/events", "/get-involved", "/volunteer", "/partners", "/contact",
+  "/resources", "/events", "/get-involved", "/volunteer", "/partners", "/donate", "/contact",
   "/safeguarding", "/privacy", "/media", "/cookie-policy", "/podcast",
   "/projects", "/guinness-world-records",
 ];
@@ -142,6 +142,7 @@ async function run() {
           for (const route of routes.slice(1)) {
             await visit(page, base.origin, route);
           }
+          await visit(page, base.origin, "/podcast");
           assert.equal(await page.locator('#content a[href^="https://www.youtube.com/watch?"]').count(), 14);
           await page.screenshot({ path: fileURLToPath(new URL("podcast-" + width + ".png", screenshots)) });
         }
