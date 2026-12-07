@@ -1,14 +1,18 @@
 "use client";
 import { useEffect } from "react";
+import { observeEditorialMotion, type ReferenceMotion } from "./editorial-motion";
+
+type ScrollOptions = { offset?: number; immediate?: boolean };
+type LenisInstance = {
+  options: { smoothWheel: boolean };
+  scrollTo: (target: Element | number | string, options?: ScrollOptions) => void;
+};
 
 declare global {
   interface Window {
-    Lenis: new (options: Record<string, boolean | number>) => {
-      scrollTo: (target: Element | number, options?: { offset?: number; immediate?: boolean }) => void;
-    };
-    lenis?: {
-      scrollTo: (target: Element | number, options?: { offset?: number; immediate?: boolean }) => void;
-    };
+    Lenis: new (options: Record<string, boolean | number>) => LenisInstance;
+    lenis?: LenisInstance;
+    motion?: ReferenceMotion;
   }
 }
 
@@ -28,6 +32,8 @@ async function start() {
   await loadScript("/reference/preview.js");
   await loadScript("/reference/app.js");
   await loadScript("/reference/lenis.js");
+  document.getElementById("content")?.setAttribute("tabindex", "-1");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const lenis = new window.Lenis({
     autoRaf: true,
     autoToggle: true,
@@ -35,9 +41,18 @@ async function start() {
     allowNestedScroll: true,
     naiveDimensions: true,
     stopInertiaOnNavigate: true,
+    smoothWheel: !reducedMotion.matches,
     duration: 1.35,
   });
+  const scrollTo = lenis.scrollTo.bind(lenis);
+  lenis.scrollTo = (target, options) =>
+    scrollTo(target, reducedMotion.matches ? { ...options, immediate: true } : options);
   window.lenis = lenis;
+  reducedMotion.addEventListener("change", () => {
+    lenis.options.smoothWheel = !reducedMotion.matches;
+  });
+
+  observeEditorialMotion(window.motion, reducedMotion);
 }
 
 export function StartMotion() {

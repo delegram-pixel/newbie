@@ -147,12 +147,6 @@ export const newbieHomeBlocks = [
     bulletins,
   },
   {
-    ...originalBlock("logo_list"),
-    label: null,
-    items: [{ asset: logo, hidden_on_mobile: false, cta: cta("About The Newbie Parent CIC", "/the-cic/") }],
-    ctas: null,
-  },
-  {
     ...originalBlock("signpost_stat_list"),
     heading: heading("Our work in <em>numbers</em>"),
     stats: [

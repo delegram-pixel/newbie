@@ -21,11 +21,15 @@ function fieldName(formId: string, name: string) {
 }
 
 function describedBy(id: string, help?: string) {
-  return help ? ` aria-describedby="${id}-help"` : "";
+  return ` aria-describedby="${help ? `${id}-help ` : ""}${id}-error"`;
 }
 
 function helpText(id: string, help?: string) {
   return help ? `<p class="np-field__help" id="${id}-help">${escapeHtml(help)}</p>` : "";
+}
+
+function fieldFeedback(id: string, help?: string) {
+  return `${helpText(id, help)}<p class="np-field__error" id="${id}-error" hidden></p>`;
 }
 
 function renderField(formId: string, field: FormField) {
@@ -50,10 +54,10 @@ function renderField(formId: string, field: FormField) {
   if (field.kind === "consent") {
     return `<div class="np-field np-field--wide">
       <label class="np-check" for="${id}">
-        <input id="${id}" type="checkbox" name="${escapeHtml(field.name)}" value="yes"${required}>
+        <input id="${id}" type="checkbox" name="${escapeHtml(field.name)}" value="yes"${required}${describedBy(id, field.help)}>
         <span>${escapeHtml(field.label)}</span>
       </label>
-      ${helpText(id, field.help)}
+      ${fieldFeedback(id, field.help)}
     </div>`;
   }
 
@@ -64,7 +68,7 @@ function renderField(formId: string, field: FormField) {
         <option value="">${escapeHtml(field.placeholder ?? "Please choose")}</option>
         ${field.options.map(option => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`).join("")}
       </select>
-      ${helpText(id, field.help)}
+      ${fieldFeedback(id, field.help)}
     </div>`;
   }
 
@@ -72,16 +76,17 @@ function renderField(formId: string, field: FormField) {
     return `<div class="np-field np-field--wide">
       <label for="${id}">${escapeHtml(field.label)}${requiredMark}</label>
       <textarea id="${id}" name="${escapeHtml(field.name)}" rows="${field.rows ?? 4}"${required}${describedBy(id, field.help)} placeholder="${escapeHtml(field.placeholder ?? "")}"></textarea>
-      ${helpText(id, field.help)}
+      ${fieldFeedback(id, field.help)}
     </div>`;
   }
 
   return `<div class="np-field${wide ? " np-field--wide" : ""}">
     <label for="${id}">${escapeHtml(field.label)}${requiredMark}</label>
     <input id="${id}" type="${field.kind}" name="${escapeHtml(field.name)}"${required}${describedBy(id, field.help)}
+      ${field.kind === "email" ? 'spellcheck="false"' : ""}
       ${field.autocomplete ? `autocomplete="${escapeHtml(field.autocomplete)}"` : ""}
       placeholder="${escapeHtml(field.placeholder ?? "")}">
-    ${helpText(id, field.help)}
+    ${fieldFeedback(id, field.help)}
   </div>`;
 }
 
@@ -110,7 +115,7 @@ export function enquiryForm({
     </div>
     <div class="np-form__actions">
       <button class="np-button" type="submit">${escapeHtml(submitLabel)}</button>
-      <p class="np-form__status" role="status" hidden></p>
+      <p class="np-form__status" role="status" aria-atomic="true"></p>
     </div>
     <p class="np-form__fallback">${note ? `${escapeHtml(note)} ` : ""}You can also message us on
       <a href="${siteConfig.social.instagram}">Instagram</a> or

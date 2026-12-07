@@ -128,6 +128,7 @@ export type ImpactReport = {
   date: string;
   summary: string;
   href?: string;
+  draft?: boolean;
 };
 
 export const impactReports: readonly ImpactReport[] = [
@@ -137,5 +138,6 @@ export const impactReports: readonly ImpactReport[] = [
     summary:
       "First annual summary covering reach, family feedback, volunteer contribution and what we will change next year.",
     href: "/contact/",
+    draft: true,
   },
 ];

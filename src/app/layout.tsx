@@ -3,6 +3,7 @@ import { EnquiryForms } from "@/components/forms/EnquiryForms";
 import { HashScroll } from "@/components/HashScroll";
 import { CookiePreferences } from "@/components/layout/CookiePreferences";
 import "./globals.css";
+import "./editorial.css";
 
 export const metadata: Metadata = {
   title: "The Newbie Parent",

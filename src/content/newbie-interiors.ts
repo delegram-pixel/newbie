@@ -1,7 +1,7 @@
 import { escapeHtml } from "./html";
 import { guinnessProject } from "./newbie-guinness";
 import { enquiryForm, type FormField } from "./newbie-forms";
-import { icon } from "./newbie-icons";
+import { icon, type IconName } from "./newbie-icons";
 import { newbiePages, type EditorialLink, type EditorialPageData } from "./newbie-pages";
 import { episodes, playlistUrl } from "./newbie-podcast";
 import { projects } from "./newbie-projects";
@@ -159,7 +159,7 @@ function hero(page: Pick<EditorialPageData, "title" | "description" | "section" 
 
 function linksHtml(links: readonly EditorialLink[] = []) {
   if (!links.length) return "";
-  return `<ul>${links.map(({ label, href }) =>
+  return `<ul role="list">${links.map(({ label, href }) =>
     `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`,
   ).join("")}</ul>`;
 }
@@ -196,6 +196,76 @@ function articleHtml(blocks: readonly string[]) {
   };
 }
 
+function sectionIndex(links: readonly (readonly [id: string, label: string])[]) {
+  return `<nav class="np-section-index" aria-label="On this page">
+    <p>On this page</p>
+    <ul role="list">${links.map(([id, label]) =>
+      `<li><a href="#${escapeHtml(id)}">${escapeHtml(label)}</a></li>`).join("")}</ul>
+  </nav>`;
+}
+
+function disclosure(label: string, body: string, name = label) {
+  return `<details class="np-disclosure">
+    <summary aria-label="${escapeHtml(name)}">${escapeHtml(label)}</summary>
+    <div class="np-disclosure__body">${body}</div>
+  </details>`;
+}
+
+function editorialBody(slug: string, sections: EditorialPageData["sections"]) {
+  if (slug === "about") {
+    return `<div class="np-wide np-purpose-story">
+      <section>${sectionHtml(sections[0])}</section>
+      <figure class="np-purpose-story__photo">
+        <img src="${communityImage.src}" alt="${escapeHtml(communityImage.alt)}"
+          width="1216" height="896" loading="lazy" decoding="async" data-np-motion="photo">
+      </figure>
+    </div>
+    ${sections.slice(1).map((section) => `<section class="np-about-community">${sectionHtml(section)}</section>`).join("")}`;
+  }
+
+  if (slug === "founders") {
+    const chapterIcons = ["mic", "users"] as const;
+    return `<ol class="np-wide np-founder-story" role="list">
+      ${sections.map((section, index) => `<li>
+        <span class="np-founder-story__mark">${icon(chapterIcons[index] ?? "users")}</span>
+        <div>${sectionHtml(section)}</div>
+      </li>`).join("")}
+    </ol>`;
+  }
+
+  if (slug === "our-work") {
+    const programmeIcons = ["book", "heart", "search"] as const;
+    return `<div class="np-wide np-work-programmes">
+      ${sections.map((section, index) => `<section class="np-work-programme">
+        <span class="np-work-programme__mark">${icon(programmeIcons[index] ?? "search")}</span>
+        <h2>${escapeHtml(section.title)}</h2>
+        <div>${section.paragraphs.map((paragraph) => copyParagraph(paragraph).html).join("")}${linksHtml(section.links)}</div>
+      </section>`).join("")}
+    </div>
+    <section class="np-section" aria-labelledby="work-projects">
+      <h2 id="work-projects">Projects</h2>
+      <div class="np-wide np-project-showcase">${projectList("h3")}</div>
+    </section>`;
+  }
+
+  if (slug === "get-involved") {
+    const involvementIcons = ["users", "handshake", "gift", "mic"] as const;
+    return `<div class="np-wide np-involvement">
+      ${sections.map((section, index) => `<section>
+        <span class="np-involvement__mark">${icon(involvementIcons[index] ?? "users")}</span>
+        <div>${sectionHtml(section)}</div>
+      </section>`).join("")}
+    </div>`;
+  }
+
+  if (slug === "safeguarding") {
+    return `<section class="np-safety-notice">${sectionHtml(sections[0])}</section>
+    ${sections.slice(1).map((section) => `<section class="np-section">${sectionHtml(section)}</section>`).join("")}`;
+  }
+
+  return null;
+}
+
 function podcast() {
   const title = "The Newbie Parenting Podcast";
   const description =
@@ -205,8 +275,17 @@ function podcast() {
   const catalogue = topics.map((topic) => {
     const links = episodes.filter((episode) => episode.topic === topic)
       .map(({ title, url }) => ({ label: title, href: url }));
-    return `<h2>${topic}</h2>${linksHtml(links)}`;
-  });
+    return `<section class="np-podcast-topic"><h3>${topic}</h3>${linksHtml(links)}</section>`;
+  }).join("");
+  const waveform = [1, 2, 3, 2, 4, 5, 3, 2, 4, 6, 4, 3, 5, 4, 2, 3, 2, 1]
+    .map((height) => `<span data-wave-height="${height}"></span>`).join("");
+  const library = `<section class="np-wide np-podcast-library" aria-labelledby="episode-library">
+    <div class="np-podcast-library__header">
+      <h2 id="episode-library">Browse episodes by topic</h2>
+      <div class="np-podcast-waveform" data-np-motion="waveform" aria-hidden="true">${waveform}</div>
+    </div>
+    <div class="np-podcast-library__topics">${catalogue}</div>
+  </section>`;
 
   return {
     title,
@@ -234,7 +313,7 @@ function podcast() {
         heading: copy(featured.title),
         ctas: [cta({ label: "Watch the episode", href: featured.url })],
       },
-      columns(catalogue),
+      articleHtml([library]),
       {
         type: "signpost_no_image",
         settings: { ...bodySettings, hide_border: true },
@@ -288,7 +367,7 @@ function personCard(member: TeamMember) {
       </div>
     </div>
     <p class="np-person__bio">${escapeHtml(member.bio)}</p>
-    <div class="np-person__details">
+    ${disclosure("Responsibilities and expertise", `<div class="np-person__details">
       <div>
         <h4>Responsibilities</h4>
         <ul>${member.responsibilities.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
@@ -297,7 +376,7 @@ function personCard(member: TeamMember) {
         <h4>Areas of expertise</h4>
         <ul class="np-chips">${member.expertise.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </div>
-    </div>
+    </div>`, `Responsibilities and expertise for ${member.name ?? member.role}`)}
   </article>`;
 }
 
@@ -332,6 +411,12 @@ function teamPage() {
     : "";
 
   const html = `${intro}
+    ${sectionIndex([
+      ["board-of-directors", teamGroups.board.title],
+      ["advisory-team", teamGroups.advisory.title],
+      ["governance", "How decisions are made"],
+    ])}
+    ${note}
     <section class="np-section" aria-labelledby="board-of-directors">
       <h2 id="board-of-directors">${escapeHtml(teamGroups.board.title)}</h2>
       <p>${escapeHtml(teamGroups.board.description)}</p>
@@ -342,8 +427,7 @@ function teamPage() {
       <p>${escapeHtml(teamGroups.advisory.description)}</p>
       <div class="np-wide"><div class="np-team">${advisory.map(personCard).join("")}</div></div>
     </section>
-    ${governance}
-    ${note}`;
+    ${governance}`;
 
   return {
     title,
@@ -464,6 +548,14 @@ function guinnessPage() {
       <div><dt>Attempt date</dt><dd>${escapeHtml(guinnessProject.attemptDate ?? "To be confirmed")}</dd></div>
       <div><dt>Venue</dt><dd>${escapeHtml(guinnessProject.venue ?? "To be confirmed")}</dd></div>
     </dl>
+    ${sectionIndex([
+      ["how-it-works", "How the attempt will come together"],
+      ["updates", "Project updates"],
+      ["volunteer", "Volunteer"],
+      ["sponsor", "Sponsorship"],
+      ["faqs", "Questions"],
+      ["media", "Press"],
+    ])}
     <h2>Why we are doing this</h2>
     <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the CIC needs for its next stage.</p>
     <ul class="np-cards np-cards--3" role="list">
@@ -476,7 +568,7 @@ function guinnessPage() {
     <h2 id="how-it-works">How the attempt will come together</h2>
     <p>There are four stages between the idea and a verified result. We will update this page as each one is confirmed.</p>
     <ol class="np-timeline" role="list">
-      ${guinnessProject.phases.map((phase, index) => `<li data-state="${phase.state}">
+      ${guinnessProject.phases.map((phase, index) => `<li data-state="${phase.state}"${phase.state === "current" ? ' aria-current="step"' : ""}>
         <span class="np-step__number">${String(index + 1).padStart(2, "0")}</span>
         <div>
           <h3>${escapeHtml(phase.title)}${phase.state === "current" ? '<span class="np-badge">Current stage</span>' : ""}</h3>
@@ -650,6 +742,12 @@ function volunteerPage() {
     <li><strong>2–4</strong><span>hours a month, typically</span></li>
     <li><strong>1</strong><span>named contact while you volunteer</span></li>
   </ul>
+  ${sectionIndex([
+    ["volunteer-roles", "Where you could help"],
+    ["volunteer-how", "How volunteering works"],
+    ["volunteer-notes", "Good to know"],
+    ["volunteer-apply", "Register your interest"],
+  ])}
   <section class="np-section" aria-labelledby="volunteer-roles">
     <h2 id="volunteer-roles">Where you could help</h2>
     <p>Each role below sets out what you would actually do, roughly how much time it takes and who it tends to suit.</p>
@@ -659,8 +757,8 @@ function volunteerPage() {
         <h3>${escapeHtml(role.title)}</h3>
         <p>${escapeHtml(role.summary)}</p>
         <p class="np-role__meta">${icon("clock")}${escapeHtml(role.commitment)}</p>
-        <ul class="np-role__tasks">${role.tasks.map((task) => `<li>${escapeHtml(task)}</li>`).join("")}</ul>
-        <p class="np-role__suited"><strong>Good for:</strong> ${escapeHtml(role.suitedTo)}</p>
+        ${disclosure("Tasks and who it suits", `<ul class="np-role__tasks" role="list">${role.tasks.map((task) => `<li>${escapeHtml(task)}</li>`).join("")}</ul>
+          <p class="np-role__suited"><strong>Good for:</strong> ${escapeHtml(role.suitedTo)}</p>`, `Tasks and who it suits for ${role.title}`)}
       </li>`).join("")}
     </ul></div>
   </section>
@@ -770,6 +868,13 @@ function partnersPage() {
     <div><dt>Recognition</dt><dd>Agreed in advance, with an anonymous option</dd></div>
     <div><dt>Clear exit</dt><dd>An honest conversation if the work ends</dd></div>
   </dl>
+  ${sectionIndex([
+    ["partner-ways", "Ways to partner"],
+    ["sponsorship", "Sponsorship packages"],
+    ["recognition", "How we recognise support"],
+    ["grants", "Grant funding"],
+    ["partner-enquiry", "Start a partnership conversation"],
+  ])}
   <section class="np-section" aria-labelledby="partner-ways">
     <h2 id="partner-ways">Ways to partner</h2>
     <ul class="np-roles" role="list">
@@ -833,7 +938,7 @@ function partnersPage() {
     <h2 id="partner-enquiry-heading">Start a partnership conversation</h2>
     <p>Tell us about your organisation and what you would like to make possible. If you have a deadline or a budget range, include it.</p>
     ${enquiryForm({
-      id: "partner-enquiry",
+      id: "partner-enquiry-form",
       fields,
       submitLabel: "Send partnership enquiry",
       subject: "Partnership enquiry",
@@ -879,15 +984,12 @@ function impactPage() {
   const description =
     "How The Newbie Parent CIC measures reach, experience and change, and what it publishes when a reporting cycle closes.";
 
-  const html = `<p class="np-lede">Impact is not a number on a page. It is the answer to a question we agreed before the work started: who did this reach, what changed for them and what should we do differently?</p>
-  <ul class="np-stats np-stats--4" role="list">
-    ${impactStats.map((stat) => `<li><strong>${escapeHtml(stat.value)}</strong><span>${escapeHtml(stat.label)}</span></li>`).join("")}
-  </ul>
-  <p class="np-note">${escapeHtml(impactNote)}</p>
-  <section class="np-section" aria-labelledby="impact-outcomes-so-far">
-    <h2 id="impact-outcomes-so-far">What we have seen so far</h2>
+  const baseline = `<ul class="np-stats np-stats--4" role="list">
+      ${impactStats.map((stat) => `<li><strong>${escapeHtml(stat.value)}</strong><span>${escapeHtml(stat.label)}</span></li>`).join("")}
+    </ul>
+    <h3 id="impact-outcomes-so-far">What we have seen so far</h3>
     <p>These are early outcomes from current delivery. Each one names the measure behind it, so you can see how the claim was checked.</p>
-    <div class="np-table-wrap">
+    <div class="np-table-wrap" tabindex="0" role="region" aria-labelledby="impact-outcomes-so-far">
       <table class="np-table">
         <thead><tr><th scope="col">Project</th><th scope="col">Outcome</th><th scope="col">How we know</th></tr></thead>
         <tbody>
@@ -898,16 +1000,26 @@ function impactPage() {
           </tr>`).join("")}
         </tbody>
       </table>
-    </div>
-  </section>
+    </div>`;
+
+  const html = `<div class="np-wide np-impact-overview">
+    <p class="np-lede">Impact is not a number on a page. It is the answer to a question we agreed before the work started: who did this reach, what changed for them and what should we do differently?</p>
+    ${sectionIndex([
+      ["impact-measures", "What we measure"],
+      ["impact-outcomes", "Outcomes we look for"],
+      ["impact-reporting", "How reporting works"],
+      ["impact-principles", "How we handle information"],
+      ["impact-baseline", "Working baseline for review"],
+      ["impact-reports", "Reports"],
+    ])}
+  </div>
   <section class="np-section" aria-labelledby="impact-measures">
     <h2 id="impact-measures">What we measure</h2>
-    <ul class="np-roles" role="list">
-      ${impactMeasures.map((measure) => `<li class="np-role">
+    <ul class="np-impact-measures" role="list">
+      ${impactMeasures.map((measure) => `<li>
         <span class="np-role__icon">${icon(measure.icon)}</span>
-        <h3>${escapeHtml(measure.title)}</h3>
-        <p class="np-role__question">${escapeHtml(measure.question)}</p>
-        <p>${escapeHtml(measure.body)}</p>
+        <div><h3>${escapeHtml(measure.title)}</h3><p>${escapeHtml(measure.question)}</p></div>
+        <p class="np-impact-measures__description">${escapeHtml(measure.body)}</p>
       </li>`).join("")}
     </ul>
   </section>
@@ -939,12 +1051,18 @@ function impactPage() {
       ${impactPrinciples.map((principle) => `<li>${icon("shield")}<span>${escapeHtml(principle)}</span></li>`).join("")}
     </ul>
   </section>
+  <section class="np-section np-impact-baseline" aria-labelledby="impact-baseline">
+    <h2 id="impact-baseline">Working baseline for review</h2>
+    <p>${escapeHtml(impactNote)}</p>
+    ${disclosure("View baseline figures and draft outcomes", baseline)}
+  </section>
   <section class="np-section" aria-labelledby="impact-reports">
     <h2 id="impact-reports">Reports</h2>
     ${impactReports.length
       ? `<ol class="np-updates" role="list">${impactReports.map((report) => `<li>
           <p class="np-update__date">${escapeHtml(report.date)}</p>
           <h3>${escapeHtml(report.title)}</h3>
+          ${report.draft ? '<p class="np-update__draft">Draft report entry</p>' : ""}
           <p>${escapeHtml(report.summary)}</p>
           ${report.href ? `<p class="np-textlink"><a href="${escapeHtml(report.href)}">Request the summary</a></p>` : ""}
         </li>`).join("")}</ol>`
@@ -993,15 +1111,34 @@ function resourcesPage() {
   const description =
     "Trusted starting points for pregnancy, the early years, family wellbeing, money and local support.";
 
-  const html = `<p class="np-lede">A short, checked list is more useful than a search engine at 2am. Everything below links to an established organisation and opens in a new tab.</p>
-  <ul class="np-cards np-cards--4" role="list">
-    ${resourceCategories.map((category) => `<li class="np-card">
-      <span class="np-role__icon">${icon(category.icon)}</span>
-      <h3>${escapeHtml(category.name)}</h3>
-      <p>${escapeHtml(category.summary)}</p>
-    </li>`).join("")}
-  </ul>
-  <section class="np-section" aria-labelledby="resource-library">
+  const bookPage = (side: "left" | "right" | "front" | "back", symbol: IconName) => `<span class="np-resource-book__page np-resource-book__page--${side}">
+    <span class="np-resource-book__badge">${icon(symbol)}</span>
+    <span class="np-resource-book__lines"></span>
+  </span>`;
+
+  const html = `<div class="np-wide np-resource-intro">
+    <p class="np-lede">A short, checked list is more useful than a search engine at 2am. Everything below links to an established organisation and opens in a new tab.</p>
+    <div class="np-resource-art" aria-hidden="true">
+      <span class="np-resource-bookmark np-resource-bookmark--wellbeing">${icon("heart")}</span>
+      <span class="np-resource-bookmark np-resource-bookmark--money">${icon("pound")}</span>
+      <div class="np-resource-book">
+        ${bookPage("left", "baby")}
+        ${bookPage("right", "home")}
+        <span class="np-resource-book__turn">
+          ${bookPage("front", "book")}
+          ${bookPage("back", "baby")}
+        </span>
+      </div>
+    </div>
+    <ul class="np-cards np-resource-topics" role="list">
+      ${resourceCategories.map((category) => `<li class="np-card">
+        <span class="np-role__icon">${icon(category.icon)}</span>
+        <h3>${escapeHtml(category.name)}</h3>
+        <p>${escapeHtml(category.summary)}</p>
+      </li>`).join("")}
+    </ul>
+  </div>
+  <section class="np-section np-resource-library" aria-labelledby="resource-library">
     <h2 id="resource-library">Browse the library</h2>
     <p>We link to the source rather than summarising it, so the information stays current and you can see who is responsible for it.</p>
     <div class="np-wide"><ul class="np-resource-grid" role="list">
@@ -1110,7 +1247,7 @@ function eventsPage() {
       </div>`;
 
   const html = `<p class="np-lede">Our events are designed to be easy to walk into: a clear purpose, a welcome at the door and no expectation that you already know anyone.</p>
-  <section class="np-section" aria-labelledby="event-listing">
+  <section class="np-section np-events-listing" aria-labelledby="event-listing">
     <h2 id="event-listing">What is coming up</h2>
     ${listing}
   </section>
@@ -1226,9 +1363,10 @@ function contactPage() {
     },
   ];
 
-  const html = `<p class="np-lede">Use the form for a straightforward enquiry, or message us on Instagram or Facebook if that is easier. If your question is about a specific project, mention it so it reaches the right person.</p>
-  <section class="np-section" id="contact-form" aria-labelledby="contact-form-heading">
+  const html = `<div class="np-wide np-contact-layout">
+  <section id="contact-form" aria-labelledby="contact-form-heading">
     <h2 id="contact-form-heading">Send us a message</h2>
+    <p class="np-lede">Use the form for a straightforward enquiry, or message us on Instagram or Facebook if that is easier. If your question is about a specific project, mention it so it reaches the right person.</p>
     ${enquiryForm({
       id: "contact-enquiry",
       fields,
@@ -1236,14 +1374,15 @@ function contactPage() {
       subject: "Website contact",
     })}
   </section>
-  <section class="np-section" aria-labelledby="contact-next">
+  <section class="np-contact-next" aria-labelledby="contact-next">
     <h2 id="contact-next">What happens next</h2>
-    <ol class="np-steps" role="list">
+    <ol class="np-timeline" role="list">
       <li><span class="np-step__number">01</span><div><h3>We read it</h3><p>Your message goes to the team member responsible for that area, not into a general inbox that nobody checks.</p></div></li>
       <li><span class="np-step__number">02</span><div><h3>We reply</h3><p>We aim to reply within five working days. If it is urgent and relates to safeguarding, say so in the subject.</p></div></li>
       <li><span class="np-step__number">03</span><div><h3>We agree next steps</h3><p>If a conversation would help, we suggest a time. If we are not the right people, we say so and point you elsewhere where we can.</p></div></li>
     </ol>
   </section>
+  </div>
   <section class="np-section" aria-labelledby="contact-other">
     <h2 id="contact-other">Other ways to reach us</h2>
     <ul class="np-resource-grid" role="list">
@@ -1303,10 +1442,22 @@ function cicPage() {
   const description =
     "What The Newbie Parent CIC is, why it exists, how it is governed, the projects it runs and the difference it is trying to make.";
 
-  const html = `<p class="np-lede">The Newbie Parent CIC is the organisation behind our programmes, partnerships and podcast. It exists to make practical, inclusive support easier for parents, caregivers and families to find.</p>
-  <dl class="np-facts">
-    ${cicFacts.map((fact) => `<div><dt>${escapeHtml(fact.term)}</dt><dd>${escapeHtml(fact.detail)}</dd></div>`).join("")}
-  </dl>
+  const html = `<div class="np-wide np-cic-overview">
+    <div>
+      <p class="np-lede">The Newbie Parent CIC is the organisation behind our programmes, partnerships and podcast. It exists to make practical, inclusive support easier for parents, caregivers and families to find.</p>
+      ${sectionIndex([
+        ["cic-purpose", "Why the CIC exists"],
+        ["cic-what", "What a CIC is"],
+        ["cic-governance", "How the CIC is governed"],
+        ["cic-projects", "Projects"],
+        ["cic-impact", "Impact"],
+        ["cic-support", "Support the work"],
+      ])}
+    </div>
+    <dl class="np-facts">
+      ${cicFacts.map((fact) => `<div><dt>${escapeHtml(fact.term)}</dt><dd>${escapeHtml(fact.detail)}</dd></div>`).join("")}
+    </dl>
+  </div>
   <section class="np-section" aria-labelledby="cic-purpose">
     <h2 id="cic-purpose">Why the CIC exists</h2>
     <p>Our community purpose sets the boundary for everything the CIC does. Work is only taken on when it can show a benefit to families, and the board is accountable for keeping it that way.</p>
@@ -1328,27 +1479,27 @@ function cicPage() {
   <section class="np-section" aria-labelledby="cic-governance">
     <h2 id="cic-governance">How the CIC is governed</h2>
     <p>Directors hold accountability, advisers test the thinking and the people delivering the work report back. That loop is what keeps the community purpose real rather than a statement on a page.</p>
-    <ol class="np-steps" role="list">
+    <div class="np-wide"><ol class="np-steps np-governance-flow" role="list">
       ${cicGovernance.map((step, index) => `<li>
         <span class="np-step__number">0${index + 1}</span>
         <div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p></div>
       </li>`).join("")}
-    </ol>
+    </ol></div>
     <p><a href="/team-and-governance/">Meet the board and advisory team</a> or read our <a href="/safeguarding/">safeguarding information</a>.</p>
   </section>
   <section class="np-section" aria-labelledby="cic-projects">
     <h2 id="cic-projects">Projects</h2>
     <p>The CIC is set up to hold more than one project. Each one has a clear purpose, a way to take part and a public account of what happened.</p>
-    ${projectList()}
+    ${projectList("h3")}
     <p class="np-textlink"><a href="/projects/">See all projects</a></p>
   </section>
   <section class="np-section" aria-labelledby="cic-impact">
     <h2 id="cic-impact">Impact</h2>
     <p>These are the working figures for the current reporting period. They cover activities, resources, the podcast and the volunteer programme.</p>
+    <p class="np-note">${escapeHtml(impactNote)}</p>
     <ul class="np-stats np-stats--4" role="list">
       ${impactStats.map((stat) => `<li><strong>${escapeHtml(stat.value)}</strong><span>${escapeHtml(stat.label)}</span></li>`).join("")}
     </ul>
-    <p class="np-note">${escapeHtml(impactNote)}</p>
     <p><a href="/impact/">Read how we measure impact</a> and what we publish when a reporting cycle closes.</p>
   </section>
   <section class="np-section" aria-labelledby="cic-support">
@@ -1545,15 +1696,15 @@ function donatePage() {
 /* Projects index                                                             */
 /* -------------------------------------------------------------------------- */
 
-function projectList() {
+function projectList(heading: "h2" | "h3" = "h2") {
   return `<ul class="np-projects" role="list">
     ${projects.map((project) => `<li class="np-project">
       <a class="np-project__media" href="${escapeHtml(project.href)}" tabindex="-1" aria-hidden="true">
-        <img src="${escapeHtml(project.image)}" alt="" width="1216" height="896" loading="lazy" decoding="async">
+        <img src="${escapeHtml(project.image)}" alt="" width="1216" height="896" loading="lazy" decoding="async" data-np-motion="photo">
       </a>
       <div class="np-project__body">
         <p class="np-eyebrow">${escapeHtml(project.label)} · ${escapeHtml(project.status)}</p>
-        <h2><a href="${escapeHtml(project.href)}">${escapeHtml(project.title)}</a></h2>
+        <${heading}><a href="${escapeHtml(project.href)}">${escapeHtml(project.title)}</a></${heading}>
         <p>${escapeHtml(project.summary)}</p>
         <p class="np-textlink"><a href="${escapeHtml(project.href)}">Explore the project</a></p>
       </div>
@@ -1567,7 +1718,7 @@ function projectsPage() {
     "The community projects and initiatives developed by The Newbie Parent CIC, including the proposed Guinness World Records attempt.";
 
   const list = `<p class="np-lede">Projects are how the CIC turns its community purpose into something specific: a shared goal, a delivery plan and a way to report what changes.</p>
-    ${projectList()}
+    <div class="np-wide np-project-showcase">${projectList()}</div>
     <section class="np-section" aria-labelledby="next-project">
       <h2 id="next-project">What comes next</h2>
       <p>The CIC is designed to hold several projects at once. As new community initiatives are agreed, they will be published here with the same structure: purpose, updates, ways to take part and a clear account of the outcome.</p>
@@ -1621,13 +1772,14 @@ export function buildNewbieInterior(route: string) {
 
   const page = allPages[slug];
   const sections = page.sections;
+  const body = editorialBody(slug, sections);
   return {
     title: page.title,
     description: page.description,
     label: page.section ?? page.title,
     blocks: [
       hero(page, page.image ?? heroImages[slug]),
-      sections.length === 3 ? columns(sections.map(sectionHtml)) : article(sections),
+      body ? articleHtml([body]) : sections.length === 3 ? columns(sections.map(sectionHtml)) : article(sections),
     ],
   };
 }

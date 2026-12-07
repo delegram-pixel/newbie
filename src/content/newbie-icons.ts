@@ -22,7 +22,7 @@ const paths: Readonly<Record<IconName, string>> = {
   shield:
     '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
   pound:
-    '<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 1-3 2.5s1.3 2.5 3 2.5 3 1 3 2.5-1.3 2.5-3 2.5a3 3 0 0 1-3-1.5"/><path d="M12 6v12"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a2.5 2.5 0 0 0-5 0v4c0 1.5-.5 2.5-1.5 3.5h6.5M9 11.5h5"/>',
   book:
     '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
   chart:

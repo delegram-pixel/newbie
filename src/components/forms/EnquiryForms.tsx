@@ -8,6 +8,22 @@ function labelFor(name: string) {
     .replace(/^./, (character) => character.toUpperCase());
 }
 
+function updateValidation(event: Event) {
+  const control = event.target;
+  if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)) return;
+  if (!control.form?.matches("[data-np-form]") || !control.id) return;
+  if (event.type !== "invalid" && !control.hasAttribute("aria-invalid")) return;
+
+  const feedback = document.getElementById(`${control.id}-error`);
+  if (!feedback) return;
+
+  const message = control.validationMessage;
+  feedback.textContent = message;
+  feedback.hidden = !message;
+  if (message) control.setAttribute("aria-invalid", "true");
+  else control.removeAttribute("aria-invalid");
+}
+
 export function EnquiryForms() {
   useEffect(() => {
     async function onSubmit(event: Event) {
@@ -23,14 +39,17 @@ export function EnquiryForms() {
 
       const show = (message: string, state: "success" | "error" | "notice" = "notice") => {
         if (!status) return;
-        status.hidden = false;
-        status.textContent = message;
         status.dataset.state = state;
+        status.textContent = message;
       };
 
-      if (status) status.hidden = true;
+      if (status) {
+        delete status.dataset.state;
+        status.textContent = "";
+      }
       if (button) {
         button.disabled = true;
+        button.setAttribute("aria-busy", "true");
         button.textContent = "Sending…";
       }
 
@@ -63,7 +82,7 @@ export function EnquiryForms() {
             .join("\n\n");
           const subject = String(data.get("_subject") ?? "Website enquiry");
           window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
-          show("Opening your email app so you can finish sending.", "success");
+          show("Opening your email app so you can finish sending.");
           return;
         }
 
@@ -73,13 +92,20 @@ export function EnquiryForms() {
       } finally {
         if (button) {
           button.disabled = false;
+          button.removeAttribute("aria-busy");
           button.textContent = original;
         }
       }
     }
 
     document.addEventListener("submit", onSubmit);
-    return () => document.removeEventListener("submit", onSubmit);
+    document.addEventListener("invalid", updateValidation, true);
+    document.addEventListener("input", updateValidation);
+    return () => {
+      document.removeEventListener("submit", onSubmit);
+      document.removeEventListener("invalid", updateValidation, true);
+      document.removeEventListener("input", updateValidation);
+    };
   }, []);
 
   return null;
