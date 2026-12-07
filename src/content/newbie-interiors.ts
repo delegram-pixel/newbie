@@ -42,17 +42,25 @@ const imageSizes: Readonly<Record<string, { width: number; height: number }>> = 
   "/newbie/family.webp": { width: 1216, height: 896 },
   "/newbie/featured-episode.webp": { width: 1280, height: 720 },
   "/newbie/founders.webp": { width: 1440, height: 960 },
+  "/newbie/podcast-studio.webp": { width: 1152, height: 648 },
 };
 
 const familyImage = { src: "/newbie/family.webp", alt: "A parent sitting with their child" };
 const communityImage = { src: "/newbie/community.webp", alt: "Adults and babies sitting together in a community space" };
 const foundersImage = { src: "/newbie/founders.webp", alt: "Founders Paul and Eugenia with their children" };
+const podcastStudioImage = { src: "/newbie/podcast-studio.webp", alt: "A studio microphone beside green foliage" };
 
 const heroImages: Readonly<Partial<Record<string, EditorialPageData["image"]>>> = {
   about: familyImage,
   events: communityImage,
   "get-involved": communityImage,
   partners: communityImage,
+  founders: foundersImage,
+  "our-work": communityImage,
+  safeguarding: familyImage,
+  privacy: familyImage,
+  media: communityImage,
+  "cookie-policy": familyImage,
 };
 
 const cookieSettings = { label: "Manage cookie preferences", href: "#customise-cookies" };
@@ -205,12 +213,15 @@ function podcast() {
     description,
     label: "Podcast",
     blocks: [
-      hero({
-        title,
-        description,
-        section: "Podcast",
-        action: { label: "Watch on YouTube", href: playlistUrl },
-      }),
+      hero(
+        {
+          title,
+          description,
+          section: "Podcast",
+          action: { label: "Watch on YouTube", href: playlistUrl },
+        },
+        podcastStudioImage,
+      ),
       {
         type: "signpost",
         settings: bodySettings,
@@ -339,12 +350,15 @@ function teamPage() {
     description,
     label: "Team and governance",
     blocks: [
-      hero({
-        title,
-        description,
-        section: "About us",
-        action: { label: "Contact the team", href: "/contact/" },
-      }),
+      hero(
+        {
+          title,
+          description,
+          section: "About us",
+          action: { label: "Contact the team", href: "/contact/" },
+        },
+        communityImage,
+      ),
       articleHtml([html]),
       {
         type: "signpost",
@@ -945,13 +959,16 @@ function impactPage() {
     description,
     label: "Community impact",
     blocks: [
-      hero({
-        title: "What changes for families?",
-        description:
-          "We look at who our work reaches, what families find useful and what they say still needs to change.",
-        section: "Community impact",
-        action: { label: "Talk to us about impact", href: "/contact/" },
-      }),
+      hero(
+        {
+          title: "What changes for families?",
+          description:
+            "We look at who our work reaches, what families find useful and what they say still needs to change.",
+          section: "Community impact",
+          action: { label: "Talk to us about impact", href: "/contact/" },
+        },
+        communityImage,
+      ),
       articleHtml([html]),
       {
         type: "signpost_no_image",
@@ -1262,13 +1279,16 @@ function contactPage() {
     description,
     label: "Contact",
     blocks: [
-      hero({
-        title: "Let's talk.",
-        description:
-          "Get in touch about volunteering, partnerships, funding, podcast guests, press or community events.",
-        section: "Contact",
-        action: { label: "Send a message", href: "#contact-form" },
-      }),
+      hero(
+        {
+          title: "Let's talk.",
+          description:
+            "Get in touch about volunteering, partnerships, funding, podcast guests, press or community events.",
+          section: "Contact",
+          action: { label: "Send a message", href: "#contact-form" },
+        },
+        communityImage,
+      ),
       articleHtml([html]),
     ],
   };
@@ -1362,13 +1382,16 @@ function cicPage() {
     description,
     label: "The CIC",
     blocks: [
-      hero({
-        title: "A community interest company, accountable to families.",
-        description:
-          "The Newbie Parent CIC provides the legal structure, governance and accountability for our community programmes and partnerships.",
-        section: "About us",
-        action: { label: "Donate", href: "/donate/" },
-      }),
+      hero(
+        {
+          title: "A community interest company, accountable to families.",
+          description:
+            "The Newbie Parent CIC provides the legal structure, governance and accountability for our community programmes and partnerships.",
+          section: "About us",
+          action: { label: "Donate", href: "/donate/" },
+        },
+        familyImage,
+      ),
       articleHtml([html]),
       {
         type: "signpost_no_image",
@@ -1493,13 +1516,16 @@ function donatePage() {
     description,
     label: "Donate",
     blocks: [
-      hero({
-        title: "Help us keep support within reach.",
-        description:
-          "Your donation pays for the materials, venues, volunteer expenses and accessible resources that make our work possible.",
-        section: "Support us",
-        action: { label: "Ways to give", href: "#donate-ways" },
-      }),
+      hero(
+        {
+          title: "Help us keep support within reach.",
+          description:
+            "Your donation pays for the materials, venues, volunteer expenses and accessible resources that make our work possible.",
+          section: "Support us",
+          action: { label: "Ways to give", href: "#donate-ways" },
+        },
+        familyImage,
+      ),
       articleHtml([html]),
       {
         type: "signpost_no_image",
@@ -1553,12 +1579,15 @@ function projectsPage() {
     description,
     label: "Projects",
     blocks: [
-      hero({
-        title,
-        description,
-        section: "Our work",
-        action: { label: "Partner with us", href: "/partners/" },
-      }),
+      hero(
+        {
+          title,
+          description,
+          section: "Our work",
+          action: { label: "Partner with us", href: "/partners/" },
+        },
+        communityImage,
+      ),
       articleHtml([list]),
       {
         type: "signpost_no_image",
