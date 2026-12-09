@@ -25,13 +25,17 @@ export type SponsorTier = {
 
 export type Faq = { question: string; answer: string };
 
+const slug = "official-world-record-attempt";
+export const recordAttemptHref = `/${slug}/`;
+export const recordAttemptTitle = "Official World Record Attempt";
+
 /**
  * Project facts live here so the page can be updated without touching layout.
  * The record category, date and venue are deliberately null until confirmed.
  */
-export const guinnessProject = {
-  slug: "guinness-world-records",
-  title: "Guinness World Records attempt",
+export const recordAttemptProject = {
+  slug,
+  title: recordAttemptTitle,
   label: "Community project",
   status: "In development",
   summary:
@@ -49,7 +53,7 @@ export const guinnessProject = {
     {
       title: "Record registration",
       description:
-        "Submit the proposed attempt to Guinness World Records, confirm the category and rules, and publish what participants will need to do.",
+        "Submit the proposed attempt for registration, confirm the category and rules, and publish what participants will need to do.",
       state: "next",
     },
     {
@@ -122,12 +126,12 @@ export const guinnessProject = {
     {
       question: "What is the record attempt?",
       answer:
-        "The record category is still being finalised. Once it is confirmed with Guinness World Records we will publish the category, the rules, who can take part and what participants will need to do on the day.",
+        "The record category is still being finalised. Once it is confirmed, we will publish the category, the rules, who can take part and what participants will need to do on the day.",
     },
     {
-      question: "Is this an official Guinness World Records attempt yet?",
+      question: "Has the attempt been registered?",
       answer:
-        "Not yet. This page tracks a proposed attempt in development. We will only describe it as an official attempt once the registration has been approved by Guinness World Records.",
+        "The project is in the planning stage. We will publish an update here when registration is confirmed.",
     },
     {
       question: "Who can take part?",

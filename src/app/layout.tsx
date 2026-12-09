@@ -7,7 +7,7 @@ import "./editorial.css";
 
 export const metadata: Metadata = {
   title: "The Newbie Parent",
-  icons: { icon: "/newbie/logo.webp" },
+  icons: { icon: "/newbie/logo-small.webp" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

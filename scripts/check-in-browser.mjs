@@ -17,7 +17,7 @@ const routes = [
   "/", "/about", "/the-cic", "/team-and-governance", "/founders", "/our-work", "/impact",
   "/resources", "/events", "/get-involved", "/volunteer", "/partners", "/donate", "/contact",
   "/safeguarding", "/privacy", "/media", "/cookie-policy", "/podcast",
-  "/projects", "/guinness-world-records",
+  "/projects", "/official-world-record-attempt",
 ];
 const knownRoutes = new Set(routes);
 const widths = [1440, 768, 390, 320];
@@ -44,6 +44,19 @@ async function visit(page, origin, route) {
   assert.deepEqual([...new Set(internalLinks.filter((link) => !knownRoutes.has(link)))], [], route + " has unknown internal links");
 }
 
+async function checkNavbarLogo(page, width) {
+  const image = page.locator("header a[data-seamless]").getByRole("img", { name: "The Newbie Parent", exact: true });
+  const box = await image.evaluate(async (img) => {
+    await img.decode();
+    const { width, bottom } = img.getBoundingClientRect();
+    return { width, bottom, opacity: getComputedStyle(img).opacity };
+  });
+  assert.equal(box.opacity, "1", "Navbar logo artwork is visible");
+  const [minWidth, maxWidth] = width >= 1280 ? [136, 144] : [96, 140];
+  assert(box.width >= minWidth && box.width <= maxWidth, width + "px navbar logo has an unexpected size");
+  return box;
+}
+
 async function checkHome(page, width) {
   await page.getByRole("button", { name: "Accept all", exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
@@ -53,6 +66,7 @@ async function checkHome(page, width) {
     return animated && getComputedStyle(animated).opacity === "0";
   });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + "px home exceeds viewport");
+  await checkNavbarLogo(page, width);
   await page.screenshot({ path: fileURLToPath(new URL("home-" + width + ".png", screenshots)) });
   if (width === 768) return;
 
@@ -85,6 +99,9 @@ async function checkHome(page, width) {
     const { left, right } = link.getBoundingClientRect();
     return left >= 0 && right <= window.innerWidth;
   });
+  const logo = await checkNavbarLogo(page, width);
+  const aboutLink = await menu.getByRole("link", { name: "About us", exact: true }).boundingBox();
+  assert(aboutLink && aboutLink.y > logo.bottom, "Navbar logo clears the first open menu link");
   await page.screenshot({ path: fileURLToPath(new URL("menu-" + width + ".png", screenshots)) });
   await toggle.click();
   await menu.waitFor({ state: "hidden" });

@@ -1,4 +1,5 @@
 import { playlistUrl } from "@/content/newbie-podcast";
+import { recordAttemptHref, recordAttemptProject } from "@/content/newbie-record-attempt";
 import type { ReferenceBlock, ReferencePageModel } from "@/lib/site-model";
 
 type NavigationItem = {
@@ -27,7 +28,7 @@ const sectionParents: Record<string, NavigationItem> = {
   "/impact": work,
   "/events": work,
   "/projects": work,
-  "/guinness-world-records": work,
+  [`/${recordAttemptProject.slug}`]: work,
   "/volunteer": involved,
   "/partners": involved,
   "/donate": involved,
@@ -114,7 +115,7 @@ const navs = {
   footer_misc: [
     nav("Projects", "/projects/"),
     nav("Team and governance", "/team-and-governance/"),
-    nav("Guinness World Records", "/guinness-world-records/"),
+    nav(recordAttemptProject.title, recordAttemptHref),
     nav("Donate", "/donate/"),
     nav("Safeguarding", "/safeguarding/"),
     nav("Privacy", "/privacy/"),

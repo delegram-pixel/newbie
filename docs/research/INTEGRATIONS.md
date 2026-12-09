@@ -10,7 +10,7 @@ can move to a CMS later without rewriting the layout.
 | File | What it controls |
 | --- | --- |
 | `src/content/newbie-team.ts` | Directors, advisers, responsibilities, expertise, optional headshots |
-| `src/content/newbie-guinness.ts` | Project facts, phases, updates, volunteer roles, sponsor tiers, FAQs |
+| `src/content/newbie-record-attempt.ts` | Project facts, phases, updates, volunteer roles, sponsor tiers, FAQs |
 | `src/content/newbie-projects.ts` | Project index cards |
 | `src/content/newbie-volunteer.ts` | Volunteer roles, application steps, commitments and notes |
 | `src/content/newbie-partners.ts` | Partner types, sponsorship packages and recognition |
@@ -61,14 +61,14 @@ responsibilities and expertise lists unchanged.
 2. Add the project's detail data (facts, updates, FAQs, ways to take part) to a
    content module.
 3. Add a route to `customRoutes` in `src/content/newbie-interiors.ts` and a
-   page builder next to `guinnessPage()`.
+   page builder next to `recordAttemptPage()`.
 
 The `/projects/` index reads from the collection, so the new card appears
 without changing the index page.
 
 ### Publish a project update
 
-Add an entry to `updates` in `src/content/newbie-guinness.ts`:
+Add an entry to `updates` in `src/content/newbie-record-attempt.ts`:
 
 ```ts
 { date: "12 March 2027", title: "Record category confirmed", body: "…" }

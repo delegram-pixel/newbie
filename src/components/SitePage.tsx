@@ -1,6 +1,14 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import Link from "next/link";
 import type { SitePage as PageData } from "@/lib/site-model";
 import { StartMotion } from "./StartMotion";
+
+const rendererVersion = createHash("sha256")
+  .update(readFileSync(join(process.cwd(), "public/reference/app.js")))
+  .digest("hex")
+  .slice(0, 12);
 
 function text(value?: string) {
   return value?.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&").replaceAll("&#039;", "'") || "";
@@ -25,7 +33,7 @@ export function SitePage({ page }: { page: PageData }) {
           <noscript><p>Enable JavaScript to view the interactive page.</p></noscript>
         </main>
       </div>
-      <StartMotion />
+      <StartMotion rendererSrc={`/reference/app.js?v=${rendererVersion}`} />
     </>
   );
 }

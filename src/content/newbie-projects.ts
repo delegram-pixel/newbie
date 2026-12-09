@@ -1,3 +1,5 @@
+import { recordAttemptHref, recordAttemptProject } from "./newbie-record-attempt";
+
 export type ProjectSummary = {
   slug: string;
   title: string;
@@ -11,13 +13,13 @@ export type ProjectSummary = {
 
 export const projects: ProjectSummary[] = [
   {
-    slug: "guinness-world-records",
-    title: "Guinness World Records attempt",
-    label: "Community project",
-    status: "In development",
+    slug: recordAttemptProject.slug,
+    title: recordAttemptProject.title,
+    label: recordAttemptProject.label,
+    status: recordAttemptProject.status,
     summary:
       "A proposed record attempt designed to bring families, volunteers and partners together — with updates, volunteering, sponsorship and media information in one place.",
-    href: "/guinness-world-records/",
+    href: recordAttemptHref,
     image: "/newbie/community.webp",
     imageAlt: "Parents and caregivers sitting together with their children",
   },

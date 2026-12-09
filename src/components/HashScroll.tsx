@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Deep links such as /guinness-world-records/#volunteer are resolved by the
+ * Deep links such as /official-world-record-attempt/#volunteer are resolved by the
  * motion renderer, which mounts after the browser has already tried to jump to
  * the fragment. Wait for the target and the smooth-scroll instance, then scroll
  * with enough offset to clear the fixed header.

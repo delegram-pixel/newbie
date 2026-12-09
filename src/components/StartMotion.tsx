@@ -28,9 +28,9 @@ function loadScript(src: string) {
   });
 }
 
-async function start() {
+async function start(rendererSrc: string) {
   await loadScript("/reference/preview.js");
-  await loadScript("/reference/app.js");
+  await loadScript(rendererSrc);
   await loadScript("/reference/lenis.js");
   document.getElementById("content")?.setAttribute("tabindex", "-1");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,11 +55,11 @@ async function start() {
   observeEditorialMotion(window.motion, reducedMotion);
 }
 
-export function StartMotion() {
+export function StartMotion({ rendererSrc }: { rendererSrc: string }) {
   useEffect(() => {
     // Reference links use document navigation. Each document boots the shared
     // renderer once, including during React's development effect replay.
-    startup ??= start().catch(error => console.error(error));
-  }, []);
+    startup ??= start(rendererSrc).catch(error => console.error(error));
+  }, [rendererSrc]);
   return null;
 }

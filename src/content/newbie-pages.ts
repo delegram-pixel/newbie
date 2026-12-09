@@ -1,3 +1,5 @@
+import { recordAttemptHref, recordAttemptTitle } from "./newbie-record-attempt";
+
 export type EditorialLink = {
   label: string;
   href: string;
@@ -128,7 +130,10 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         paragraphs: [
           "There are different ways to help. You might bring experience in community events, communications or research, or be looking for your first opportunity to volunteer.",
         ],
-        links: [{ label: "Explore volunteering", href: "/volunteer/" }, { label: "Guinness World Records volunteering", href: "/guinness-world-records/#volunteer" }],
+        links: [
+          { label: "Explore volunteering", href: "/volunteer/" },
+          { label: `Volunteer for the ${recordAttemptTitle}`, href: recordAttemptHref + "#volunteer" },
+        ],
       },
       {
         title: "Work with us",

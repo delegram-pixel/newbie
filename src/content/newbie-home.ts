@@ -44,7 +44,7 @@ function cta(text: string, href: string, type: "pill" | "arrow" | null = null) {
   return { copy: { text }, link: { href }, type };
 }
 
-const logo = image("logo-small", "The Newbie Parent", 74, 74);
+const logo = image("logo", "The Newbie Parent", 336, 240);
 const family = image("family", "A parent sitting with their young child", 1216, 896, "61% 50%");
 const community = image("community", "Adults in a community gathering sitting with their babies", 1216, 896);
 const founders = image("founders", "Founders Paul and Eugenia with their children", 1440, 960);

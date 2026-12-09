@@ -1,5 +1,5 @@
 import { escapeHtml } from "./html";
-import { guinnessProject } from "./newbie-guinness";
+import { recordAttemptHref, recordAttemptProject } from "./newbie-record-attempt";
 import { enquiryForm, type FormField } from "./newbie-forms";
 import { icon, type IconName } from "./newbie-icons";
 import { newbiePages, type EditorialLink, type EditorialPageData } from "./newbie-pages";
@@ -96,7 +96,7 @@ const customRoutes = [
   "podcast",
   "projects",
   "team-and-governance",
-  "guinness-world-records",
+  recordAttemptProject.slug,
   "volunteer",
   "partners",
   "impact",
@@ -477,7 +477,7 @@ function teamPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Guinness World Records project                                             */
+/* Official World Record Attempt                                              */
 /* -------------------------------------------------------------------------- */
 
 const volunteerFields: FormField[] = [
@@ -489,7 +489,7 @@ const volunteerFields: FormField[] = [
     name: "roles",
     label: "Which roles interest you?",
     legend: "Which roles interest you?",
-    options: guinnessProject.volunteerRoles.map((role) => role.title),
+    options: recordAttemptProject.volunteerRoles.map((role) => role.title),
     help: "Choose as many as you like. You can change your mind later.",
   },
   {
@@ -536,17 +536,17 @@ const sponsorFields: FormField[] = [
   },
 ];
 
-function guinnessPage() {
-  const title = guinnessProject.title;
+function recordAttemptPage() {
+  const title = recordAttemptProject.title;
   const description =
-    "Follow the proposed Guinness World Records attempt from The Newbie Parent CIC: project updates, volunteering, sponsorship and media information.";
+    `Follow The Newbie Parent CIC’s plans for the ${title}. Find project updates, volunteering opportunities, sponsorship and media information.`;
 
-  const facts = `<p class="np-lede">${escapeHtml(guinnessProject.summary)}</p>
+  const facts = `<p class="np-lede">${escapeHtml(recordAttemptProject.summary)}</p>
     <dl class="np-facts">
-      <div><dt>Status</dt><dd>${escapeHtml(guinnessProject.status)}</dd></div>
-      <div><dt>Record category</dt><dd>${escapeHtml(guinnessProject.recordCategory ?? "To be confirmed")}</dd></div>
-      <div><dt>Attempt date</dt><dd>${escapeHtml(guinnessProject.attemptDate ?? "To be confirmed")}</dd></div>
-      <div><dt>Venue</dt><dd>${escapeHtml(guinnessProject.venue ?? "To be confirmed")}</dd></div>
+      <div><dt>Status</dt><dd>${escapeHtml(recordAttemptProject.status)}</dd></div>
+      <div><dt>Record category</dt><dd>${escapeHtml(recordAttemptProject.recordCategory ?? "To be confirmed")}</dd></div>
+      <div><dt>Attempt date</dt><dd>${escapeHtml(recordAttemptProject.attemptDate ?? "To be confirmed")}</dd></div>
+      <div><dt>Venue</dt><dd>${escapeHtml(recordAttemptProject.venue ?? "To be confirmed")}</dd></div>
     </dl>
     ${sectionIndex([
       ["how-it-works", "How the attempt will come together"],
@@ -568,7 +568,7 @@ function guinnessPage() {
     <h2 id="how-it-works">How the attempt will come together</h2>
     <p>There are four stages between the idea and a verified result. We will update this page as each one is confirmed.</p>
     <ol class="np-timeline" role="list">
-      ${guinnessProject.phases.map((phase, index) => `<li data-state="${phase.state}"${phase.state === "current" ? ' aria-current="step"' : ""}>
+      ${recordAttemptProject.phases.map((phase, index) => `<li data-state="${phase.state}"${phase.state === "current" ? ' aria-current="step"' : ""}>
         <span class="np-step__number">${String(index + 1).padStart(2, "0")}</span>
         <div>
           <h3>${escapeHtml(phase.title)}${phase.state === "current" ? '<span class="np-badge">Current stage</span>' : ""}</h3>
@@ -579,8 +579,8 @@ function guinnessPage() {
   </section>
   <section class="np-section" aria-labelledby="updates">
     <h2 id="updates">Project updates</h2>
-    ${guinnessProject.updates.length
-      ? `<ol class="np-updates" role="list">${guinnessProject.updates.map((update) => `<li>
+    ${recordAttemptProject.updates.length
+      ? `<ol class="np-updates" role="list">${recordAttemptProject.updates.map((update) => `<li>
           <p class="np-update__date">${escapeHtml(update.date)}</p>
           <h3>${escapeHtml(update.title)}</h3>
           <p>${escapeHtml(update.body)}</p>
@@ -597,13 +597,13 @@ function guinnessPage() {
     <h2 id="volunteer-heading">Be part of the attempt</h2>
     <p>The attempt will need a team of trained volunteers on the day, and help with planning before it. Tell us what interests you and we will send role details when they are agreed.</p>
     <ul class="np-roles" role="list">
-      ${guinnessProject.volunteerRoles.map((role) => `<li><h3>${escapeHtml(role.title)}</h3><p>${escapeHtml(role.description)}</p></li>`).join("")}
+      ${recordAttemptProject.volunteerRoles.map((role) => `<li><h3>${escapeHtml(role.title)}</h3><p>${escapeHtml(role.description)}</p></li>`).join("")}
     </ul>
     ${enquiryForm({
-      id: "guinness-volunteer",
+      id: "record-attempt-volunteer",
       fields: volunteerFields,
       submitLabel: "Register your interest",
-      subject: "Guinness World Records attempt — volunteer interest",
+      subject: `${title} — volunteer interest`,
     })}
   </section>`;
 
@@ -613,7 +613,7 @@ function guinnessPage() {
     <h2 id="sponsor-heading">Sponsor the attempt</h2>
     <p>Support can be financial, practical or in-kind. Each level below describes what the contribution makes possible and how we would recognise it.</p>
     <ul class="np-tiers" role="list">
-      ${guinnessProject.sponsorTiers.map((tier) => `<li class="np-tier">
+      ${recordAttemptProject.sponsorTiers.map((tier) => `<li class="np-tier">
         <h3>${escapeHtml(tier.name)}</h3>
         <p class="np-tier__summary">${escapeHtml(tier.summary)}</p>
         <h4>What it supports</h4>
@@ -622,17 +622,17 @@ function guinnessPage() {
       </li>`).join("")}
     </ul>
     ${enquiryForm({
-      id: "guinness-sponsor",
+      id: "record-attempt-sponsor",
       fields: sponsorFields,
       submitLabel: "Request the sponsorship pack",
-      subject: "Guinness World Records attempt — sponsorship enquiry",
+      subject: `${title} — sponsorship enquiry`,
     })}
   </section>`;
 
   const faqs = `<section class="np-section" aria-labelledby="faqs">
     <h2 id="faqs">Questions</h2>
     <div class="np-faq">
-      ${guinnessProject.faqs.map((faq) => `<details>
+      ${recordAttemptProject.faqs.map((faq) => `<details>
         <summary>${escapeHtml(faq.question)}</summary>
         <p>${escapeHtml(faq.answer)}</p>
       </details>`).join("")}
@@ -641,8 +641,8 @@ function guinnessPage() {
   <section class="np-section" aria-labelledby="media">
     <div class="np-callout">
       <p class="np-eyebrow">Press</p>
-      <h2 id="media">${escapeHtml(guinnessProject.media.title)}</h2>
-      <p>${escapeHtml(guinnessProject.media.description)}</p>
+      <h2 id="media">${escapeHtml(recordAttemptProject.media.title)}</h2>
+      <p>${escapeHtml(recordAttemptProject.media.description)}</p>
       <p><a href="/media/">Make a media enquiry</a> or <a href="/contact/">contact the team</a>.</p>
     </div>
   </section>`;
@@ -650,14 +650,14 @@ function guinnessPage() {
   return {
     title,
     description,
-    label: "Guinness World Records",
+    label: title,
     blocks: [
       hero(
         {
-          title: "A record attempt, built with families.",
+          title,
           description:
-            "The Newbie Parent CIC is developing a proposed Guinness World Records attempt. Follow the project, volunteer your time or partner with us to make it happen.",
-          section: "Guinness World Records project",
+            "The Newbie Parent CIC is planning a record attempt with families. Follow the project, volunteer your time or partner with us to make it happen.",
+          section: recordAttemptProject.label,
           action: { label: "Register your interest", href: "#volunteer" },
         },
         communityImage,
@@ -967,9 +967,9 @@ function partnersPage() {
         layout: "button_right",
         heading: copy("Sponsor the record attempt"),
         description: copyParagraph(
-          "The Guinness World Records attempt has its own sponsorship levels, from community supporter to headline partner.",
+          `The ${recordAttemptProject.title} has its own sponsorship levels, from community supporter to headline partner.`,
         ),
-        ctas: [cta({ label: "See the project sponsorship options", href: "/guinness-world-records/#sponsor" })],
+        ctas: [cta({ label: "See the project sponsorship options", href: recordAttemptHref + "#sponsor" })],
       },
     ],
   };
@@ -1715,7 +1715,7 @@ function projectList(heading: "h2" | "h3" = "h2") {
 function projectsPage() {
   const title = "Projects";
   const description =
-    "The community projects and initiatives developed by The Newbie Parent CIC, including the proposed Guinness World Records attempt.";
+    `Explore the community projects The Newbie Parent CIC is developing, including the ${recordAttemptProject.title}.`;
 
   const list = `<p class="np-lede">Projects are how the CIC turns its community purpose into something specific: a shared goal, a delivery plan and a way to report what changes.</p>
     <div class="np-wide np-project-showcase">${projectList()}</div>
@@ -1759,7 +1759,7 @@ export function buildNewbieInterior(route: string) {
   if (slug === "podcast") return podcast();
   if (slug === "the-cic") return cicPage();
   if (slug === "team-and-governance") return teamPage();
-  if (slug === "guinness-world-records") return guinnessPage();
+  if (slug === recordAttemptProject.slug) return recordAttemptPage();
   if (slug === "projects") return projectsPage();
   if (slug === "volunteer") return volunteerPage();
   if (slug === "partners") return partnersPage();

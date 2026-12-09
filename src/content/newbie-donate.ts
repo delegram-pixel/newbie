@@ -1,4 +1,5 @@
 import type { IconName } from "./newbie-icons";
+import { recordAttemptTitle } from "./newbie-record-attempt";
 
 export const givingOptions: readonly { title: string; icon: IconName; summary: string }[] = [
   {
@@ -41,7 +42,7 @@ export const donationFaqs = [
   {
     question: "Can I choose what my donation supports?",
     answer:
-      "Yes. Tell us in the message box if you want to support a particular project, such as the Guinness World Records attempt, and we will confirm whether that is possible before accepting the gift.",
+      `Yes. Tell us in the message box if you want to support a particular project, such as the ${recordAttemptTitle}, and we will confirm whether that is possible before accepting the gift.`,
   },
   {
     question: "Can you claim Gift Aid?",
