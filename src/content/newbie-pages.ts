@@ -205,6 +205,13 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         links: [{ label: "Read Google’s privacy policy", href: "https://policies.google.com/privacy?hl=en-GB" }],
       },
       {
+        title: "Site analytics",
+        paragraphs: [
+          "If you allow site analytics, we use Vercel Web Analytics to understand which pages people visit. We send the page address without query parameters or link fragments. You can change your choice in our cookie preferences.",
+        ],
+        links: [{ label: "Manage cookie preferences", href: "/cookie-policy/#customise-cookies" }],
+      },
+      {
         title: "Privacy questions",
         paragraphs: [
           "If you have a question relating to your information and The Newbie Parent, contact us and ask to discuss it privately.",

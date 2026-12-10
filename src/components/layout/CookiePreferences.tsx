@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import type { BeforeSendEvent } from "@vercel/analytics/next";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 const cookieName = "preview_cookie_consent";
 const tenYearsInSeconds = 10 * 365 * 24 * 60 * 60;
 const preferencesHash = "#customise-cookies";
+let tabOnlyChoice: boolean | null = null;
 
 function readPreference(): boolean | null {
+  if (tabOnlyChoice !== null) return tabOnlyChoice;
   try {
     const pair = document.cookie.split(";").map(part => part.trim())
       .find(part => part.startsWith(cookieName + "="));
@@ -20,7 +23,13 @@ function readPreference(): boolean | null {
   return null;
 }
 
-function PreferencesPanel() {
+export function filterAnalyticsEvent(event: BeforeSendEvent) {
+  if (readPreference() !== true) return null;
+  const url = new URL(event.url, window.location.href);
+  return { ...event, url: url.origin + url.pathname };
+}
+
+function PreferencesPanel({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState(readPreference);
   const [analytics, setAnalytics] = useState(saved ?? false);
   const [open, setOpen] = useState(saved === null || window.location.hash === preferencesHash);
@@ -28,7 +37,9 @@ function PreferencesPanel() {
 
   useEffect(() => {
     function reopen() {
-      setAnalytics(saved ?? false);
+      const current = readPreference();
+      setSaved(current);
+      setAnalytics(current ?? false);
       setCustomising(true);
       setOpen(true);
     }
@@ -50,15 +61,21 @@ function PreferencesPanel() {
       if (event.key === "Escape") setOpen(false);
     }
 
+    function syncPreference() {
+      if (document.visibilityState === "visible") setSaved(readPreference());
+    }
+
+    document.addEventListener("visibilitychange", syncPreference);
     document.addEventListener("click", onLink);
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("keyup", onEscape);
     return () => {
+      document.removeEventListener("visibilitychange", syncPreference);
       document.removeEventListener("click", onLink);
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("keyup", onEscape);
     };
-  }, [saved]);
+  }, []);
 
   function save(value: boolean) {
     const encoded = encodeURIComponent(JSON.stringify({ analytics: value }));
@@ -67,13 +84,14 @@ function PreferencesPanel() {
     } catch {
       // Keep the choice in this tab if the browser blocks persistent cookies.
     }
+    tabOnlyChoice = null;
+    if (readPreference() !== value) tabOnlyChoice = value;
     setSaved(value);
     setAnalytics(value);
     setOpen(false);
   }
 
-  if (!open) return null;
-  return (
+  const banner = open && (
     <section role="dialog" aria-label="Cookie preferences" className="cookie-preferences fixed mx-auto px-[--gutter] inset-x-0 text-[12px] p-1em bottom-0 z-overlay">
       <div className="ml-auto max-w-max-content bg-brand-black border border-[#32302E] rounded-[10px]">
         <form id="cookie-preferences-form" hidden={!customising}
@@ -90,11 +108,11 @@ function PreferencesPanel() {
             </li>
             <li>
               <div className="flex gap-1em">
-                <label htmlFor="cookie-consent-analytics">Analytics cookies</label>
+                <label htmlFor="cookie-consent-analytics">Site analytics</label>
                 <input id="cookie-consent-analytics" type="checkbox" checked={analytics}
                   onChange={event => setAnalytics(event.target.checked)} />
               </div>
-              <p>This site currently uses no analytics cookies.</p>
+              <p>Allow Vercel Web Analytics to count visits to our pages.</p>
             </li>
           </ul>
           <button type="submit" className="underline underline-offset-[0.25em] text-brand-white mt-[5px]">Save preferences</button>
@@ -114,13 +132,14 @@ function PreferencesPanel() {
       </div>
     </section>
   );
+  return <>{saved === true && children}{banner}</>;
 }
 
 const subscribeToHydration = () => () => {};
 const onClient = () => true;
 const onServer = () => false;
 
-export function CookiePreferences() {
+export function CookiePreferences({ children }: { children: ReactNode }) {
   const hydrated = useSyncExternalStore(subscribeToHydration, onClient, onServer);
-  return hydrated ? <PreferencesPanel /> : null;
+  return hydrated ? <PreferencesPanel>{children}</PreferencesPanel> : null;
 }

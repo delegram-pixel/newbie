@@ -71,7 +71,7 @@ const cookiePage: EditorialPageData = {
     {
       title: "Your preference",
       paragraphs: [
-        "This site saves your choice in your browser so it can remember whether you accepted or declined optional cookies. The current site does not run analytics.",
+        "This site stores your analytics preference in a cookie. If you allow site analytics, Vercel Web Analytics counts page visits without using tracking cookies. You can change your choice at any time.",
       ],
       links: [cookieSettings],
     },

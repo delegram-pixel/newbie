@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { EnquiryForms } from "@/components/forms/EnquiryForms";
 import { HashScroll } from "@/components/HashScroll";
-import { CookiePreferences } from "@/components/layout/CookiePreferences";
+import { CookiePreferences, filterAnalyticsEvent } from "@/components/layout/CookiePreferences";
 import "./globals.css";
 import "./editorial.css";
 
@@ -19,7 +20,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="stylesheet" href="/reference/site.css" />
       </head>
       <body className="bg-brand-off-black">
-        <CookiePreferences />
+        <CookiePreferences>
+          <Analytics beforeSend={filterAnalyticsEvent} />
+        </CookiePreferences>
         <EnquiryForms />
         <HashScroll />
         {children}

@@ -137,6 +137,12 @@ async function run() {
         await context.route(/^https?:/, route => {
           const request = route.request();
           const url = new URL(request.url());
+          if (request.resourceType() === "script" && (
+            (url.origin === base.origin && url.pathname === "/_vercel/insights/script.js") ||
+            url.href === "https://va.vercel-scripts.com/v1/script.debug.js"
+          )) {
+            return route.fulfill({ contentType: "application/javascript", body: "" });
+          }
           if (url.origin === base.origin && (url.pathname.startsWith("/__nextjs") || url.pathname === "/_next/webpack-hmr")) {
             return route.continue();
           }

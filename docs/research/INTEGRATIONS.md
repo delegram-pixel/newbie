@@ -189,10 +189,10 @@ the layout components do not need to change.
 
 ## Cookie consent and analytics
 
-The cookie banner only stores the visitor's preference; the site currently runs
-no analytics. If analytics or advertising is added, gate it on the saved
-preference in `CookiePreferences.tsx` and update the cookie policy and privacy
-page at the same time.
+The root layout mounts Vercel Web Analytics when the visitor enables site
+analytics. The saved preference is checked before each event. Page addresses
+exclude query strings and fragments. Visitors can change their choice on the
+cookie policy page.
 
 ## Checks
 
