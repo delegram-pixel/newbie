@@ -237,10 +237,10 @@
   outline-offset: 2px;
 }
 
-.np-team,
+.np-team { align-items: stretch; }
+
 .np-roles--detailed { align-items: start; }
 
-.np-person:has(.np-disclosure[open]),
 .np-roles--detailed > li:has(.np-disclosure[open]) { border-color: var(--color-border); }
 
 .np-roles--detailed .np-disclosure { margin-top: 0.75rem; }

@@ -1,7 +1,4 @@
 import capturedHome from "./pages/8a5edab2826324.json";
-import { episodes } from "./newbie-podcast";
-import { projects } from "./newbie-projects";
-import { teamMembers } from "./newbie-team";
 
 type Copy = { html: string; classes: string | null };
 type Block = {
@@ -47,7 +44,7 @@ function cta(text: string, href: string, type: "pill" | "arrow" | null = null) {
 const logo = image("logo", "The Newbie Parent", 336, 240);
 const family = image("family", "A parent sitting with their young child", 1216, 896, "61% 50%");
 const community = image("community", "Adults in a community gathering sitting with their babies", 1216, 896);
-const founders = image("founders", "Founders Paul and Eugenia with their children", 1440, 960);
+const founders = image("founders", "Founders Paul and Eugenia", 683, 1024, "50% 30%");
 const podcastStudio = image("podcast-studio", "A podcast microphone beside a mug", 1152, 648);
 const newestEpisode = image("featured-episode", "Artwork for the newborn phase episode", 1280, 720);
 
@@ -151,19 +148,19 @@ export const newbieHomeBlocks = [
     heading: heading("Our work in <em>numbers</em>"),
     stats: [
       {
-        stat: { text: String(episodes.length) },
-        heading: heading("published podcast episodes"),
-        description: description("Hear from parents and guests on topics from newborn care to finding balance in family life."),
+        stat: { text: "Over 500" },
+        heading: heading("families reached"),
+        description: description("Supporting parents, caregivers and families through education, shared experiences and practical resources."),
       },
       {
-        stat: { text: String(projects.length) },
-        heading: heading(projects.length === 1 ? "community project in development" : "community projects in development"),
-        description: description("Each project has a clear purpose, a way to take part and a public account of what happened."),
+        stat: { text: "50" },
+        heading: heading("volunteer hours"),
+        description: description("Time contributed by volunteers to community activities, events and projects."),
       },
       {
-        stat: { text: String(teamMembers.length) },
-        heading: heading("directors, advisers and volunteer leaders"),
-        description: description("The Newbie Parent CIC is governed by a board, supported by an advisory team and volunteers."),
+        stat: { text: "1" },
+        heading: heading("community partner"),
+        description: description("Working with Anglia Ruskin University, Cambridge as a project partner."),
       },
     ],
     ctas: [cta("Explore our impact", "/impact/", "arrow")],

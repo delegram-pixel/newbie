@@ -94,34 +94,28 @@ export const impactPrinciples = [
   "Credit volunteers and partners for their contribution",
 ] as const;
 
-/** Working baseline. Replace with verified figures before the first report is published. */
+/** Confirmed figures supplied by The Newbie Parent CIC for publication. */
 export const impactStats = [
-  { value: "420", label: "families reached", note: "across activities, resources and the podcast" },
-  { value: "38", label: "sessions delivered", note: "workshops, meet-ups and family days" },
-  { value: "1,240", label: "volunteer hours", note: "recorded across delivery and governance" },
-  { value: "14", label: "partners and funders", note: "community, public and private organisations" },
+  { value: "Over 500", label: "families reached", note: "Reported by The Newbie Parent CIC" },
+  { value: "Pending", label: "sessions delivered", note: "Verified figure to be confirmed" },
+  { value: "50", label: "volunteer hours", note: "Reported by The Newbie Parent CIC" },
+  { value: "1", label: "partner", note: "Anglia Ruskin University, Cambridge" },
 ] as const;
+
+export const impactPartnerNote =
+  "Our current partner is Anglia Ruskin University, Cambridge. They are a project partner, not a funder.";
 
 export const impactNote =
-  "These are working baseline figures for the current reporting period. They will be replaced with verified figures when the first report is signed off.";
+  "These are the confirmed figures The Newbie Parent CIC can currently publish. Sessions delivered will be added once a verified total is available.";
 
-export const projectOutcomes = [
-  {
-    project: "Community workshops",
-    outcome: "Parents reported more confidence asking for help",
-    measure: "Post-session feedback and a three-month follow-up",
-  },
-  {
-    project: "Resource library",
-    outcome: "Families used a trusted source instead of searching alone",
-    measure: "Resource clicks and short feedback prompts",
-  },
-  {
-    project: "Volunteer programme",
-    outcome: "Volunteers stayed beyond their first three sessions",
-    measure: "Volunteer hours, retention and exit conversations",
-  },
-] as const;
+export const projectOutcomes: readonly {
+  project: string;
+  outcome: string;
+  measure: string;
+}[] = [];
+
+export const projectOutcomesPending =
+  "Stories and outcomes are pending. We will publish approved wording and measures here once we have permission to share them.";
 
 export type ImpactReport = {
   title: string;
@@ -131,13 +125,4 @@ export type ImpactReport = {
   draft?: boolean;
 };
 
-export const impactReports: readonly ImpactReport[] = [
-  {
-    title: "2025–26 impact summary",
-    date: "September 2026",
-    summary:
-      "First annual summary covering reach, family feedback, volunteer contribution and what we will change next year.",
-    href: "/contact/",
-    draft: true,
-  },
-];
+export const impactReports: readonly ImpactReport[] = [];

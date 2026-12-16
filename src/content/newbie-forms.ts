@@ -117,8 +117,8 @@ export function enquiryForm({
       <button class="np-button" type="submit">${escapeHtml(submitLabel)}</button>
       <p class="np-form__status" role="status" aria-atomic="true"></p>
     </div>
-    <p class="np-form__fallback">${note ? `${escapeHtml(note)} ` : ""}You can also message us on
-      <a href="${siteConfig.social.instagram}">Instagram</a> or
-      <a href="${siteConfig.social.facebook}">Facebook</a>.</p>
+    <p class="np-form__fallback">${note ? `${escapeHtml(note)} ` : ""}You can also email
+      <a href="mailto:${escapeHtml(siteConfig.contactEmail ?? "")}">${escapeHtml(siteConfig.contactEmail ?? "")}</a> or message us on
+      <a href="${siteConfig.social.instagram}">Instagram</a>.</p>
   </form>`;
 }

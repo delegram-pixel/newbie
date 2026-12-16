@@ -1,4 +1,7 @@
-export const playlistUrl = "https://www.youtube.com/playlist?list=PLgXAdSzPEizOGVTiSwH_MJLQv3qdajEbI";
+import { contactChannels } from "./newbie-site";
+
+export const playlistUrl = contactChannels.youtube;
+export const spotifyShowUrl = contactChannels.spotify;
 
 const episodeDetails = [
   { id: "b_eioacV1V8", title: "How to survive the newborn phase", topic: "Early years" },

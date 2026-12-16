@@ -1,10 +1,7 @@
 export type TeamGroup = "board" | "advisory";
 
 export type TeamMember = {
-  /** Placeholder name until the appointment is confirmed. Replace before launch. */
-  name?: string;
-  /** Marks dummy content that must be reviewed before the site goes live. */
-  placeholder?: boolean;
+  name: string;
   role: string;
   group: TeamGroup;
   bio: string;
@@ -31,130 +28,77 @@ export const teamGroups: Readonly<Record<TeamGroup, { title: string; description
 
 export const teamMembers: TeamMember[] = [
   {
-    name: "Amara Okafor",
-    placeholder: true,
-    role: "Chairperson & Director of Community Engagement and Administration",
+    name: "Eugenia Osaigbovo",
+    role: "Director of Community, Engagement & Administration",
     group: "board",
     icon: "community",
+    photo: {
+      src: "/newbie/team/eugenia-osaigbovo.webp",
+      alt: "Eugenia Osaigbovo, Director of Community, Engagement & Administration",
+    },
     bio:
-      "Chairs the board and keeps families and community partners at the centre of decisions. Leads community engagement and makes sure board administration, records and safeguarding oversight stay in order.",
+      "Bringing together a unique blend of maternal healthcare, operational leadership, and a genuine love for people, she leads community, engagement, and administration for The Newbie Parent. At the heart of her work is a core conviction: the family is the basic unit of society—and building a thriving, compassionate world starts with supporting and strengthening our homes.\n\nHer dedication to walking alongside new parents is rooted in her hands-on role with the NHS, where she works alongside midwives to help bring babies into the world and cares for mothers and newborns during those vital early days. From offering practical breastfeeding support to guiding new mums on safe sleep practices, she brings real-world clinical empathy and reassurance to every family she meets.\n\nBehind the scenes, she holds a Diploma in Administrative Support and previously served as Team Lead for the Education for Purpose Initiative. This organizational expertise ensures The Newbie Parent runs seamlessly while creating an inclusive, structured space where parents feel supported.\n\nA natural connector who loves meeting new people and making sure everyone feels seen, her passion for community extends to both people and the planet. She holds a Master’s degree in Conservation from Anglia Ruskin University, actively volunteers with the Salvation Army, and is a published children’s author—having created books focused on environmental kindness for the UK-based NGO, the Be Kind Movement. Whether running a half-marathon for charity or stepping in front of the camera to document everyday life, she loves bringing people together through shared stories.\n\nAt home, she is married to Paul and is a proud mum to two little boys. In her free time, she combines her love of family, food, and being on camera by teaching baking on YouTube alongside her kids.",
     responsibilities: [
-      "Chair board meetings and agree the agenda",
-      "Lead community engagement and consultation",
-      "Oversee board records and administration",
-      "Keep safeguarding and complaints oversight visible",
+      "Lead community, engagement and administration",
+      "Oversee organisational administration and systems",
+      "Support parents with practical, person-centred guidance",
+      "Build inclusive community connections and partnerships",
     ],
-    expertise: ["Community engagement", "Governance", "Family participation", "Administration"],
+    expertise: [
+      "Community engagement",
+      "Administration",
+      "Maternal healthcare",
+      "Public speaking and storytelling",
+      "Children’s publishing",
+      "Conservation",
+    ],
   },
   {
-    name: "Daniel Whitfield",
-    placeholder: true,
+    name: "James Oyinlola",
     role: "Director of Operations and Governance",
     group: "board",
     icon: "operations",
     bio:
-      "Turns board decisions into clear plans, policies and reporting. Keeps the CIC's operations, compliance and governance calendar on track so programmes can grow without losing accountability.",
+      "James Oyinlola is a Senior Product Security Analyst with over a decade of professional experience spanning engineering, project management, and product security. He is also the founder of JAYSTIIKS Production, where he expresses his passion for music, media, and creative storytelling.\n\nA devoted husband, father, and Christian, James actively serves in his local church through leadership, music, and multimedia. He is passionate about personal development, empowering others, and turning ideas into meaningful projects that positively impact people and communities.",
     responsibilities: [
-      "Lead delivery planning and operations",
-      "Maintain policies, risk and the governance calendar",
-      "Prepare CIC reporting and statutory filings",
-      "Support director and volunteer inductions",
+      "Lead operations and delivery planning",
+      "Oversee governance, security and risk management",
+      "Support project management across programmes",
+      "Develop partnerships and creative initiatives",
     ],
-    expertise: ["Operations", "Governance", "Compliance", "Risk management"],
+    expertise: [
+      "Product security",
+      "Engineering and project management",
+      "Operations",
+      "Governance and risk",
+      "Music, media and storytelling",
+      "Personal development",
+    ],
   },
   {
-    name: "Priya Raman",
-    placeholder: true,
+    name: "Favour Okagbue",
     role: "Director of Partnerships and Fundraising",
     group: "board",
     icon: "partnerships",
+    photo: {
+      src: "/newbie/team/favour-okagbue.webp",
+      alt: "Favour Okagbue, Director of Partnerships and Fundraising",
+    },
     bio:
-      "Builds relationships with funders, sponsors and community partners. Leads grant applications and makes sure every partnership has a clear purpose, budget and reporting plan.",
+      "Favour Okagbue is Director of Partnerships and Fundraising at The Newbie Parent CIC. She leads the organisation's relationships with funders, sponsors and partner organisations, identifying funding opportunities and securing the resources needed to support parents and families across Cambridgeshire and beyond.\n\nFavour holds an LLB in Law from London Metropolitan University. After a management traineeship, she began her career at Euromoney in research and copywriting, where she developed strong analytical and written communication skills. She went on to work as a support worker across residential care, supported living and domiciliary care. This gave her practical experience in person-centred support, safeguarding, confidentiality and working with people who have a wide range of needs.\n\nSince 2023, Favour has built two businesses. She owns a travel business specialising in family and luxury holidays, through which she also mentors people setting up travel businesses of their own. She is also a content creator specialising in technology and software, producing paid user-generated content (UGC) campaigns that clearly explain digital products and show consumers their value.\n\nHer expertise covers partnership and business development, research, strategic communication, negotiation, contracts and digital content. She combines commercial awareness with creativity and a practical focus on turning ideas into results.\n\nAs a UK-based mother of Nigerian heritage, Favour brings a personal understanding of early parenthood to the CIC's work. It drives her commitment to stronger support networks, family wellbeing and more inclusive communities for parents.",
     responsibilities: [
-      "Develop the partnerships and funding pipeline",
-      "Lead grant applications and funder reporting",
-      "Manage sponsor relationships and recognition",
-      "Agree partnership roles and agreements",
+      "Lead relationships with funders, sponsors and partner organisations",
+      "Identify funding opportunities and secure resources",
+      "Develop partnerships and business development",
+      "Advise on contracts, negotiation and strategic communication",
     ],
-    expertise: ["Fundraising", "Grant writing", "Partnerships", "Funder reporting"],
-  },
-  {
-    name: "Helen Marsh",
-    placeholder: true,
-    role: "Strategic Adviser",
-    group: "advisory",
-    icon: "strategy",
-    bio:
-      "Brings an outside view on strategy, growth and organisational design. Helps the board test plans against what families need and against the CIC's community purpose.",
-    responsibilities: [
-      "Challenge and shape organisational strategy",
-      "Review business and delivery plans",
-      "Advise on scaling community programmes",
+    expertise: [
+      "Partnership and business development",
+      "Fundraising",
+      "Research",
+      "Strategic communication",
+      "Negotiation and contracts",
+      "Digital content",
     ],
-    expertise: ["Strategy", "Organisational design", "Social impact"],
-  },
-  {
-    name: "Tomás Ferreira",
-    placeholder: true,
-    role: "Legal Adviser",
-    group: "advisory",
-    icon: "legal",
-    bio:
-      "Advises on the legal questions that come with running a CIC, from governing documents and contracts to safeguarding and data protection policy.",
-    responsibilities: [
-      "Review governing documents and constitutional questions",
-      "Advise on contracts and partnership agreements",
-      "Sense-check safeguarding and data policies",
-    ],
-    expertise: ["CIC and charity law", "Contracts", "Safeguarding policy", "Data protection"],
-  },
-  {
-    name: "Grace Adeyemi",
-    placeholder: true,
-    role: "Financial Adviser",
-    group: "advisory",
-    icon: "finance",
-    bio:
-      "Helps the board keep budgets realistic and reporting transparent, from grant budgets and management accounts to reserves and financial risk.",
-    responsibilities: [
-      "Review budgets and management accounts",
-      "Advise on grant financial reporting",
-      "Support reserves and risk planning",
-    ],
-    expertise: ["Financial planning", "Management accounts", "Grant finance", "Reserves"],
-  },
-  {
-    name: "Jade Chen",
-    placeholder: true,
-    role: "Research & Impact Coordinator",
-    group: "advisory",
-    icon: "research",
-    bio:
-      "Designs simple ways to hear from families and report what changes. Turns feedback and participation data into learning the board, funders and partners can use.",
-    responsibilities: [
-      "Design feedback and evaluation tools",
-      "Coordinate research with families and partners",
-      "Report impact, participation and volunteer hours",
-      "Share learning across programmes",
-    ],
-    expertise: ["Evaluation", "Qualitative research", "Impact reporting", "Data"],
-  },
-  {
-    name: "Ruth Bennett",
-    placeholder: true,
-    role: "Secretary (Volunteer)",
-    group: "advisory",
-    icon: "secretary",
-    bio:
-      "Keeps board papers, minutes and actions in order so decisions are clear, recorded and followed through.",
-    responsibilities: [
-      "Circulate board papers and agendas",
-      "Take minutes and track actions",
-      "Maintain the governance calendar",
-      "Support annual reporting",
-    ],
-    expertise: ["Board administration", "Minute taking", "Governance records"],
   },
 ];
-
-export const teamProfilesPlaceholder = teamMembers.some((member) => member.placeholder);

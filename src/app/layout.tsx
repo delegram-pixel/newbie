@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { EnquiryForms } from "@/components/forms/EnquiryForms";
 import { HashScroll } from "@/components/HashScroll";
+import { TeamProfiles } from "@/components/TeamProfiles";
 import { CookiePreferences, filterAnalyticsEvent } from "@/components/layout/CookiePreferences";
 import "./globals.css";
 import "./editorial.css";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </CookiePreferences>
         <EnquiryForms />
         <HashScroll />
+        <TeamProfiles />
         {children}
       </body>
     </html>

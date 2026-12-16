@@ -20,16 +20,16 @@ export type EditorialPageData = {
 
 export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
   about: {
-    title: "Every family deserves support.",
+    title: "Helping parents learn from parents, one conversation at a time.",
     description:
-      "The Newbie Parent brings parents, caregivers and communities together to share what they know and find the support they need.",
+      "The Newbie Parent is a UK-based organisation supporting parents, caregivers and families through education, shared experiences, community engagement and practical parenting resources.",
     section: "About us",
     sections: [
       {
-        title: "Our purpose",
+        title: "Who we are",
         paragraphs: [
-          "Parenting can bring joy and connection alongside questions that feel hard to ask. We make it easier for families to find useful information, hear from people with lived experience and take part in conversations about the things that affect them.",
-          "We use education, podcast conversations, community events and practical resources to support families in different circumstances and at different stages of life.",
+          "The Newbie Parent is a UK-based organisation founded to support parents, caregivers and families through education, shared experiences, community engagement and practical parenting resources.",
+          "Through The Newbie Parent Podcast, community initiatives, educational resources and partnerships, we aim to create a welcoming platform where parents and families can access practical knowledge, share experiences and build meaningful connections.",
         ],
         links: [
           { label: "Explore our work", href: "/our-work/" },
@@ -37,14 +37,22 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         ],
       },
       {
-        title: "An organisation built around community",
+        title: "Our mission",
         paragraphs: [
-          "Paul and Eugenia started The Newbie Parent with a focus on honest conversations about parenting. The organisation now brings together directors, advisers, volunteers and community partners around a shared purpose.",
-          "The Newbie Parent CIC provides the governance structure for our community programmes, partnerships and initiatives.",
+          "To empower parents and strengthen families through education, storytelling, shared experiences and community support.",
         ],
+      },
+      {
+        title: "Our vision",
+        paragraphs: [
+          "To build an inclusive and supportive community where parents and caregivers can access knowledge, encouragement and resources that help them navigate their parenting journeys.",
+        ],
+      },
+      {
+        title: "Our motto",
+        paragraphs: ["Helping Parents Learn from Parents, One Conversation at a Time."],
         links: [
           { label: "Meet the founders", href: "/founders/" },
-          { label: "Team and governance", href: "/team-and-governance/" },
           { label: "About the CIC", href: "/the-cic/" },
         ],
       },
@@ -55,22 +63,23 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
   founders: {
     title: "Meet Paul and Eugenia.",
     description:
-      "The founders of The Newbie Parent started with a simple idea. Make good parenting conversations easier to find.",
+      "The certified parenting coaches who founded The Newbie Parent to help parents learn from one another.",
     section: "Our founders",
-    image: { src: "/newbie/founders.webp", alt: "Paul and Eugenia with their children" },
+    image: { src: "/newbie/founders.webp", alt: "Paul and Eugenia, founders of The Newbie Parent" },
     sections: [
       {
         title: "Where it began",
         paragraphs: [
-          "Paul and Eugenia are certified parenting coaches. They founded The Newbie Parenting Podcast to make practical support feel as approachable as a conversation with someone who understands.",
-          "The podcast creates space for the questions that come with caring for a family, with room for different experiences and perspectives.",
+          "Founded by Paul and Eugenia who are certified parenting coaches in the UK. The organisation grew from their shared passion for parenting, family wellbeing and helping parents learn from one another.",
+          "What began as The Newbie Parent Podcast has grown into a wider platform for practical parenting knowledge, shared experiences and community connection.",
         ],
         links: [{ label: "Explore the podcast", href: "/podcast/" }],
       },
       {
         title: "How the work grew",
         paragraphs: [
-          "The conversations that began on the podcast inform a broader purpose today. The Newbie Parent supports families through shared learning, community engagement and practical initiatives, with the CIC providing the governance structure for that work.",
+          "Through The Newbie Parent Podcast, community initiatives, educational resources and partnerships, The Newbie Parent aims to create a welcoming platform where parents and families can access practical knowledge, share experiences and build meaningful connections.",
+          "The Newbie Parent CIC provides the governance structure for that work, with directors, advisers, volunteers and partners helping to shape and deliver it.",
         ],
         links: [
           { label: "Team and governance", href: "/team-and-governance/" },
@@ -166,8 +175,15 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
   safeguarding: {
     title: "Safeguarding",
     description:
-      "Everyone should be able to take part in community activities with dignity and feel able to raise a concern.",
+      "The Newbie Parent is committed to protecting personal information and providing a safe, respectful and inclusive environment for everyone participating in our activities.",
     sections: [
+      {
+        title: "Our safeguarding commitment",
+        paragraphs: [
+          "The Newbie Parent is committed to protecting personal information and providing a safe, respectful and inclusive environment for everyone participating in our activities.",
+          "We are developing appropriate safeguarding, privacy and data protection procedures to support our community programmes and events.",
+        ],
+      },
       {
         title: "If someone is in immediate danger",
         paragraphs: [
@@ -178,9 +194,12 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       {
         title: "Concerns about an activity",
         paragraphs: [
-          "If a concern relates to a Newbie Parent activity, ask the event organiser or use our contact page to request a suitable way to speak privately. Keep names, images and other sensitive details out of public comments and initial social messages.",
+          "If a concern relates to a Newbie Parent activity, contact us at enquiries@thenewbieparent.com or use our contact page to request a suitable way to speak privately. Keep names, images and other sensitive details out of public comments and initial social messages.",
         ],
-        links: [{ label: "Contact the team", href: "/contact/" }],
+        links: [
+          { label: "Contact the team", href: "/contact/" },
+          { label: "Email enquiries@thenewbieparent.com", href: "mailto:enquiries@thenewbieparent.com" },
+        ],
       },
     ],
   },
@@ -188,21 +207,38 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
   privacy: {
     title: "Privacy",
     description:
-      "Find out what to consider when visiting our site, opening an external link or getting in touch.",
+      "How The Newbie Parent approaches personal information and privacy while our procedures are being developed.",
     sections: [
+      {
+        title: "Our privacy commitment",
+        paragraphs: [
+          "The Newbie Parent is committed to protecting personal information and providing a safe, respectful and inclusive environment for everyone participating in our activities.",
+          "We are developing appropriate safeguarding, privacy and data protection procedures to support our community programmes and events.",
+        ],
+      },
+      {
+        title: "Booking an interview",
+        paragraphs: [
+          "For the Official World Record Attempt, The Newbie Parent CIC uses your name, email, interview topic and any optional details you provide to organise your interview. We record the terms you accept, when you accept them and any attendance confirmation you give.",
+          "We use Neon Postgres to store bookings and Resend to send verification codes and calendar invitations and track whether confirmation emails arrive or bounce. The public schedule shows interview times and availability. If you choose Google Calendar, the link shares your interview time, format and booking reference with Google.",
+        ],
+      },
       {
         title: "Contacting us through social media",
         paragraphs: [
-          "If you choose to contact us through Instagram or Facebook, the platform handles your message and account information under its own privacy policy. Please keep personal information about children and families out of your first message.",
+          "If you choose to contact us through Instagram or TikTok, the platform handles your message and account information under its own privacy policy. Please keep personal information about children and families out of your first message.",
         ],
-        links: [{ label: "Read Meta’s privacy policy", href: "https://www.facebook.com/privacy/policy/" }],
+        links: [{ label: "Read Instagram’s privacy policy", href: "https://privacycenter.instagram.com/policy/" }],
       },
       {
-        title: "Listening on YouTube",
+        title: "Listening on YouTube or Spotify",
         paragraphs: [
-          "When you choose to watch the podcast on YouTube, Google’s privacy policy applies to your use of that service.",
+          "When you choose to watch or listen to the podcast on YouTube or Spotify, Google’s or Spotify’s privacy policy applies to your use of that service.",
         ],
-        links: [{ label: "Read Google’s privacy policy", href: "https://policies.google.com/privacy?hl=en-GB" }],
+        links: [
+          { label: "Read Google’s privacy policy", href: "https://policies.google.com/privacy?hl=en-GB" },
+          { label: "Read Spotify’s privacy policy", href: "https://www.spotify.com/legal/privacy-policy/" },
+        ],
       },
       {
         title: "Site analytics",
@@ -214,9 +250,12 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       {
         title: "Privacy questions",
         paragraphs: [
-          "If you have a question relating to your information and The Newbie Parent, contact us and ask to discuss it privately.",
+          "If you have a question relating to your information and The Newbie Parent, contact us at enquiries@thenewbieparent.com or use the contact page and ask to discuss it privately.",
         ],
-        links: [{ label: "Contact the team", href: "/contact/" }],
+        links: [
+          { label: "Contact the team", href: "/contact/" },
+          { label: "Email enquiries@thenewbieparent.com", href: "mailto:enquiries@thenewbieparent.com" },
+        ],
       },
     ],
   },

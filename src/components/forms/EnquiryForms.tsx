@@ -86,9 +86,10 @@ export function EnquiryForms() {
           return;
         }
 
-        show("Online forms are not connected yet. Please message us on Instagram or Facebook and we will pick it up there.", "notice");
+        const fallback = email ?? "enquiries@thenewbieparent.com";
+        show(`Online forms are not connected yet. Please email ${fallback} and we will pick it up there.`, "notice");
       } catch {
-        show("Sorry, something went wrong. Please message us on Instagram or Facebook instead.", "error");
+        show("Sorry, something went wrong. Please email enquiries@thenewbieparent.com instead.", "error");
       } finally {
         if (button) {
           button.disabled = false;

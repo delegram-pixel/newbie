@@ -1,5 +1,5 @@
-import { playlistUrl } from "@/content/newbie-podcast";
 import { recordAttemptHref, recordAttemptProject } from "@/content/newbie-record-attempt";
+import { contactChannels, organisation } from "@/content/newbie-site";
 import type { ReferenceBlock, ReferencePageModel } from "@/lib/site-model";
 
 type NavigationItem = {
@@ -106,10 +106,10 @@ const navs = {
   header: [about, work, projects, podcast],
   menu: [about, work, projects, podcast, resources, involved, donate, contact],
   social: [
-    nav("YouTube", playlistUrl),
-    nav("Instagram", "https://www.instagram.com/thenewbieparent"),
-    nav("Facebook", "https://www.facebook.com/thenewbieparent"),
-    nav("TikTok", "https://www.tiktok.com/@thenewbieparent"),
+    nav("Instagram", contactChannels.instagram),
+    nav("YouTube", contactChannels.youtube),
+    nav("TikTok", contactChannels.tiktok),
+    nav("Spotify", contactChannels.spotify),
   ],
   footer: [],
   footer_misc: [
@@ -129,7 +129,9 @@ const footer = {
   creds_logos: [],
   newsletter_heading: { html: "News for parents and caregivers" },
   newsletter_description: { html: "<p>Keep up with new podcast episodes, resources, community events and ways to get involved.</p>" },
-  footnotes: { html: "<p>Community education, family wellbeing and support.</p>" },
+  footnotes: {
+    html: `<p>${organisation.registeredName} · Company number ${organisation.companyNumber}<br>Registered office: ${organisation.registeredOffice.line1}, ${organisation.registeredOffice.line2}, ${organisation.registeredOffice.city} ${organisation.registeredOffice.postcode}, ${organisation.registeredOffice.country}<br><a href="https://${organisation.website}">${organisation.website}</a> · <a href="mailto:${organisation.contactEmail}">${organisation.contactEmail}</a></p>`,
+  },
 };
 
 export function buildNewbieModel(

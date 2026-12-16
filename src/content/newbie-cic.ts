@@ -1,10 +1,17 @@
 import type { IconName } from "./newbie-icons";
 
 export const cicFacts = [
-  { term: "Legal form", detail: "Community Interest Company limited by guarantee" },
+  { term: "Public name", detail: "The Newbie Parent" },
+  { term: "Registered organisation", detail: "The Newbie Parent CIC" },
+  { term: "Legal form", detail: "Community Interest Company (CIC), limited by guarantee" },
+  { term: "Registration status", detail: "Successfully incorporated in the UK" },
+  { term: "Company number", detail: "17618930" },
+  {
+    term: "Registered office",
+    detail: "167-169 Great Portland Street, 5th Floor, London W1W 5PF, United Kingdom",
+  },
+  { term: "Website", detail: "www.thenewbieparent.com" },
   { term: "Regulator", detail: "Office of the Regulator of Community Interest Companies" },
-  { term: "Asset lock", detail: "Assets and profits are held for the community purpose" },
-  { term: "Accountable to", detail: "The board, our members and the community we serve" },
 ] as const;
 
 export const cicPillars: readonly { title: string; icon: IconName; body: string }[] = [

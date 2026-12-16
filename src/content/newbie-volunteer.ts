@@ -9,78 +9,104 @@ export type VolunteerRole = {
   suitedTo: string;
 };
 
+const flexibleCommitment = "Flexible, depending on the role and project requirements.";
+
 export const volunteerRoles: readonly VolunteerRole[] = [
   {
-    title: "Community event helper",
-    icon: "users",
-    summary: "Help families feel welcome and keep community events running smoothly.",
-    commitment: "A few hours per event",
+    title: "Guest Coordination",
+    icon: "mic",
+    summary: "Welcome podcast guests and event speakers and help them feel prepared.",
+    commitment: flexibleCommitment,
     tasks: [
-      "Set up rooms, signage and activity tables",
-      "Welcome families and answer practical questions",
-      "Help pack down and record attendance",
+      "Confirm availability and practical arrangements with guests",
+      "Share briefing notes and joining details",
+      "Help guests feel prepared and supported",
     ],
-    suitedTo: "Friendly, calm people who enjoy meeting others.",
+    suitedTo: "Organised people who communicate clearly and enjoy welcoming others.",
   },
   {
-    title: "Workshop support",
+    title: "Event Operations",
     icon: "calendar",
-    summary: "Support sessions on feeding, sleep, play and the early years.",
-    commitment: "2–4 hours per workshop",
+    summary: "Help plan and deliver community events, workshops and project activities.",
+    commitment: flexibleCommitment,
     tasks: [
-      "Prepare materials and handouts",
-      "Support the facilitator and group activities",
-      "Collect short feedback at the end",
+      "Support venue setup, logistics and supplies",
+      "Coordinate schedules and participant check-in",
+      "Help sessions run smoothly on the day",
     ],
-    suitedTo: "People who like structure and helping a session run to time.",
+    suitedTo: "Practical people who enjoy making an event run well.",
   },
   {
-    title: "Communications and content",
+    title: "Volunteer Coordination",
+    icon: "users",
+    summary: "Support the recruitment, onboarding and scheduling of volunteers.",
+    commitment: flexibleCommitment,
+    tasks: [
+      "Respond to volunteer enquiries and questions",
+      "Help with induction and scheduling",
+      "Keep volunteer records and updates organised",
+    ],
+    suitedTo: "Friendly, organised people who like helping others get involved.",
+  },
+  {
+    title: "Communications and Social Media",
     icon: "megaphone",
-    summary: "Make information easier to find, read and share.",
-    commitment: "Flexible, 2–4 hours a month",
+    summary: "Make information easier to find, read and share across our channels.",
+    commitment: flexibleCommitment,
     tasks: [
       "Write or edit short updates and captions",
       "Help keep resource lists accurate",
-      "Suggest accessible formats for families",
+      "Share accessible formats for families",
     ],
     suitedTo: "Clear writers, designers and social media volunteers.",
   },
   {
-    title: "Research and feedback",
+    title: "Photography and Video Production",
+    icon: "spark",
+    summary: "Capture photographs and film that tell the story of our work accurately.",
+    commitment: flexibleCommitment,
+    tasks: [
+      "Capture photographs or video at events and activities",
+      "Help with editing and organising media",
+      "Check consent and privacy before sharing",
+    ],
+    suitedTo: "Photographers, videographers and editors who work thoughtfully with families.",
+  },
+  {
+    title: "Community Outreach",
+    icon: "handshake",
+    summary: "Build relationships with community groups, services and families.",
+    commitment: flexibleCommitment,
+    tasks: [
+      "Share opportunities with local groups and networks",
+      "Represent The Newbie Parent CIC at community meetings",
+      "Feed back what families and partners need",
+    ],
+    suitedTo: "Approachable people who are connected to their local community.",
+  },
+  {
+    title: "Administration",
+    icon: "clipboard",
+    summary: "Keep records, correspondence and meeting notes organised.",
+    commitment: flexibleCommitment,
+    tasks: [
+      "Help keep records and documents tidy",
+      "Support meeting notes and follow-up actions",
+      "Assist with correspondence and scheduling",
+    ],
+    suitedTo: "Organised people with admin or governance experience.",
+  },
+  {
+    title: "Research and Impact Support",
     icon: "search",
-    summary: "Help us hear what families actually need.",
-    commitment: "Project-based, 4–8 hours",
+    summary: "Help us hear what families need and report what changes.",
+    commitment: flexibleCommitment,
     tasks: [
       "Test survey and feedback questions",
       "Help run short listening conversations",
       "Summarise themes without identifying anyone",
     ],
     suitedTo: "Curious people who are comfortable listening and taking notes.",
-  },
-  {
-    title: "Podcast production support",
-    icon: "mic",
-    summary: "Support the conversations behind The Newbie Parenting Podcast.",
-    commitment: "2–3 hours per episode",
-    tasks: [
-      "Prepare guest notes and running orders",
-      "Help with clip selection and show notes",
-      "Check episode descriptions and links",
-    ],
-    suitedTo: "Audio, editorial or admin volunteers who like detail.",
-  },
-  {
-    title: "Governance and administration",
-    icon: "clipboard",
-    summary: "Keep the CIC's records, meetings and volunteers organised.",
-    commitment: "A few hours a month",
-    tasks: [
-      "Help prepare board papers and minutes",
-      "Keep volunteer records and induction notes tidy",
-      "Support annual reporting",
-    ],
-    suitedTo: "Organised people with admin, HR or governance experience.",
   },
 ];
 
@@ -125,7 +151,7 @@ export const volunteerNotes = [
   },
   {
     title: "Time commitment",
-    body: "Most roles ask for a few hours a month. Event roles are one-off. We would rather you offer a small amount you can sustain than overcommit.",
+    body: "Commitment is flexible and depends on the role and project requirements. Tell us how much time you can offer.",
   },
   {
     title: "Access and adjustments",
