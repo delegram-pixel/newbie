@@ -17,9 +17,9 @@ export function AttendanceButton({ reference, confirmed = false }: { reference?:
     } catch (error) { setMessage(error instanceof Error ? error.message : "Please try again."); }
     finally { setBusy(false); }
   }
-  return <div>
-    {done ? <p role="status" className="book-note">Your attendance is confirmed.</p> :
+  return <div className="book-attendance-action">
+    {done ? <p role="status" className="book-confirmed-note">Your attendance is confirmed.</p> :
       <button type="button" className="book-primary" disabled={busy} onClick={attend}>{busy ? "Confirming…" : "Confirm my attendance"}</button>}
-    {message && <p role="alert">{message}</p>}
+    {message && <p role="alert" className="book-field-error">{message}</p>}
   </div>;
 }
