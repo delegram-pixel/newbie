@@ -12,7 +12,36 @@ yarn install --immutable
 yarn dev
 ```
 
-Open http://localhost:3000. For a static production preview, run `yarn build` and then `yarn start`. The export is in `out/`.
+Open http://localhost:3000. For production, run `yarn build` and then `yarn start`. Next.js serves the editorial pages and the participant booking routes.
+
+## Official World Record Attempt bookings
+
+The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/book/`. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
+
+| Setting | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled Postgres URL with TLS for the Next.js server |
+| `DIRECT_URL` | Direct Neon URL for Prisma migrations |
+| `BOOKING_ORIGIN` | Public site origin for email artwork, attendance links and request origin checks |
+| `BOOKING_FROM`, `RESEND_API_KEY` | Verified sender address and Resend API key |
+| `RESEND_WEBHOOK_SECRET` | Signing secret for the Resend webhook at `/api/booking/webhook/` |
+| `BOOKING_SECRET` | Stable random secret of at least 32 characters for verification codes and attendance signatures |
+
+Run `yarn booking:migrate` to create the closed event and its 200 numbered slots. Run `yarn booking:event` to inspect registration. Each interview has six minutes and a one-minute transition. The last transition ends 40 minutes before the 24 hours are up.
+
+Use a separate Postgres database or Neon branch for rehearsal. The following command **opens and locks the schedule in the selected database**. These values are a rehearsal fixture. Use the organisers’ confirmed values on the public database.
+
+```sh
+yarn booking:event --open --start 2030-10-26T22:58:00Z --zone Europe/London --format "Online rehearsal" --rules "Six minutes per interview followed by a one-minute transition."
+```
+
+Subscribe the signed webhook to `email.delivered` and `email.bounced`. The running Next.js server drains the confirmation queue every five seconds. The booking, consent receipts and queued email commit together. Retries reuse the booking reference as the Resend idempotency key. A signed delivery or bounce also settles a missing send acknowledgement.
+
+If an acknowledgement is still ambiguous after 23 hours, check Resend by booking reference before requeuing. These rows have a null `providerId` and a `firstAttemptAt` older than 23 hours. This keeps retries inside the provider’s 24-hour idempotency window.
+
+### Booking acceptance tests
+
+Set `BOOKING_TEST_DATABASE_URL` to a test Postgres role with permission to create databases, then run `yarn booking:test`. The suite creates and removes its own database, races 300 sessions and exercises expiry, consent, email uniqueness, confirmation retries, signed webhooks, attendance and calendar times. Mail goes to an in-process test receiver. With this variable unset, the calendar checks run on their own.
 
 ## Update content
 

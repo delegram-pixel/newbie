@@ -136,7 +136,7 @@ export const recordAttemptProject = {
     {
       question: "Who can take part?",
       answer:
-        "The attempt is being designed to be family-friendly. Age limits, group sizes and eligibility are set by the record rules and will be published here before sign-up opens.",
+        "When interview registration opens, anyone can reserve a time by verifying their email and accepting the participation, recording and privacy consents. Volunteer roles have a separate interest form.",
     },
     {
       question: "When and where will it happen?",

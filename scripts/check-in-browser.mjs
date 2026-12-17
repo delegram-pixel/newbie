@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const help = `Usage: node scripts/check-in-browser.mjs [http://localhost:3000]
 
-Start the site in another terminal with yarn dev, or serve the out/ directory after yarn build.
+Start the site in another terminal with yarn dev, or run yarn start after yarn build.
 Install Chromium from the project directory:
   yarn playwright install chromium
 
@@ -19,7 +19,7 @@ const routes = [
   "/safeguarding", "/privacy", "/media", "/cookie-policy", "/podcast",
   "/projects", "/official-world-record-attempt",
 ];
-const knownRoutes = new Set(routes);
+const knownRoutes = new Set([...routes, "/official-world-record-attempt/book"]);
 const widths = [1440, 768, 390, 320];
 
 function pathOf(url) {

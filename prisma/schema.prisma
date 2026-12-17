@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model BookingEvent {
+  id          String          @id
+  startsAt    DateTime?       @db.Timestamptz(3)
+  timeZone    String?
+  format      String?
+  timingRules String?
+  openedAt    DateTime?       @db.Timestamptz(3)
+  slots       InterviewSlot[]
+}
+
+model InterviewSlot {
+  eventId String
+  number  Int
+  event   BookingEvent      @relation(fields: [eventId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hold    SlotHold?
+  booking InterviewBooking?
+
+  @@id([eventId, number])
+}
+
+model SlotHold {
+  id         String        @id @default(uuid()) @db.Uuid
+  eventId    String
+  slotNumber Int
+  sessionKey String        @unique
+  expiresAt  DateTime      @db.Timestamptz(3)
+  slot       InterviewSlot @relation(fields: [eventId, slotNumber], references: [eventId, number], onDelete: NoAction, onUpdate: NoAction)
+  draft      Json?
+  codeHash   String?
+  codeSentAt DateTime?     @db.Timestamptz(3)
+  guesses    Int           @default(0)
+
+  @@unique([eventId, slotNumber])
+}
+
+model InterviewBooking {
+  reference             String             @id
+  eventId               String
+  slotNumber            Int
+  holdId                String             @unique @db.Uuid
+  sessionKey            String
+  email                 String
+  name                  String
+  phone                 String?
+  topic                 String
+  profile               Json
+  bookedAt              DateTime           @default(now()) @db.Timestamptz(3)
+  attendanceConfirmedAt DateTime?          @db.Timestamptz(3)
+  slot                  InterviewSlot      @relation(fields: [eventId, slotNumber], references: [eventId, number], onDelete: NoAction, onUpdate: NoAction)
+  consents              BookingConsent[]
+  confirmationEmail     ConfirmationEmail?
+
+  @@unique([eventId, slotNumber])
+  @@unique([eventId, email])
+  @@index([sessionKey])
+}
+
+model BookingConsent {
+  reference  String
+  kind       String
+  version    String
+  wording    String
+  acceptedAt DateTime         @db.Timestamptz(3)
+  booking    InterviewBooking @relation(fields: [reference], references: [reference], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([reference, kind])
+}
+
+model ConfirmationEmail {
+  reference      String           @id
+  providerId     String?          @unique
+  attempts       Int              @default(0)
+  firstAttemptAt DateTime?        @db.Timestamptz(3)
+  nextAttemptAt  DateTime?        @default(now()) @db.Timestamptz(3)
+  lease          String?          @db.Uuid
+  booking        InterviewBooking @relation(fields: [reference], references: [reference], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([nextAttemptAt])
+}
+
+model MailReceipt {
+  id         String   @id
+  providerId String
+  type       String
+  occurredAt DateTime @db.Timestamptz(3)
+
+  @@index([providerId])
+}
+
+model EmailCodeLimit {
+  key         String   @id
+  windowStart DateTime @db.Timestamptz(3)
+  sends       Int
+}

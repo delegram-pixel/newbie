@@ -550,6 +550,7 @@ function recordAttemptPage() {
     </dl>
     ${sectionIndex([
       ["how-it-works", "How the attempt will come together"],
+      ["reserve-slot", "Reserve a slot"],
       ["updates", "Project updates"],
       ["volunteer", "Volunteer"],
       ["sponsor", "Sponsorship"],
@@ -563,6 +564,13 @@ function recordAttemptPage() {
       <li class="np-card"><h3>Show what community can do</h3><p>Demonstrate the practical difference of a governed, volunteer-powered organisation working with partners.</p></li>
       <li class="np-card"><h3>Build something lasting</h3><p>Turn the attempt into volunteers, partnerships and learning that continue after the day itself.</p></li>
     </ul>`;
+
+  const booking = `<section class="np-section" aria-labelledby="reserve-slot">
+    <p class="np-eyebrow">Participant interviews</p>
+    <h2 id="reserve-slot">Reserve my slot</h2>
+    <p>200 interviews in 24 hours. Each rehearsal interview lasts six minutes, followed by a one-minute transition. Registration stays closed until the date, event time zone, format and timing rules are confirmed, then the 200-slot schedule is locked.</p>
+    <p><a href="${recordAttemptHref}book/">Reserve my slot</a></p>
+  </section>`;
 
   const phases = `<section class="np-section" aria-labelledby="how-it-works">
     <h2 id="how-it-works">How the attempt will come together</h2>
@@ -656,13 +664,13 @@ function recordAttemptPage() {
         {
           title,
           description:
-            "The Newbie Parent CIC is planning a record attempt with families. Follow the project, volunteer your time or partner with us to make it happen.",
+            "Reserve a time for the 200 interviews in 24 hours, follow the project, volunteer your time or partner with us to make it happen.",
           section: recordAttemptProject.label,
-          action: { label: "Register your interest", href: "#volunteer" },
+          action: { label: "Reserve my slot", href: `${recordAttemptHref}book/` },
         },
         communityImage,
       ),
-      articleHtml([facts + phases + volunteer + sponsor + faqs]),
+      articleHtml([facts + booking + phases + volunteer + sponsor + faqs]),
       {
         type: "signpost_no_image",
         settings: { ...bodySettings, hide_border: true },
