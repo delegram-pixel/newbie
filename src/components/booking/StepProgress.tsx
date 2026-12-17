@@ -15,7 +15,7 @@ export function StepProgress({ stage }: { stage: Stage }) {
       {steps.map((step, index) => {
         const state = index < current ? "complete" : index === current ? "current" : "upcoming";
         return <li key={step.stage} data-state={state} aria-current={state === "current" ? "step" : undefined}>
-          <span className="book-step-number">{state === "complete" ? <span aria-hidden="true">✓</span> : step.number}</span>
+          <span className="book-step-number">{String(step.number).padStart(2, "0")}</span>
           <span className="book-step-label">{step.label}</span>
           {state === "complete" && <span className="bk:sr-only"> completed</span>}
         </li>;

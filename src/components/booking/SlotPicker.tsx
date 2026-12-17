@@ -109,25 +109,16 @@ export function SlotPicker({ slots, zone, localZone, busy, nearby, heldNumber, o
 
   return <section aria-labelledby="choose-time" className="book-panel book-pick-panel">
     <div className="book-pick-head">
-      <div>
-        <p className="book-kicker">Step 1 · Timetable</p>
-        <h2 id="choose-time">Choose your interview time</h2>
-      </div>
-      <div className="book-count-card">
-        <p className="book-count">{countLabel}</p>
-        <progress className="book-progress" max={slotCount} value={remaining} aria-label={`${remaining} of ${slotCount} interviews available`} />
-      </div>
+      <h2 id="choose-time">Choose your interview time</h2>
+      <p className="book-count">{countLabel}</p>
     </div>
-    <p className="book-pick-note">Times are shown in <strong>{local}</strong> with the event time in <strong>{zone}</strong> alongside. Choosing a time holds it for five minutes.</p>
+    <p className="book-pick-note">Times are shown in <strong>{local}</strong>, with event time in <strong>{zone}</strong> alongside. Choosing a time holds it for five minutes.</p>
 
     {nearby !== null && <section className="book-nearby" aria-labelledby="nearby-title">
-      <div>
-        <p className="book-kicker">Nearby times</p>
-        <h3 id="nearby-title">Close times still available</h3>
-        <p>{suggestions.length > 0
-          ? `Interview ${pad(nearby)} is no longer available. Pick a nearby time — your form entries stay saved on this page.`
-          : `Interview ${pad(nearby)} is no longer available and no nearby times are open right now.`}</p>
-      </div>
+      <h3 id="nearby-title">Close times still available</h3>
+      <p>{suggestions.length > 0
+        ? `Interview ${pad(nearby)} is no longer available. Pick a nearby time — your form entries stay saved on this page.`
+        : `Interview ${pad(nearby)} is no longer available and no nearby times are open right now.`}</p>
       {suggestions.length > 0 && <div className="book-nearby-list">{suggestions.map(slot => choice(slot, "nearby"))}</div>}
     </section>}
 
@@ -152,7 +143,7 @@ export function SlotPicker({ slots, zone, localZone, busy, nearby, heldNumber, o
       {groups.map(day => <section className="book-day" key={day.key} aria-labelledby={`day-${day.key}`}>
         <div className="book-day-head">
           <h3 id={`day-${day.key}`}>{day.label}</h3>
-          <span>{day.total} {day.total === 1 ? "time" : "times"} shown</span>
+          <span>{day.total} {day.total === 1 ? "time" : "times"}</span>
         </div>
         <div className="book-hours">
           {day.hours.map(hour => <div className="book-hour" key={hour.hour}>
@@ -165,7 +156,7 @@ export function SlotPicker({ slots, zone, localZone, busy, nearby, heldNumber, o
       </section>)}
     </div> : <div className="book-empty">
       <p>No interviews match these filters.</p>
-      <button type="button" className="book-secondary" onClick={() => { setPeriod("all"); setAvailability("all"); }}>Show all times</button>
+      <button type="button" className="book-link" onClick={() => { setPeriod("all"); setAvailability("all"); }}>Show all times</button>
     </div>}
   </section>;
 }

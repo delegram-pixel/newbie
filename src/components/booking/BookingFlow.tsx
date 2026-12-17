@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { dateFormatter, emptyParticipant, googleCalendar, slotCount, type Confirmation, type Hold, type Participant, type Schedule } from "@/lib/booking/model";
+import { dateFormatter, emptyParticipant, googleCalendar, type Confirmation, type Hold, type Participant, type Schedule } from "@/lib/booking/model";
 import { AttendanceButton } from "./AttendanceButton";
 import { bookingRequest, RequestError } from "./client";
 import { HoldTimer } from "./HoldTimer";
@@ -107,18 +107,18 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
     <StepProgress stage={stage} />
     {verified ? <section className="book-ticket" aria-labelledby="booking-confirmed">
       <div className="book-ticket-top">
-        <p className="book-kicker">Booking confirmed</p>
-        <span className="book-ticket-ref">Ref {verified.reference}</span>
+        <p className="book-ticket-status">Booking confirmed</p>
+        <span className="book-ticket-ref">Reference {verified.reference}</span>
       </div>
       <h2 id="booking-confirmed" ref={heading} tabIndex={-1}>Your interview is booked</h2>
       <p className="book-ticket-lede">You are taking part in the Official World Record Attempt. We will email your confirmation and calendar invitation to <strong>{verified.email}</strong>.</p>
       <div className="book-ticket-time">
         <div>
-          <p className="book-kicker">Your time{localZone ? ` · ${localZone}` : ""}</p>
+          <p className="book-ticket-label">Your time{localZone ? ` · ${localZone}` : ""}</p>
           <strong>{when(verified.startsAt, localZone || timeZone)}</strong>
         </div>
         <div>
-          <p className="book-kicker">Event time · {timeZone}</p>
+          <p className="book-ticket-label">Event time · {timeZone}</p>
           <strong>{when(verified.startsAt, timeZone)}</strong>
           <span>{verified.format}</span>
         </div>
@@ -139,7 +139,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
       <aside className="book-rail" aria-label="Booking summary">
         {hold && <section className="book-hold-card" aria-label="Your held interview">
           <div>
-            <p className="book-kicker">Interview {pad(hold.number)} · On hold</p>
+            <p className="book-hold-label">Interview {pad(hold.number)} · On hold</p>
             {chosen && <>
               <strong className="book-hold-when">{when(chosen.startsAt, localZone || timeZone)}</strong>
               <p className="book-hold-event">Event time · {when(chosen.startsAt, timeZone)} ({timeZone})</p>
@@ -150,8 +150,8 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
             {selecting ? "Return to held time" : "Change time"}
           </button>
         </section>}
-        <section className="book-rail-card" aria-labelledby="event-facts-title">
-          <p className="book-kicker">Official World Record Attempt</p>
+        <section className="book-rail-info" aria-labelledby="event-facts-title">
+          <p className="book-rail-org">Official World Record Attempt</p>
           <h2 id="event-facts-title" className="book-rail-title">200 interviews in 24 hours</h2>
           <dl className="book-facts">
             <div><dt>Interview</dt><dd>6 minutes</dd></div>
@@ -164,7 +164,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
             <p><strong>Timing rules</strong>{timingRules}</p>
           </div>
         </section>
-        <section className="book-rail-card book-rail-steps" aria-labelledby="next-title">
+        <section className="book-rail-steps" aria-labelledby="next-title">
           <h2 id="next-title">What happens next</h2>
           <ol>
             <li>Choose a time from the timetable.</li>
@@ -204,7 +204,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
             </fieldset>
             <div className="book-form-actions">
               <button className="book-primary" disabled={busy}>{busy ? "Sending…" : "Send verification code"}</button>
-              <p className="book-hint">Your slot stays held while you complete this step. There are {slotCount} interview slots across the day.</p>
+              <p className="book-hint">Your slot stays held while you complete this step.</p>
             </div>
           </form>}
         </section>}
