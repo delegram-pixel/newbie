@@ -11,7 +11,7 @@ export async function adminApi(fn: () => Promise<unknown>) {
     if (error instanceof BookingError) {
       return NextResponse.json({ code: error.code, message: error.message }, { status: error.status, headers: adminHeaders });
     }
-    console.error("Admin request failed", error instanceof Error ? error.name : "unknown error");
+    console.error("Admin request failed", error instanceof Error ? `${error.name}: ${error.message}` : "unknown error");
     return NextResponse.json({ code: "unavailable", message: "The admin service is temporarily unavailable." }, { status: 503, headers: adminHeaders });
   }
 }
