@@ -1,9 +1,9 @@
 # Site structure and integration notes
 
-This site is a statically exported Next.js app (`output: "export"`). There is no
-server, database or authentication layer at build time. The pages that need to
-change regularly are powered by typed content modules in `src/content/` so they
-can move to a CMS later without rewriting the layout.
+The Next.js server serves prerendered editorial pages from typed content modules
+in `src/content/`. Participant booking uses Prisma, Neon Postgres and Resend.
+The [booking setup](../../README.md#official-world-record-attempt-bookings) covers
+registration, migrations, the mail queue and acceptance tests.
 
 ## Content modules
 
@@ -199,7 +199,8 @@ cookie policy page.
 ```bash
 corepack yarn typecheck   # TypeScript
 corepack yarn lint        # ESLint
-corepack yarn build       # static export to out/
+corepack yarn build       # production Next.js build
+corepack yarn start       # run in a separate terminal for the browser check
 node scripts/check-in-browser.mjs http://127.0.0.1:3000
 ```
 

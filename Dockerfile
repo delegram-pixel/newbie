@@ -43,7 +43,7 @@ ENV NODE_ENV=production
 # This caches the .next/cache directory across builds, but it also prevents
 # .next/cache/fetch-cache from being included in the final image, meaning
 # cached fetch responses from the build won't be available at runtime.
-RUN yarn build
+RUN NEXT_STANDALONE=1 yarn build
 
 # ============================================
 # Stage 3: Run Next.js application

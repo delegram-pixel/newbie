@@ -53,3 +53,4 @@ temp/
 /*.html
 /*_files/
 .source-cache/
+.env*

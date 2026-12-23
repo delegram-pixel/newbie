@@ -12,7 +12,59 @@ yarn install --immutable
 yarn dev
 ```
 
-Open http://localhost:3000. For a static production preview, run `yarn build` and then `yarn start`. The export is in `out/`.
+Open http://localhost:3000. For production, run `yarn build` and then `yarn start`. Next.js serves the editorial pages and the participant booking routes.
+
+## Official World Record Attempt bookings
+
+The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/book/`. Participants choose a slot, hold it for five minutes, enter their details (name, email, phone with country code, country and interview topic or bio line, plus optional details and the four participation, recording, publication and privacy consents) and verify their email. The landing page shows the number of slots remaining out of 200 and a countdown when registration is scheduled with `--opens-at`. Each confirmation email carries a signed **Manage your booking** link to `/official-world-record-attempt/book/manage/`, where participants can view their slot, reschedule until 48 hours before the interview (which reopens the old slot at once), cancel, and confirm attendance; reschedules and cancellations queue an email notice. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
+
+| Setting | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled Postgres URL with TLS for the Next.js server |
+| `DIRECT_URL` | Direct Neon URL for Prisma migrations |
+| `BOOKING_ORIGIN` | Public site origin for email artwork, attendance links and request origin checks |
+| `BOOKING_FROM`, `RESEND_API_KEY` | Verified sender address and Resend API key |
+| `RESEND_WEBHOOK_SECRET` | Signing secret for the Resend webhook at `/api/booking/webhook/` |
+| `BOOKING_SECRET` | Stable random secret of at least 32 characters for verification codes and attendance signatures |
+
+Run `yarn booking:migrate` to create the closed event and its 200 numbered slots. Run `yarn booking:event` to inspect registration. Each interview has six minutes and a one-minute transition. The last transition ends 40 minutes before the 24 hours are up.
+
+Use a separate Postgres database or Neon branch for rehearsal. The following command **opens and locks the schedule in the selected database**. These values are a rehearsal fixture. Use the organisers’ confirmed values on the public database.
+
+```sh
+yarn booking:event --open --start 2030-10-26T22:58:00Z --zone Europe/London --format "Online rehearsal" --rules "Six minutes per interview followed by a one-minute transition."
+```
+
+Subscribe the signed webhook to `email.delivered` and `email.bounced`. The running Next.js server drains the confirmation queue every five seconds. The booking, consent receipts and queued email commit together. Retries reuse the booking reference as the Resend idempotency key. A signed delivery or bounce also settles a missing send acknowledgement.
+
+If an acknowledgement is still ambiguous after 23 hours, check Resend by booking reference before requeuing. These rows have a null `providerId` and a `firstAttemptAt` older than 23 hours. This keeps retries inside the provider’s 24-hour idempotency window.
+
+### Admin panel
+
+The admin panel lives at `/admin/` (sign in at `/admin/login/`). It needs the `202612190002_admin_panel` migration: run `yarn booking:migrate` with the admin migration present. Admin accounts sign in with email and password, then enrol or verify a six-digit authenticator code (TOTP).
+
+Create the first super admin from the command line, then add other staff as **super admin** inside the panel (or with the same script for recovery):
+
+```sh
+yarn admin:user --create --email ops@example.org --name "Ops Lead" --super --password "A-long-passphrase-9"
+```
+
+Reset a password and clear sessions with `yarn admin:user --reset --email ops@example.org --password "New-passphrase-9"`.
+
+| Role | What they can do |
+| --- | --- |
+| Super admin | Everything, including users and the audit log |
+| Admin | Participants, schedule, control room, messages, evidence and witness sign-off |
+| Host / Floor manager | Control room (check-in, start, end, no-show), schedule and witness sign-off |
+| Witness (read-only) | Evidence exports and witness sign-off |
+
+Sections: **Dashboard** (registration status, counts, bookings per day, countries, alerts), **Participants** (search, filters, full record, add/edit/move/cancel/restore/block email, bulk messages), **Schedule** (200-slot grid and strip, block/unblock, CSV export), **Control room** (server-clock timer, check-in window, up-next, recent actions with undo), **Evidence** (timing record, drift, witness sign-off, amendments, CSV and printable report), **Messages** (outbox with delivery state), **Settings** (publish the schedule, open/close registration; the schedule locks once registration opens), **Users** and **Audit**.
+
+The control room and evidence log are written on the server clock; evidence records are append-only by database trigger — corrections are added as amendments. Reminder and custom messages are queued in `OutboxMessage` and delivered by the same background worker as booking email. Admin actions require `BOOKING_ORIGIN` to match the page origin.
+
+### Booking acceptance tests
+
+Set `BOOKING_TEST_DATABASE_URL` to a test Postgres role with permission to create databases, then run `yarn booking:test` and `yarn admin:test`. The suite creates and removes its own database, races 300 sessions and exercises expiry, consent, email uniqueness, confirmation retries, signed webhooks, attendance and calendar times. Mail goes to an in-process test receiver. With this variable unset, the calendar checks run on their own.
 
 ## Update content
 

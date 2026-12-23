@@ -1,0 +1,111 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { AuditEntryView } from "@/lib/admin/types";
+import type { AdminPageProps } from "./types";
+import { localTime, viewPath } from "./client";
+import { ErrorNote } from "./feedback";
+import { useAdminView } from "./use-admin-data";
+import { Modal } from "./Modal";
+
+const actionLabels: Record<string, string> = {
+  login_succeeded: "Signed in", login_password_ok: "Password accepted", login_failed: "Failed sign-in",
+  totp_enrolled: "Two-factor set up", user_created: "Admin created", user_updated: "Admin updated", user_created_cli: "Admin created (CLI)",
+  participant_updated: "Participant updated", participant_added: "Participant added", booking_moved: "Booking moved",
+  booking_cancelled: "Booking cancelled", booking_restored: "Booking restored", email_blocked: "Email blocked", email_unblocked: "Email unblocked",
+  slot_blocked: "Slot blocked", slot_unblocked: "Slot unblocked", checked_in: "Checked in", marked_no_show: "Marked no-show",
+  interview_started: "Interview started", interview_ended: "Interview ended", witness_signoff: "Witness sign-off", witness_signoff_batch: "Witness sign-offs",
+  evidence_amendment: "Evidence amendment", event_settings_updated: "Event settings updated", registration_opened: "Registration opened",
+  registration_closed: "Registration closed", registration_reopened: "Registration reopened", schedule_published: "Schedule published",
+  message_queued: "Message queued", export_evidence_csv: "Evidence CSV exported", export_schedule_csv: "Schedule CSV exported",
+  export_evidence_report: "Evidence report printed",
+};
+
+function prettyAction(action: string) {
+  if (actionLabels[action]) return actionLabels[action];
+  return action.replaceAll("_", " ");
+}
+
+export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryView[]>) {
+  const { data, error: refreshError, offline, updatedAt, refresh } = useAdminView<AuditEntryView[]>(viewPath("audit"), initial ?? [], 30_000);
+  const [search, setSearch] = useState("");
+  const [actionFilter, setActionFilter] = useState("all");
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const error = refreshError || loadError;
+
+  const actions = useMemo(() => [...new Set(data.map(entry => entry.action))].sort(), [data]);
+  const rows = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return data.filter(entry => {
+      if (actionFilter !== "all" && entry.action !== actionFilter) return false;
+      if (!needle) return true;
+      return [entry.action, entry.actorEmail ?? "", entry.target ?? ""].join(" ").toLowerCase().includes(needle);
+    });
+  }, [data, search, actionFilter]);
+
+  const expandedEntry = expanded ? data.find(entry => entry.id === expanded) : null;
+
+  return <>
+    <div className="ad-page-head">
+      <div>
+        <p className="ad-kicker">Official World Record Attempt</p>
+        <h1>Audit</h1>
+        <p className="ad-lede">Most recent 100 staff actions. Each row records who did what, to which participant or slot, and the before/after values.</p>
+      </div>
+      <div className="ad-head-actions">
+        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt)}</span>}
+        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+      </div>
+    </div>
+    <ErrorNote message={error ?? ""} />
+    <div className="ad-toolbar">
+      <div className="ad-field">
+        <label htmlFor="audit-search">Search</label>
+        <input id="audit-search" type="search" placeholder="Actor, target, action…" value={search} onChange={event => setSearch(event.target.value)} />
+      </div>
+      <div className="ad-field ad-field--narrow">
+        <label htmlFor="audit-action">Action</label>
+        <select id="audit-action" value={actionFilter} onChange={event => setActionFilter(event.target.value)}>
+          <option value="all">All actions</option>
+          {actions.map(action => <option key={action} value={action}>{prettyAction(action)}</option>)}
+        </select>
+      </div>
+    </div>
+    <p className="ad-muted" style={{ margin: ".2rem 0 .5rem" }}>{rows.length} of {data.length} entries shown.</p>
+    {rows.length === 0 ? <p className="ad-empty">{data.length ? "No audit entries match." : "No audit entries recorded yet."}</p> :
+      <div className="ad-table-wrap">
+        <table className="ad-table">
+          <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+          <tbody>
+            {rows.map(entry => <tr key={entry.id}>
+              <td className="ad-nowrap"><span className="ad-sub">{localTime(entry.createdAt)}</span></td>
+              <td>{entry.actorEmail || <span className="ad-muted">System / unauthenticated</span>}</td>
+              <td>{prettyAction(entry.action)}<span className="ad-sub ad-mono">{entry.action}</span></td>
+              <td>{entry.target || "—"}</td>
+              <td><button type="button" className="ad-link" onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>{expanded === entry.id ? "Hide" : "Inspect"}</button></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>}
+    {expandedEntry && <Modal title="Audit entry" onClose={() => setExpanded(null)} wide>
+      <dl className="ad-kv">
+        <dt>When</dt><dd>{localTime(expandedEntry.createdAt)}</dd>
+        <dt>Actor</dt><dd>{expandedEntry.actorEmail || "System / unauthenticated"}</dd>
+        <dt>Action</dt><dd>{prettyAction(expandedEntry.action)} <code className="ad-mono">{expandedEntry.action}</code></dd>
+        <dt>Target</dt><dd>{expandedEntry.target || "—"}</dd>
+      </dl>
+      <div className="ad-split ad-split--even" style={{ marginTop: ".7rem" }}>
+        <div>
+          <h3>Before</h3>
+          <pre className="ad-pre">{expandedEntry.before === null || expandedEntry.before === undefined ? "—" : JSON.stringify(expandedEntry.before, null, 2)}</pre>
+        </div>
+        <div>
+          <h3>After</h3>
+          <pre className="ad-pre">{expandedEntry.after === null || expandedEntry.after === undefined ? "—" : JSON.stringify(expandedEntry.after, null, 2)}</pre>
+        </div>
+      </div>
+    </Modal>}
+  </>;
+}
+
