@@ -7,7 +7,7 @@ type Props = {
   nearby: number | null; heldNumber?: number | null; onChoose: (number: number) => void;
 };
 
-const labels: Record<Availability, string> = { available: "Available", held: "On hold", booked: "Booked", past: "Past" };
+const labels: Record<Availability, string> = { available: "Available", held: "On hold", booked: "Booked", blocked: "Unavailable", past: "Past" };
 
 const periods = [
   { value: "all", label: "Any time" },
@@ -24,6 +24,7 @@ const availabilityOptions: { value: Availability | "all"; label: string }[] = [
   { value: "all", label: "All slots" },
   { value: "held", label: "On hold" },
   { value: "booked", label: "Booked" },
+  { value: "blocked", label: "Unavailable" },
   { value: "past", label: "Past" },
 ];
 

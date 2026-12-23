@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import type { SettingsView } from "@/lib/admin/types";
+import type { AdminPageProps } from "./types";
+import { adminRequest, formatInZone, isoToUtcInput, utcInputToIso, viewPath } from "./client";
+import { ErrorNote, Notice } from "./feedback";
+import { useAdminAction, useAdminView } from "./use-admin-data";
+
+const emptySettings: SettingsView = {
+  startsAt: null, opensAt: null, closesAt: null, timeZone: "", format: "", timingRules: "",
+  openedAt: null, registration: "closed", role: "admin", actor: { id: "", email: "", name: "", role: "admin" },
+};
+
+const zones = [
+  "Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Madrid", "Europe/Rome",
+  "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Toronto", "Africa/Lagos",
+  "Africa/Johannesburg", "Asia/Kolkata", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney", "UTC",
+];
+
+export function Settings({ initial, error: loadError }: AdminPageProps<SettingsView>) {
+  const { data, error: refreshError, offline, updatedAt, refresh } = useAdminView<SettingsView>(viewPath("settings"), initial ?? emptySettings, 0);
+  const action = useAdminAction();
+  const [startsInput, setStartsInput] = useState(() => isoToUtcInput(data.startsAt));
+  const [opensInput, setOpensInput] = useState(() => isoToUtcInput(data.opensAt));
+  const [closesInput, setClosesInput] = useState(() => isoToUtcInput(data.closesAt));
+  const [timeZone, setTimeZone] = useState(data.timeZone || "Europe/London");
+  const [format, setFormat] = useState(data.format);
+  const [timingRules, setTimingRules] = useState(data.timingRules);
+  const error = action.error || refreshError || loadError;
+
+  const locked = Boolean(data.openedAt);
+  const complete = Boolean(data.startsAt && data.timeZone && data.format && data.timingRules);
+  const registration = data.registration;
+
+  async function saveSettings(event: React.FormEvent) {
+    event.preventDefault();
+    const ok = await action.run("settings", () => adminRequest("", {
+      action: "event.settings",
+      startsAt: utcInputToIso(startsInput) || null,
+      opensAt: utcInputToIso(opensInput) || null,
+      closesAt: utcInputToIso(closesInput) || null,
+      timeZone, format, timingRules,
+    }), "Event settings saved.");
+    if (ok) await refresh();
+  }
+
+  async function eventAction(actionName: "event.open" | "event.close" | "event.reopen", done: string) {
+    const ok = await action.run(actionName, () => adminRequest("", { action: actionName }), done);
+    if (ok) await refresh();
+  }
+
+  return <>
+    <div className="ad-page-head">
+      <div>
+        <p className="ad-kicker">Official World Record Attempt</p>
+        <h1>Settings</h1>
+        <p className="ad-lede">Publish the locked schedule and control registration. Once registration has opened, the schedule is locked — use close and reopen instead of editing times.</p>
+      </div>
+      <div className="ad-head-actions">
+        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="ad-muted">Updated {formatInZone(updatedAt, data.timeZone || "UTC")}</span>}
+        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+      </div>
+    </div>
+    <ErrorNote message={error ?? ""} />
+    <Notice message={action.notice} />
+    <section className="ad-card" aria-labelledby="registration-title">
+      <div className="ad-panel-head">
+        <h2 id="registration-title">Registration</h2>
+        <span className="ad-badge" data-status={registration === "open" ? "available" : registration === "scheduled" ? "checked_in" : "past"}>{registration}</span>
+      </div>
+      <p className="ad-muted">
+        {locked ? "Registration has previously opened, so the schedule below is locked." : "Registration has not opened yet. The schedule below can still be edited."}
+        {data.opensAt && ` Scheduled to open ${formatInZone(data.opensAt, data.timeZone || "UTC")}.`}
+        {data.closesAt && ` Closed at ${formatInZone(data.closesAt, data.timeZone || "UTC")}.`}
+      </p>
+      <div className="ad-row" style={{ marginTop: ".7rem" }}>
+        {registration === "open" && <button type="button" className="ad-btn ad-btn--danger" disabled={action.busy !== null} onClick={() => void eventAction("event.close", "Registration closed.")}>Close registration</button>}
+        {registration === "scheduled" && complete && <button type="button" className="ad-btn" disabled={action.busy !== null} onClick={() => void eventAction("event.open", "Registration opened and the schedule locked.")}>Open registration now</button>}
+        {registration === "closed" && locked && <button type="button" className="ad-btn" disabled={action.busy !== null} onClick={() => void eventAction("event.reopen", "Registration reopened.")}>Reopen registration</button>}
+        {registration === "closed" && !locked && complete && <button type="button" className="ad-btn" disabled={action.busy !== null} onClick={() => void eventAction("event.open", "Registration opened and the schedule locked.")}>Open registration now</button>}
+        {!complete && <span className="ad-muted">Publish the schedule (start, time zone, format and timing rules) before opening registration.</span>}
+      </div>
+    </section>
+    <form className="ad-card ad-stack" onSubmit={saveSettings}>
+      <div className="ad-panel-head"><h2>Schedule</h2>{locked && <span className="ad-badge" data-status="blocked">Locked</span>}</div>
+      {locked && <p className="ad-note">The schedule is locked because registration has opened. Times, time zone, format and rules cannot be changed here.</p>}
+      <div className="ad-fields">
+        <div className="ad-field">
+          <label htmlFor="settings-starts">Event start (UTC)</label>
+          <input id="settings-starts" type="datetime-local" required value={startsInput} disabled={locked} onChange={event => setStartsInput(event.target.value)} />
+          <p className="ad-hint">Server time (UTC). {startsInput && utcInputToIso(startsInput) ? `Event time: ${formatInZone(utcInputToIso(startsInput), timeZone || "UTC")}.` : ""}</p>
+        </div>
+        <div className="ad-field">
+          <label htmlFor="settings-zone">Event time zone</label>
+          <input id="settings-zone" list="settings-zones" required maxLength={60} value={timeZone} disabled={locked} onChange={event => setTimeZone(event.target.value)} />
+          <datalist id="settings-zones">{zones.map(zone => <option key={zone} value={zone} />)}</datalist>
+          <p className="ad-hint">IANA zone, e.g. Europe/London.</p>
+        </div>
+        <div className="ad-field">
+          <label htmlFor="settings-opens">Registration opens (UTC, optional)</label>
+          <input id="settings-opens" type="datetime-local" value={opensInput} disabled={locked} onChange={event => setOpensInput(event.target.value)} />
+        </div>
+        <div className="ad-field">
+          <label htmlFor="settings-closes">Registration closes (UTC, optional)</label>
+          <input id="settings-closes" type="datetime-local" value={closesInput} disabled={locked} onChange={event => setClosesInput(event.target.value)} />
+        </div>
+      </div>
+      <div className="ad-field">
+        <label htmlFor="settings-format">Interview format</label>
+        <input id="settings-format" required maxLength={200} disabled={locked} value={format} onChange={event => setFormat(event.target.value)} placeholder="e.g. Online video interview" />
+      </div>
+      <div className="ad-field">
+        <label htmlFor="settings-rules">Timing rules</label>
+        <textarea id="settings-rules" required maxLength={500} disabled={locked} value={timingRules} onChange={event => setTimingRules(event.target.value)} placeholder="Six minutes per interview followed by a one-minute transition." />
+      </div>
+      <div className="ad-form-actions">
+        <button type="button" className="ad-btn ad-btn--ghost" disabled={locked || action.busy !== null} onClick={() => {
+          setStartsInput(isoToUtcInput(data.startsAt)); setOpensInput(isoToUtcInput(data.opensAt));
+          setClosesInput(isoToUtcInput(data.closesAt)); setTimeZone(data.timeZone || "Europe/London");
+          setFormat(data.format); setTimingRules(data.timingRules);
+        }}>Reset</button>
+        <button type="submit" className="ad-btn" disabled={locked || action.busy !== null}>{action.busy === "settings" ? "Saving…" : "Save settings"}</button>
+      </div>
+    </form>
+    <section className="ad-card" aria-label="Schedule summary">
+      <div className="ad-panel-head"><h2>Current locked values</h2></div>
+      <dl className="ad-kv ad-kv--wide">
+        <div><dt>Event start</dt><dd>{data.startsAt ? formatInZone(data.startsAt, data.timeZone || "UTC") : "Not set"}</dd></div>
+        <div><dt>Time zone</dt><dd>{data.timeZone || "Not set"}</dd></div>
+        <div><dt>Format</dt><dd>{data.format || "Not set"}</dd></div>
+        <div><dt>Timing rules</dt><dd>{data.timingRules || "Not set"}</dd></div>
+        <div><dt>Registration opens at</dt><dd>{data.opensAt ? formatInZone(data.opensAt, data.timeZone || "UTC") : "Not scheduled"}</dd></div>
+        <div><dt>Registration closes at</dt><dd>{data.closesAt ? formatInZone(data.closesAt, data.timeZone || "UTC") : "—"}</dd></div>
+      </dl>
+    </section>
+  </>;
+}

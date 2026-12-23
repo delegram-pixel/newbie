@@ -16,7 +16,7 @@ Open http://localhost:3000. For production, run `yarn build` and then `yarn star
 
 ## Official World Record Attempt bookings
 
-The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/book/`. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
+The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/book/`. Participants choose a slot, hold it for five minutes, enter their details (name, email, phone with country code, country and interview topic or bio line, plus optional details and the four participation, recording, publication and privacy consents) and verify their email. The landing page shows the number of slots remaining out of 200 and a countdown when registration is scheduled with `--opens-at`. Each confirmation email carries a signed **Manage your booking** link to `/official-world-record-attempt/book/manage/`, where participants can view their slot, reschedule until 48 hours before the interview (which reopens the old slot at once), cancel, and confirm attendance; reschedules and cancellations queue an email notice. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
 
 | Setting | Purpose |
 | --- | --- |
@@ -39,9 +39,32 @@ Subscribe the signed webhook to `email.delivered` and `email.bounced`. The runni
 
 If an acknowledgement is still ambiguous after 23 hours, check Resend by booking reference before requeuing. These rows have a null `providerId` and a `firstAttemptAt` older than 23 hours. This keeps retries inside the provider’s 24-hour idempotency window.
 
+### Admin panel
+
+The admin panel lives at `/admin/` (sign in at `/admin/login/`). It needs the `202612190002_admin_panel` migration: run `yarn booking:migrate` with the admin migration present. Admin accounts sign in with email and password, then enrol or verify a six-digit authenticator code (TOTP).
+
+Create the first super admin from the command line, then add other staff as **super admin** inside the panel (or with the same script for recovery):
+
+```sh
+yarn admin:user --create --email ops@example.org --name "Ops Lead" --super --password "A-long-passphrase-9"
+```
+
+Reset a password and clear sessions with `yarn admin:user --reset --email ops@example.org --password "New-passphrase-9"`.
+
+| Role | What they can do |
+| --- | --- |
+| Super admin | Everything, including users and the audit log |
+| Admin | Participants, schedule, control room, messages, evidence and witness sign-off |
+| Host / Floor manager | Control room (check-in, start, end, no-show), schedule and witness sign-off |
+| Witness (read-only) | Evidence exports and witness sign-off |
+
+Sections: **Dashboard** (registration status, counts, bookings per day, countries, alerts), **Participants** (search, filters, full record, add/edit/move/cancel/restore/block email, bulk messages), **Schedule** (200-slot grid and strip, block/unblock, CSV export), **Control room** (server-clock timer, check-in window, up-next, recent actions with undo), **Evidence** (timing record, drift, witness sign-off, amendments, CSV and printable report), **Messages** (outbox with delivery state), **Settings** (publish the schedule, open/close registration; the schedule locks once registration opens), **Users** and **Audit**.
+
+The control room and evidence log are written on the server clock; evidence records are append-only by database trigger — corrections are added as amendments. Reminder and custom messages are queued in `OutboxMessage` and delivered by the same background worker as booking email. Admin actions require `BOOKING_ORIGIN` to match the page origin.
+
 ### Booking acceptance tests
 
-Set `BOOKING_TEST_DATABASE_URL` to a test Postgres role with permission to create databases, then run `yarn booking:test`. The suite creates and removes its own database, races 300 sessions and exercises expiry, consent, email uniqueness, confirmation retries, signed webhooks, attendance and calendar times. Mail goes to an in-process test receiver. With this variable unset, the calendar checks run on their own.
+Set `BOOKING_TEST_DATABASE_URL` to a test Postgres role with permission to create databases, then run `yarn booking:test` and `yarn admin:test`. The suite creates and removes its own database, races 300 sessions and exercises expiry, consent, email uniqueness, confirmation retries, signed webhooks, attendance and calendar times. Mail goes to an in-process test receiver. With this variable unset, the calendar checks run on their own.
 
 ## Update content
 

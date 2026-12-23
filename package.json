@@ -38,7 +38,9 @@
     "capture:site": "python3 scripts/capture-site.py",
     "booking:migrate": "prisma migrate deploy",
     "booking:event": "prisma generate && node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/booking-event.ts",
-    "booking:test": "prisma generate && tsx --test tests/booking.test.ts"
+    "booking:test": "prisma generate && tsx --test tests/booking.test.ts",
+    "admin:test": "prisma generate && tsx --import ./tests/stubs/server-only-hook.mjs --test tests/admin.test.ts",
+    "admin:user": "prisma generate && node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/admin-user.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",

@@ -24,13 +24,19 @@ export function readParticipant(input: unknown): Participant {
     if (accepted[term.kind] !== term.version) throw new BookingError("consent", "Please review and accept each current consent.");
     consents[term.kind] = term.version;
   }
-  const profileUrl = field(data, "profileUrl", "profile link", 500);
-  if (profileUrl && !/^https?:\/\//i.test(profileUrl)) throw new BookingError("invalid", "Enter a profile link beginning with https:// or http://.");
+  const phone = field(data, "phone", "phone number", 40, true);
+  if (!/^\+\d[\d\s().-]{6,}$/.test(phone)) throw new BookingError("invalid", "Enter a phone number with its country code, for example +44 7700 900123.");
+  const photoUrl = field(data, "photoUrl", "photo link", 500);
+  if (photoUrl && !/^https?:\/\//i.test(photoUrl)) throw new BookingError("invalid", "Enter a photo link beginning with https:// or http://.");
   return {
-    email, name: field(data, "name", "full name", 120, true), phone: field(data, "phone", "phone number", 40),
-    topic: field(data, "topic", "interview topic", 1000, true), location: field(data, "location", "location", 150),
-    organisation: field(data, "organisation", "organisation", 150), biography: field(data, "biography", "short bio", 1000),
-    profileUrl, consents,
+    email, name: field(data, "name", "full name", 120, true), phone,
+    country: field(data, "country", "country", 100, true),
+    topic: field(data, "topic", "interview topic or bio line", 1000, true),
+    social: field(data, "social", "social handles", 300), photoUrl,
+    accessibility: field(data, "accessibility", "accessibility needs", 500),
+    language: field(data, "language", "preferred language", 80),
+    organisation: field(data, "organisation", "organisation", 150),
+    biography: field(data, "biography", "short bio", 1000), consents,
   };
 }
 

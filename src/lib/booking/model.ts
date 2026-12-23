@@ -10,8 +10,9 @@ export const transitionMinutes = 1;
 export const slotMinutes = interviewMinutes + transitionMinutes;
 
 export const consentTerms = [
-  { kind: "participation", version: "1", wording: "I agree to take part in the interview and follow the published event timing rules." },
-  { kind: "recording", version: "1", wording: "I agree to my interview being recorded and used by The Newbie Parent CIC for the Official World Record Attempt and its evidence." },
+  { kind: "participation", version: "1", wording: "I agree to the event terms, take part in the interview and follow the published event timing rules." },
+  { kind: "recording", version: "1", wording: "I consent to my interview being recorded and filmed by The Newbie Parent CIC for the Official World Record Attempt and its evidence." },
+  { kind: "publication", version: "1", wording: "I consent to my interview being published by The Newbie Parent CIC." },
   { kind: "privacy", version: "1", wording: "I have read the privacy notice and agree to The Newbie Parent CIC using my details to organise my interview and contact me about this booking." },
 ] as const;
 
@@ -19,28 +20,34 @@ export type Participant = {
   name: string;
   email: string;
   phone: string;
+  country: string;
   topic: string;
-  location: string;
+  social: string;
+  photoUrl: string;
+  accessibility: string;
+  language: string;
   organisation: string;
   biography: string;
-  profileUrl: string;
   consents: Record<string, string>;
 };
 
 export const emptyParticipant: Participant = {
-  name: "", email: "", phone: "", topic: "", location: "", organisation: "",
-  biography: "", profileUrl: "", consents: {},
+  name: "", email: "", phone: "", country: "", topic: "", social: "", photoUrl: "",
+  accessibility: "", language: "", organisation: "", biography: "", consents: {},
 };
 
-export type Availability = "available" | "held" | "booked" | "past";
+export type Availability = "available" | "held" | "booked" | "blocked" | "past";
 export type Slot = { number: number; startsAt: string; endsAt: string; availability: Availability };
 export type EventDetails = { timeZone: string; format: string; timingRules: string };
-export type Schedule = { event: EventDetails | null; slots: Slot[] };
+export type Schedule = { event: EventDetails | null; slots: Slot[]; opensAt?: string; closed?: boolean };
 export type Hold = { id: string; number: number; expiresAt: string; serverNow: string };
 export type Confirmation = {
   reference: string; email: string; startsAt: string; endsAt: string; bookedAt: string;
   timeZone: string; format: string; attendanceConfirmed: boolean;
 };
+export type ManagedBooking = Confirmation & { canReschedule: boolean; canCancel: boolean };
+export const managePath = bookingPath + "manage/";
+export const rescheduleCutoffMs = 48 * 60 * 60_000;
 
 export function slotTimes(start: Date, number: number) {
   const startsAt = new Date(start.getTime() + (number - 1) * slotMinutes * 60_000);

@@ -3,9 +3,15 @@ import { Resend } from "resend";
 import { escapeHtml } from "../../content/html";
 import { calendarFile } from "./calendar";
 import { database } from "./db";
-import { bookingPath, dateFormatter, eventTitle, googleCalendar, wordmark } from "./model";
+import { bookingPath, dateFormatter, eventTitle, googleCalendar, managePath, wordmark } from "./model";
 import { confirmation } from "./reservations";
 import { sign } from "./secrets";
+
+export function manageLink(origin: string, reference: string) {
+  const url = new URL(managePath, origin);
+  url.hash = new URLSearchParams({ ref: reference, token: sign("manage", reference) }).toString();
+  return url.href;
+}
 
 export function mailSettings() {
   const { BOOKING_ORIGIN, RESEND_API_KEY, BOOKING_FROM } = process.env;
@@ -54,13 +60,15 @@ export async function deliverNextConfirmation() {
     const when = dateFormatter(booked.timeZone).format(new Date(booked.startsAt)) + " (" + booked.timeZone + ")";
     const attend = new URL(bookingPath + "attendance/", origin);
     attend.hash = new URLSearchParams({ ref: booked.reference, token: sign("attendance", booked.reference) }).toString();
+    const manage = manageLink(origin, booked.reference);
     const google = googleCalendar(booked);
     const details = "Booking " + booked.reference + " · " + when + " · " + booked.format;
     const response = await resend.emails.send({
       from, to: booked.email, subject: eventTitle + " · Booking confirmed",
-      text: eventTitle + "\n\n" + details + "\nYour interview lasts six minutes.\n\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent CIC",
+      text: eventTitle + "\n\n" + details + "\nYour interview lasts six minutes.\n\nManage your booking: " + manage + "\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent CIC",
       html: emailBody(origin, "<h2>Your interview is booked</h2><p>" + escapeHtml(details) +
         '</p><p>Your interview lasts six minutes. Your calendar invitation is attached.</p><p><a href="' +
+        escapeHtml(manage) + '">Manage your booking</a> · <a href="' +
         escapeHtml(google) + '">Add to Google Calendar</a></p><p><a href="' + escapeHtml(attend.href) + '">Confirm attendance</a></p>'),
       tags: [{ name: "booking_reference", value: booked.reference }],
       attachments: [{ filename: "official-world-record-attempt.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }],
@@ -85,4 +93,62 @@ export async function deliverPendingConfirmations() {
   for (let i = 0; i < 10; i++) {
     if (!await deliverNextConfirmation()) break;
   }
+}
+
+export async function deliverNextNotice() {
+  const { origin, from, resend } = mailSettings();
+  const db = database();
+  const lease = randomUUID();
+  const [job] = await db.$queryRaw<{ id: string; reference: string; kind: string; attempts: number }[]>`
+    WITH due AS (
+      SELECT id, attempts FROM "BookingNotice"
+      WHERE "providerId" IS NULL AND "nextAttemptAt" <= clock_timestamp()
+      ORDER BY "nextAttemptAt" LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    UPDATE "BookingNotice" n SET attempts = n.attempts + 1, lease = ${lease}::uuid,
+      "firstAttemptAt" = coalesce(n."firstAttemptAt", clock_timestamp()),
+      "nextAttemptAt" = clock_timestamp() + interval '2 minutes'
+    FROM due WHERE due.id = n.id RETURNING n.id::text, n.reference, n.kind, n.attempts`;
+  if (!job) return false;
+  try {
+    const row = await db.interviewBooking.findUniqueOrThrow({
+      where: { reference: job.reference }, include: { slot: { include: { event: true } } },
+    });
+    const booked = confirmation(row, row.slot.event);
+    const when = dateFormatter(booked.timeZone).format(new Date(booked.startsAt)) + " (" + booked.timeZone + ")";
+    const manage = manageLink(origin, booked.reference);
+    const google = googleCalendar(booked);
+    const kind = job.kind === "cancelled" ? "cancelled" : "rescheduled";
+    const subject = kind === "cancelled" ? "Booking cancelled" : "Booking updated";
+    const body = kind === "cancelled"
+      ? "Interview booking " + booked.reference + " has been cancelled and its slot released."
+      : "Interview booking " + booked.reference + " has moved to " + when + " · " + booked.format + ".";
+    const response = await resend.emails.send({
+      from, to: booked.email, subject: eventTitle + " · " + subject,
+      text: eventTitle + "\n\n" + body + "\n\nManage your booking: " + manage + (kind === "rescheduled" ? "\nGoogle Calendar: " + google : "") + "\n\nThe Newbie Parent CIC",
+      html: emailBody(origin, "<h2>" + subject + "</h2><p>" + escapeHtml(body) +
+        '</p><p><a href="' + escapeHtml(manage) + '">Manage your booking</a>' +
+        (kind === "rescheduled" ? ' · <a href="' + escapeHtml(google) + '">Add to Google Calendar</a>' : "") + "</p>"),
+      tags: [{ name: "booking_reference", value: booked.reference }],
+      ...(kind === "rescheduled" ? { attachments: [{ filename: "official-world-record-attempt.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }] } : {}),
+    }, { idempotencyKey: "interview-notice/" + job.id });
+    if (response.error || !response.data?.id) throw new Error("Booking notice was not accepted");
+    await db.bookingNotice.updateMany({ where: { id: job.id, lease }, data: { providerId: response.data.id, nextAttemptAt: null, lease: null } });
+  } catch {
+    const delay = Math.min(3600, 5 * 2 ** Math.min(job.attempts - 1, 10));
+    await db.$executeRaw`UPDATE "BookingNotice" SET lease = NULL,
+      "nextAttemptAt" = clock_timestamp() + ${delay}::int * interval '1 second'
+      WHERE id = ${job.id}::uuid AND lease = ${lease}::uuid`;
+    console.error("Booking notice delivery will be retried for", job.reference);
+  }
+  return true;
+}
+
+export async function deliverPendingNotices() {
+  let delivered = 0;
+  for (let i = 0; i < 10; i++) {
+    if (!await deliverNextNotice()) break;
+    delivered++;
+  }
+  return delivered;
 }

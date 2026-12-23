@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { dateFormatter, emptyParticipant, googleCalendar, type Confirmation, type Hold, type Participant, type Schedule } from "@/lib/booking/model";
+import { dateFormatter, emptyParticipant, googleCalendar, managePath, type Confirmation, type Hold, type Participant, type Schedule } from "@/lib/booking/model";
 import { AttendanceButton } from "./AttendanceButton";
 import { bookingRequest, RequestError } from "./client";
 import { HoldTimer } from "./HoldTimer";
@@ -126,6 +126,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
       <div className="book-actions book-ticket-actions">
         <a className="book-primary" href={googleCalendar(verified)} target="_blank" rel="noreferrer">Add to Google Calendar</a>
         <a className="book-secondary" href={"/api/booking/calendar/?reference=" + verified.reference} download>Download calendar invite</a>
+        <a className="book-link" href={managePath}>Manage my booking</a>
       </div>
       <div className="book-ticket-foot">
         <div>

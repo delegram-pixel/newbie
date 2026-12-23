@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { Prisma, type BookingEvent, type InterviewBooking, type SlotHold } from "@prisma/client";
 import { database, databaseTime, BookingError, lostHold, type Transaction } from "./db";
-import { consentTerms, eventId, slotCount, slotTimes, type Confirmation, type Hold, type Participant } from "./model";
+import { consentTerms, eventId, rescheduleCutoffMs, slotCount, slotTimes, type Confirmation, type Hold, type ManagedBooking, type Participant } from "./model";
 import { equalSignature, sign } from "./secrets";
 import { readParticipant } from "./validation";
 
@@ -37,14 +37,20 @@ export async function reserveSlot(session: string, number: unknown) {
     const previous = await tx.slotHold.findUnique({ where: { sessionKey: session }, select: { slotNumber: true } });
     await lockSlots(tx, previous ? [previous.slotNumber, number] : [number]);
     const event = await tx.bookingEvent.findUnique({ where: { id: eventId } });
-    if (!event?.openedAt || !event.startsAt) throw new BookingError("closed", "Registration has not opened.", 409);
+    if (!event?.startsAt || (!event.openedAt && !event.opensAt)) throw new BookingError("closed", "Registration has not opened.", 409);
     const key = { eventId_slotNumber: { eventId, slotNumber: number } };
-    const booked = await tx.interviewBooking.findUnique({ where: key, select: { reference: true } });
-    const held = await tx.slotHold.findUnique({ where: key });
     const now = await databaseTime(tx);
+    if (event.closesAt && event.closesAt <= now) throw new BookingError("closed", "Registration has closed.", 409);
+    const effectiveOpen = event.openedAt ?? (event.opensAt && event.opensAt <= now ? event.opensAt : null);
+    if (!effectiveOpen) throw new BookingError("closed", "Registration has not opened.", 409);
+    if (!event.openedAt) await tx.bookingEvent.update({ where: { id: eventId }, data: { openedAt: effectiveOpen } });
+    const keyWhere = { eventId, slotNumber: number, cancelledAt: null };
+    const booked = await tx.interviewBooking.findFirst({ where: keyWhere, select: { reference: true } });
+    const held = await tx.slotHold.findUnique({ where: key });
+    const blocked = await tx.slotBlock.findUnique({ where: { eventId_slotNumber: { eventId, slotNumber: number } } });
     const startsAt = new Date(slotTimes(event.startsAt, number).startsAt);
     if (held && held.expiresAt > now && held.sessionKey === session) return publicHold(held, now);
-    if (booked || startsAt <= now || (held && held.expiresAt > now)) {
+    if (blocked || booked || startsAt <= now || (held && held.expiresAt > now)) {
       throw new BookingError("unavailable", "Someone else has this time or it has passed. Choose a nearby time.", 409);
     }
     await tx.slotHold.deleteMany({ where: { OR: [{ sessionKey: session }, { eventId, slotNumber: number }] } });
@@ -102,6 +108,11 @@ export async function verifyCode(session: string, id: string, code: unknown): Pr
     if (!hold.codeHash || !hold.draft || !hold.codeSentAt) throw new BookingError("no_code", "Request an email code first.");
     if (hold.guesses >= 5) throw new BookingError("no_code", "Request a new code to try again.", 429);
     const participant = readParticipant(hold.draft);
+    const blockedEmail = await tx.blockedEmail.findUnique({ where: { email: participant.email } });
+    if (blockedEmail) throw new BookingError("blocked", "This email address cannot be used to book an interview. Contact the event team.", 403);
+    const now = await databaseTime(tx);
+    const eventForCode = await tx.bookingEvent.findUnique({ where: { id: eventId } });
+    if (eventForCode?.closesAt && eventForCode.closesAt <= now) throw new BookingError("closed", "Registration has closed.", 409);
     if (!equalSignature(hold.codeHash, sign("code", id, participant.email, code))) {
       await tx.slotHold.update({ where: { id }, data: { guesses: { increment: 1 } } });
       return { error: new BookingError("invalid_code", "That code did not match. Check the latest email and try again.") };
@@ -113,14 +124,15 @@ export async function verifyCode(session: string, id: string, code: unknown): Pr
     const consumed = await tx.$executeRaw`DELETE FROM "SlotHold" WHERE id = ${id}::uuid
       AND "sessionKey" = ${session} AND "expiresAt" > clock_timestamp()`;
     if (!consumed) throw lostHold();
-    const duplicate = await tx.interviewBooking.findUnique({ where: { eventId_email: { eventId, email: participant.email } } });
+    const duplicate = await tx.interviewBooking.findFirst({ where: { eventId, email: participant.email, cancelledAt: null } });
     if (duplicate) return { error: new BookingError("already_booked", "This verified email already has an interview. Check your original confirmation email.", 409) };
-    const { email, name, phone, topic, location, organisation, biography, profileUrl } = participant;
+    const { email, name, phone, country, topic, social, photoUrl, accessibility, language, organisation, biography } = participant;
     const reference = "NP-" + randomBytes(8).toString("hex").toUpperCase();
     const booking = await tx.interviewBooking.create({
       data: {
         reference, eventId, slotNumber: hold.slotNumber, holdId: id, sessionKey: session,
-        email, name, phone: phone || null, topic, profile: { location, organisation, biography, profileUrl },
+        email, name, phone: phone || null, topic,
+        profile: { country, social, photoUrl, accessibility, language, organisation, biography },
         consents: { create: consentTerms.map(term => ({ ...term, acceptedAt: hold.codeSentAt! })) },
         confirmationEmail: { create: {} },
       },
@@ -138,7 +150,7 @@ export async function sessionState(session: string, lastHold: string | null) {
   const [row, now, booked] = await Promise.all([
     db.slotHold.findUnique({ where: { sessionKey: session } }),
     databaseTime(db),
-    lastHold ? db.interviewBooking.findFirst({ where: { holdId: lastHold, sessionKey: session }, include: { slot: { include: { event: true } } } }) : null,
+    lastHold ? db.interviewBooking.findFirst({ where: { holdId: lastHold, sessionKey: session, cancelledAt: null }, include: { slot: { include: { event: true } } } }) : null,
   ]);
   const active = row && row.expiresAt > now ? row : null;
   return {
@@ -153,6 +165,110 @@ export async function confirmAttendance(reference: unknown, session: string | nu
   if (!signed && !session) throw new BookingError("unauthorised", "Open the attendance link in your confirmation email.", 403);
   const rows = await database().$queryRaw<{ reference: string }[]>`
     UPDATE "InterviewBooking" SET "attendanceConfirmedAt" = coalesce("attendanceConfirmedAt", clock_timestamp())
-    WHERE reference = ${reference} AND (${signed} OR "sessionKey" = ${session}) RETURNING reference`;
+    WHERE reference = ${reference} AND "cancelledAt" IS NULL AND (${signed} OR "sessionKey" = ${session}) RETURNING reference`;
   if (!rows.length) throw new BookingError("missing", "Check the link in your confirmation email.", 404);
+}
+
+export type ManagedState = ManagedBooking & { slotNumber: number };
+
+function authorizedBooking(reference: unknown, session: string | null, token: unknown) {
+  if (typeof reference !== "string" || !/^NP-[A-F0-9]{16}$/.test(reference)) throw new BookingError("invalid", "Check the link in your confirmation email.");
+  const signed = typeof token === "string" && equalSignature(token, sign("manage", reference));
+  return { reference, signed, session };
+}
+
+async function ownedBooking(tx: Transaction, reference: string, signed: boolean, session: string | null) {
+  const row = await tx.interviewBooking.findFirst({
+    where: { reference, ...(signed ? {} : { sessionKey: session ?? "" }) },
+    include: { slot: { include: { event: true } }, confirmationEmail: { select: { reference: true } } },
+  });
+  if (!row) throw new BookingError("missing", "Check the link in your confirmation email.", 404);
+  if (row.cancelledAt) throw new BookingError("cancelled", "This booking has been cancelled.", 409);
+  return row;
+}
+
+function managedState(row: InterviewBooking & { slot: { event: BookingEvent } }, now: Date): ManagedState {
+  const event = row.slot.event;
+  if (!event.startsAt) throw new Error("Missing locked event schedule");
+  const startsAt = new Date(slotTimes(event.startsAt, row.slotNumber).startsAt);
+  const open = Boolean(event.openedAt || (event.opensAt && event.opensAt <= now));
+  return {
+    ...confirmation(row, event),
+    slotNumber: row.slotNumber,
+    canReschedule: open && startsAt.getTime() - now.getTime() > rescheduleCutoffMs,
+    canCancel: open && startsAt > now,
+  };
+}
+
+export async function manageBooking(reference: unknown, session: string | null, token: unknown): Promise<ManagedState> {
+  const auth = authorizedBooking(reference, session, token);
+  if (!auth.signed && !auth.session) throw new BookingError("unauthorised", "Open the manage link in your confirmation email.", 403);
+  const db = database();
+  const [row, now] = await Promise.all([
+    db.interviewBooking.findFirst({
+      where: { reference: auth.reference, ...(auth.signed ? {} : { sessionKey: auth.session ?? "" }) },
+      include: { slot: { include: { event: true } } },
+    }),
+    databaseTime(db),
+  ]);
+  if (!row) throw new BookingError("missing", "Check the link in your confirmation email.", 404);
+  if (row.cancelledAt) throw new BookingError("cancelled", "This booking has been cancelled.", 409);
+  return managedState(row, now);
+}
+
+export async function rescheduleBooking(reference: unknown, session: string | null, token: unknown, number: unknown): Promise<ManagedState> {
+  const auth = authorizedBooking(reference, session, token);
+  if (!auth.signed && !auth.session) throw new BookingError("unauthorised", "Open the manage link in your confirmation email.", 403);
+  if (typeof number !== "number" || !Number.isInteger(number) || number < 1 || number > slotCount) {
+    throw new BookingError("invalid", "Choose a time in the schedule.");
+  }
+  return database().$transaction(async tx => {
+    await lock(tx, "booking:" + auth.reference);
+    const row = await ownedBooking(tx, auth.reference, auth.signed, auth.session);
+    const event = row.slot.event;
+    const now = await databaseTime(tx);
+    if (!event.startsAt || !(event.openedAt || (event.opensAt && event.opensAt <= now))) throw new BookingError("closed", "Registration has not opened.", 409);
+    await lockSlots(tx, [row.slotNumber, number]);
+    const fresh = await ownedBooking(tx, auth.reference, auth.signed, auth.session);
+    const currentStart = new Date(slotTimes(event.startsAt, fresh.slotNumber).startsAt);
+    if (currentStart.getTime() - now.getTime() <= rescheduleCutoffMs) {
+      throw new BookingError("cutoff", "Bookings can only be rescheduled until 48 hours before your interview.", 409);
+    }
+    if (number === fresh.slotNumber) return managedState(fresh, now);
+    const newStart = new Date(slotTimes(event.startsAt, number).startsAt);
+    if (newStart <= now) throw new BookingError("unavailable", "That time has passed. Choose another time.", 409);
+    const clash = await tx.interviewBooking.findFirst({ where: { eventId, slotNumber: number, cancelledAt: null }, select: { reference: true } });
+    const held = await tx.slotHold.findUnique({ where: { eventId_slotNumber: { eventId, slotNumber: number } } });
+    const blocked = await tx.slotBlock.findUnique({ where: { eventId_slotNumber: { eventId, slotNumber: number } } });
+    if (blocked || clash || (held && held.expiresAt > now)) throw new BookingError("unavailable", "Someone else has this time. Choose a nearby time.", 409);
+    const updated = await tx.interviewBooking.update({
+      where: { reference: fresh.reference }, data: { slotNumber: number, attendanceConfirmedAt: null },
+      include: { slot: { include: { event: true } }, confirmationEmail: { select: { reference: true } } },
+    });
+    if (updated.confirmationEmail) {
+      await tx.bookingNotice.create({ data: { reference: updated.reference, kind: "rescheduled", slotNumber: number } });
+    }
+    return managedState(updated, now);
+  });
+}
+
+export async function cancelBooking(reference: unknown, session: string | null, token: unknown): Promise<{ cancelled: true }> {
+  const auth = authorizedBooking(reference, session, token);
+  if (!auth.signed && !auth.session) throw new BookingError("unauthorised", "Open the manage link in your confirmation email.", 403);
+  return database().$transaction(async tx => {
+    await lock(tx, "booking:" + auth.reference);
+    const row = await ownedBooking(tx, auth.reference, auth.signed, auth.session);
+    const event = row.slot.event;
+    const now = await databaseTime(tx);
+    if (!event.startsAt || !(event.openedAt || (event.opensAt && event.opensAt <= now))) throw new BookingError("closed", "Registration has not opened.", 409);
+    await lockSlots(tx, [row.slotNumber]);
+    const fresh = await ownedBooking(tx, auth.reference, auth.signed, auth.session);
+    const startsAt = new Date(slotTimes(event.startsAt, fresh.slotNumber).startsAt);
+    if (startsAt <= now) throw new BookingError("cutoff", "This interview has already started and cannot be cancelled online.", 409);
+    await tx.interviewBooking.update({ where: { reference: fresh.reference }, data: { cancelledAt: now, attendanceConfirmedAt: null } });
+    if (fresh.confirmationEmail) {
+      await tx.bookingNotice.create({ data: { reference: fresh.reference, kind: "cancelled", slotNumber: fresh.slotNumber } });
+    }
+    return { cancelled: true as const };
+  });
 }

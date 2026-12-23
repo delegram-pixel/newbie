@@ -10,9 +10,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { POST as webhook } from "../src/app/api/booking/webhook/route";
 import { calendarFile } from "../src/lib/booking/calendar";
 import { database } from "../src/lib/booking/db";
-import { deliverNextConfirmation, sendCode } from "../src/lib/booking/mail";
+import { deliverNextConfirmation, deliverPendingNotices, manageLink, sendCode } from "../src/lib/booking/mail";
 import { consentTerms, dateFormatter, emptyParticipant, eventId, googleCalendar, slotTimes } from "../src/lib/booking/model";
-import { confirmAttendance, prepareCode, reserveSlot, sessionState, verifyCode } from "../src/lib/booking/reservations";
+import { cancelBooking, confirmAttendance, manageBooking, prepareCode, rescheduleBooking, reserveSlot, sessionState, verifyCode } from "../src/lib/booking/reservations";
 import { readSchedule } from "../src/lib/booking/schedule";
 
 test("calendar slots are elapsed UTC minutes across midnight and both UK clock changes", () => {
@@ -84,7 +84,7 @@ test("participant booking on real Postgres", { skip: target ? false : "Set BOOKI
   process.env.RESEND_BASE_URL = "http://127.0.0.1:" + address.port;
   t.after(() => new Promise<void>(resolve => inbox.close(() => resolve())));
 
-  const participant = { ...emptyParticipant, name: "Test participant", email: "Participant@example.test", topic: "Family support",
+  const participant = { ...emptyParticipant, name: "Test participant", email: "Participant@example.test", phone: "+44 7700 900123", country: "United Kingdom", topic: "Family support",
     consents: Object.fromEntries(consentTerms.map(term => [term.kind, term.version])) };
   const sessions = Array.from({ length: 300 }, () => randomUUID());
   let owner = "";
@@ -95,10 +95,14 @@ test("participant booking on real Postgres", { skip: target ? false : "Set BOOKI
   await t.test("migration seeds 200 closed slots and opening freezes the schedule", async () => {
     assert.equal(await db.interviewSlot.count(), 200);
     assert.deepEqual(await readSchedule(), { event: null, slots: [] });
+    const scheduled = new Date(Date.now() + 3_600_000);
+    await db.bookingEvent.update({ where: { id: eventId }, data: { opensAt: scheduled } });
+    assert.equal((await readSchedule()).opensAt, scheduled.toISOString());
     await assert.rejects(reserveSlot(sessions[0], 1), { code: "closed" });
+    await db.bookingEvent.update({ where: { id: eventId }, data: { opensAt: null } });
     await assert.rejects(db.$executeRaw`UPDATE "BookingEvent" SET "openedAt" = now()`);
     await db.bookingEvent.update({ where: { id: eventId }, data: {
-      startsAt: new Date(Date.now() + 172_800_000), timeZone: "Europe/London",
+      startsAt: new Date(Date.now() + 162_000_000), timeZone: "Europe/London",
       format: "Online rehearsal", timingRules: "Six minutes plus a one-minute transition.", openedAt: new Date(),
     } });
     await assert.rejects(db.bookingEvent.update({ where: { id: eventId }, data: { format: "Changed" } }));
@@ -232,5 +236,83 @@ test("participant booking on real Postgres", { skip: target ? false : "Set BOOKI
     await Promise.all([blocker, assert.rejects(verifyCode("expiring", held.id, code), { code: "hold_lost" })]);
     assert.equal(await db.interviewBooking.count({ where: { slotNumber: 8 } }), 0);
     await reserveSlot("new-owner", 8);
+  });
+
+  await t.test("registration form requires phone, country and all four consents", async () => {
+    const held = await reserveSlot("form-valid", 10);
+    await assert.rejects(prepareCode("form-valid", held.id, { ...participant, phone: "" }), { code: "invalid" });
+    await assert.rejects(prepareCode("form-valid", held.id, { ...participant, phone: "7700 900123" }), { code: "invalid" });
+    await assert.rejects(prepareCode("form-valid", held.id, { ...participant, country: "" }), { code: "invalid" });
+    const threeConsents = Object.fromEntries(consentTerms.slice(0, 3).map(term => [term.kind, term.version]));
+    await assert.rejects(prepareCode("form-valid", held.id, { ...participant, consents: threeConsents }), { code: "consent" });
+    assert.deepEqual(consentTerms.map(term => term.kind).sort(), ["participation", "privacy", "publication", "recording"]);
+    await prepareCode("form-valid", held.id, { ...participant, email: "form@example.test" });
+  });
+
+  await t.test("a manage link views, reschedules and cancels a booking, reopening its slot", async () => {
+    const held = await reserveSlot("manager", 30);
+    const { code } = await prepareCode("manager", held.id, { ...participant, email: "manager@example.test" });
+    const booked = await verifyCode("manager", held.id, code);
+    const token = new URL(manageLink("https://rehearsal.example.test", booked.reference)).hash.slice(1).split("&")
+      .map(entry => entry.split("=")).find(([key]) => key === "token")![1];
+    await assert.rejects(manageBooking(booked.reference, null, "wrong-token"), { code: "unauthorised" });
+    await assert.rejects(manageBooking(booked.reference, null, null), { code: "unauthorised" });
+    const viewed = await manageBooking(booked.reference, null, token);
+    assert.equal(viewed.slotNumber, 30);
+    assert.equal(viewed.canReschedule, true);
+    assert.equal(viewed.canCancel, true);
+    assert.equal((await sessionState("manager", held.id)).booking?.reference, booked.reference);
+
+    const moved = await rescheduleBooking(booked.reference, null, token, 31);
+    assert.equal(moved.slotNumber, 31);
+    const schedule = await readSchedule();
+    assert.equal(schedule.slots[29].availability, "available");
+    assert.equal(schedule.slots[30].availability, "booked");
+    const reclaim = await reserveSlot("reclaimer", 30);
+    assert.equal(reclaim.number, 30);
+    const blocker = await reserveSlot("blocker", 32);
+    await assert.rejects(rescheduleBooking(booked.reference, null, token, 32), { code: "unavailable" });
+    await db.slotHold.delete({ where: { id: blocker.id } });
+    await db.slotHold.delete({ where: { id: reclaim.id } });
+
+    assert.deepEqual(await cancelBooking(booked.reference, null, token), { cancelled: true });
+    await assert.rejects(manageBooking(booked.reference, null, token), { code: "cancelled" });
+    await assert.rejects(cancelBooking(booked.reference, null, token), { code: "cancelled" });
+    assert.equal((await readSchedule()).slots[30].availability, "available");
+    const notices = await db.bookingNotice.findMany({ where: { reference: booked.reference }, orderBy: { kind: "asc" } });
+    assert.deepEqual(notices.map(notice => notice.kind), ["cancelled", "rescheduled"]);
+    assert.ok(notices.every(notice => notice.providerId === null));
+
+    const again = await reserveSlot("manager-again", 31);
+    const retry = await prepareCode("manager-again", again.id, { ...participant, email: "manager@example.test" });
+    const rebooked = await verifyCode("manager-again", again.id, retry.code);
+    assert.equal(rebooked.reference !== booked.reference, true);
+  });
+
+  await t.test("rescheduling stops 48 hours before the interview but cancelling stays open", async () => {
+    // The event starts 45 hours from now, so slot 12 (77 minutes later) is inside the 48-hour cutoff.
+    const held = await reserveSlot("cutoff", 12);
+    const { code } = await prepareCode("cutoff", held.id, { ...participant, email: "cutoff@example.test" });
+    const booked = await verifyCode("cutoff", held.id, code);
+    const viewed = await manageBooking(booked.reference, "cutoff", null);
+    assert.equal(viewed.canReschedule, false);
+    assert.equal(viewed.canCancel, true);
+    await assert.rejects(rescheduleBooking(booked.reference, "cutoff", null, 13), { code: "cutoff" });
+    assert.equal((await readSchedule()).slots[11].availability, "booked");
+    await cancelBooking(booked.reference, "cutoff", null);
+    assert.equal((await readSchedule()).slots[11].availability, "available");
+  });
+
+  await t.test("reschedule and cancel notices are delivered once with the manage link", async () => {
+    assert.equal(await db.bookingNotice.count(), 3);
+    assert.equal(await deliverPendingNotices(), 3);
+    assert.equal(await deliverPendingNotices(), 0);
+    const notices = await db.bookingNotice.findMany();
+    assert.ok(notices.length >= 2);
+    assert.ok(notices.every(notice => notice.providerId && notice.attempts === 1));
+    const bodies = [...deliveries.values()].map(delivery => delivery.body);
+    assert.equal(bodies.some(body => body.includes("Manage your booking") && body.includes("/manage/")), true);
+    assert.equal(bodies.some(body => body.includes("Booking cancelled")), true);
+    assert.equal(bodies.some(body => body.includes("Booking updated")), true);
   });
 });

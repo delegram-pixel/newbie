@@ -26,6 +26,9 @@ export async function POST(request: Request) {
         ...(reference ? [db.confirmationEmail.updateMany({
           where: { reference, providerId: null }, data: { providerId, nextAttemptAt: null, lease: null },
         })] : []),
+        ...(reference ? [db.bookingNotice.updateMany({
+          where: { reference, providerId: null }, data: { providerId, nextAttemptAt: null, lease: null },
+        })] : []),
       ]);
     }
     return { received: true };

@@ -1,0 +1,130 @@
+"use client";
+
+import { useState } from "react";
+import type { AdminUserView } from "@/lib/admin/types";
+import type { AdminPageProps } from "./types";
+import { adminRequest, localTime, viewPath } from "./client";
+import { ErrorNote, Notice } from "./feedback";
+import { useAdminAction, useAdminView } from "./use-admin-data";
+
+const roleLabels: Record<string, string> = {
+  super_admin: "Super admin", admin: "Admin", host: "Host / Floor manager", witness: "Witness (read-only)",
+};
+
+export function Users({ initial, error: loadError, actor }: AdminPageProps<AdminUserView[]>) {
+  const { data, error: refreshError, offline, updatedAt, refresh } = useAdminView<AdminUserView[]>(viewPath("users"), initial ?? [], 30_000);
+  const action = useAdminAction();
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", role: "host", password: "" });
+  const error = action.error || refreshError || loadError;
+
+  async function reload() { await refresh(); }
+
+  async function createUser(event: React.FormEvent) {
+    event.preventDefault();
+    const ok = await action.run("create", () => adminRequest("", { action: "user.create", ...form }), `${form.email.trim()} created. They will enrol two-factor authentication on first sign-in.`);
+    if (ok) { setAdding(false); setForm({ name: "", email: "", role: "host", password: "" }); await reload(); }
+  }
+
+  async function updateUser(user: AdminUserView, patch: { role?: string; disabled?: boolean }, done: string) {
+    const ok = await action.run(user.id, () => adminRequest("", { action: "user.update", id: user.id, ...patch }), done);
+    if (ok) await reload();
+  }
+
+  return <>
+    <div className="ad-page-head">
+      <div>
+        <p className="ad-kicker">Official World Record Attempt</p>
+        <h1>Users</h1>
+        <p className="ad-lede">Staff accounts and roles. Every admin sets up two-factor authentication on first sign-in. Disabling an account ends its sessions immediately.</p>
+      </div>
+      <div className="ad-head-actions">
+        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt)}</span>}
+        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+        <button type="button" className="ad-btn" onClick={() => { action.clear(); setAdding(!adding); }}>{adding ? "Close form" : "Add user"}</button>
+      </div>
+    </div>
+    <ErrorNote message={error ?? ""} />
+    <Notice message={action.notice} />
+    {adding && <form className="ad-card ad-stack" onSubmit={createUser}>
+      <h2>Create admin account</h2>
+      <div className="ad-fields">
+        <div className="ad-field"><label htmlFor="user-name">Name</label><input id="user-name" required maxLength={120} value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} /></div>
+        <div className="ad-field"><label htmlFor="user-email">Email</label><input id="user-email" type="email" required maxLength={254} value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} /></div>
+        <div className="ad-field">
+          <label htmlFor="user-role">Role</label>
+          <select id="user-role" value={form.role} onChange={event => setForm(current => ({ ...current, role: event.target.value }))}>
+            <option value="host">Host / Floor manager</option>
+            <option value="witness">Witness (read-only)</option>
+            <option value="admin">Admin</option>
+            <option value="super_admin">Super admin</option>
+          </select>
+        </div>
+        <div className="ad-field">
+          <label htmlFor="user-password">Temporary password</label>
+          <input id="user-password" type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} />
+          <p className="ad-hint">At least 12 characters with upper and lower case and a number.</p>
+        </div>
+      </div>
+      <div className="ad-form-actions">
+        <button type="button" className="ad-btn ad-btn--ghost" onClick={() => setAdding(false)} disabled={action.busy !== null}>Cancel</button>
+        <button type="submit" className="ad-btn" disabled={action.busy !== null}>{action.busy === "create" ? "Creating…" : "Create user"}</button>
+      </div>
+    </form>}
+    {data.length === 0 ? <p className="ad-empty">No admin users found.</p> :
+      <div className="ad-table-wrap">
+        <table className="ad-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>2FA</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody>
+            {data.map(user => {
+              const self = user.id === actor.id;
+              const disabled = user.disabled;
+              return <tr key={user.id}>
+                <td><strong>{user.name}</strong>{self && <span className="ad-sub">You</span>}</td>
+                <td>{user.email}</td>
+                <td>
+                  <select
+                    aria-label={`Role for ${user.name}`} value={user.role} disabled={self || action.busy !== null}
+                    onChange={event => void updateUser(user, { role: event.target.value }, `${user.name} is now ${roleLabels[event.target.value] || event.target.value}.`)}
+                  >
+                    {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </td>
+                <td>{user.totp ? <span className="ad-badge" data-status="available">Enrolled</span> : <span className="ad-badge" data-status="checked_in">Pending</span>}</td>
+                <td>{disabled ? <span className="ad-badge" data-status="no_show">Disabled</span> : <span className="ad-badge" data-status="booked">Active</span>}</td>
+                <td className="ad-nowrap"><span className="ad-sub">{localTime(user.createdAt)}</span></td>
+                <td>
+                  {self ? <span className="ad-muted">—</span> : disabled
+                    ? <button type="button" className="ad-btn ad-btn--small" disabled={action.busy !== null} onClick={() => void updateUser(user, { disabled: false }, `${user.name} re-enabled.`)}>Enable</button>
+                    : <button type="button" className="ad-btn ad-btn--danger ad-btn--small" disabled={action.busy !== null} onClick={() => void updateUser(user, { disabled: true }, `${user.name} disabled and signed out.`)}>Disable</button>}
+                </td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>}
+    <section className="ad-card" aria-label="Role permissions">
+      <div className="ad-panel-head"><h2>What each role can do</h2></div>
+      <div className="ad-table-wrap">
+        <table className="ad-table ad-table--compact">
+          <thead><tr><th>Capability</th><th>Super admin</th><th>Admin</th><th>Host</th><th>Witness</th></tr></thead>
+          <tbody>
+            {([
+              ["Dashboard", true, true, true, true],
+              ["Participants & messages", true, true, false, false],
+              ["Schedule & settings", true, true, true, false],
+              ["Control room & check-in", true, true, true, false],
+              ["Evidence, exports & amendments", true, true, false, true],
+              ["Witness sign-off", true, true, true, true],
+              ["Manage users & audit", true, false, false, false],
+            ] as [string, boolean, boolean, boolean, boolean][]).map(([capability, ...values]) => <tr key={capability}>
+              <td>{capability}</td>
+              {values.map((value, index) => <td key={index}>{value ? <span className="ad-ok-text">Yes</span> : <span className="ad-muted">No</span>}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </>;
+}
