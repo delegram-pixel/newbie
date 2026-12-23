@@ -35,7 +35,7 @@ Use a separate Postgres database or Neon branch for rehearsal. The following com
 yarn booking:event --open --start 2030-10-26T22:58:00Z --zone Europe/London --format "Online rehearsal" --rules "Six minutes per interview followed by a one-minute transition."
 ```
 
-Subscribe the signed webhook to `email.delivered` and `email.bounced`. The running Next.js server drains the confirmation queue every five seconds. The booking, consent receipts and queued email commit together. Retries reuse the booking reference as the Resend idempotency key. A signed delivery or bounce also settles a missing send acknowledgement.
+Subscribe the signed webhook to `email.delivered` and `email.bounced`. On a long-running server the Next.js process drains the confirmation, notice and admin-message queues every five seconds. On Vercel (serverless) the interval cannot run between requests: booking, management and admin routes drain the same queues with Next.js `after()` once the response is sent, and `GET /api/booking/drain/` (protected by `Authorization: Bearer $BOOKING_SECRET`) is available for an external scheduler such as a cron job or uptime pinger. The booking, consent receipts and queued email commit together. Retries reuse the booking reference as the Resend idempotency key. A signed delivery or bounce also settles a missing send acknowledgement.
 
 If an acknowledgement is still ambiguous after 23 hours, check Resend by booking reference before requeuing. These rows have a null `providerId` and a `firstAttemptAt` older than 23 hours. This keeps retries inside the provider’s 24-hour idempotency window.
 
