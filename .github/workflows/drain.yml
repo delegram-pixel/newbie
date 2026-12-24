@@ -1,0 +1,24 @@
+name: Drain booking email queues
+
+on:
+  schedule:
+    # Every 10 minutes. GitHub may delay scheduled runs during busy periods.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger queue drain
+        env:
+          BOOKING_SECRET: ${{ secrets.BOOKING_SECRET }}
+        run: |
+          if [ -z "$BOOKING_SECRET" ]; then
+            echo "Add BOOKING_SECRET to the repository Actions secrets (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer $BOOKING_SECRET" \
+            https://www.thenewbieparent.com/api/booking/drain/

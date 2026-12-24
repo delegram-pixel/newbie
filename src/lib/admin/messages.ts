@@ -106,12 +106,32 @@ export async function deliverPendingOutbox() {
   return delivered;
 }
 
-/** Reminders due according to PRD schedule: 7 days, 24 hours, 1 hour and 15 minutes before each slot. */
+/** Reminder thresholds before each interview: 7 days, 24 hours, 1 hour and 15 minutes. */
+export const reminderOffsets: readonly [string, number][] = [
+  ["7d", 7 * 24 * 3_600_000],
+  ["24h", 24 * 3_600_000],
+  ["1h", 3_600_000],
+  ["15m", 900_000],
+];
+
+/**
+ * The most recent reminder threshold that has opened for an interview.
+ * Only one reminder is queued per booking per threshold: if a drain first runs
+ * late, older missed windows are skipped rather than sent as a burst.
+ */
+export function dueReminderLabel(startsAtMs: number, nowMs: number): string | null {
+  if (nowMs >= startsAtMs) return null;
+  const open = reminderOffsets
+    .filter(([, offset]) => nowMs >= startsAtMs - offset)
+    .sort((a, b) => a[1] - b[1]);
+  return open[0]?.[0] ?? null;
+}
+
+/** Queue reminders due according to the PRD schedule. */
 export async function queueDueReminders(now = new Date()) {
   const db = database();
   const event = await readEvent();
   if (!event.startsAt) return 0;
-  const offsets: [string, number][] = [["7d", 7 * 24 * 3_600_000], ["24h", 24 * 3_600_000], ["1h", 3_600_000], ["15m", 900_000]];
   const bookings = await db.interviewBooking.findMany({
     where: { eventId, cancelledAt: null, actualEndAt: null, noShowAt: null, checkedInAt: null },
     select: { reference: true, email: true, name: true, slotNumber: true },
@@ -119,25 +139,21 @@ export async function queueDueReminders(now = new Date()) {
   let queued = 0;
   for (const booking of bookings) {
     const startsAt = Date.parse(slotTimes(event.startsAt, booking.slotNumber).startsAt);
-    for (const [label, offset] of offsets) {
-      const windowStart = startsAt - offset;
-      // Queue the reminder once its window has opened and the interview is still ahead.
-      if (now.getTime() >= windowStart && now.getTime() < startsAt) {
-        const dedupeKey = `reminder:${label}:${booking.reference}`;
-        const existing = await db.outboxMessage.findUnique({ where: { dedupeKey } });
-        if (existing) continue;
-        const when = dateFormatter(event.timeZone ?? "UTC").format(new Date(startsAt));
-        const text = `Hello ${booking.name},\n\nYour six-minute interview is at ${when}. Booking ${booking.reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent CIC`;
-        await db.outboxMessage.create({
-          data: {
-            dedupeKey, reference: booking.reference, email: booking.email, kind: "reminder",
-            subject: eventTitle + " · Interview reminder (" + label + ")",
-            text, html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent CIC</p>`,
-          },
-        });
-        queued++;
-      }
-    }
+    const label = dueReminderLabel(startsAt, now.getTime());
+    if (!label) continue;
+    const dedupeKey = `reminder:${label}:${booking.reference}`;
+    const existing = await db.outboxMessage.findUnique({ where: { dedupeKey } });
+    if (existing) continue;
+    const when = dateFormatter(event.timeZone ?? "UTC").format(new Date(startsAt));
+    const text = `Hello ${booking.name},\n\nYour six-minute interview is at ${when}. Booking ${booking.reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent CIC`;
+    await db.outboxMessage.create({
+      data: {
+        dedupeKey, reference: booking.reference, email: booking.email, kind: "reminder",
+        subject: eventTitle + " · Interview reminder (" + label + ")",
+        text, html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent CIC</p>`,
+      },
+    });
+    queued++;
   }
   return queued;
 }

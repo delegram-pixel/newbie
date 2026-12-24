@@ -7,12 +7,13 @@ const runtime = globalThis as typeof globalThis & { bookingWorker?: NodeJS.Timeo
 /** Deliver queued email, clear expired holds/codes and queue due reminders. Safe to call concurrently. */
 export async function drainBookingQueues() {
   if (!process.env.DATABASE_URL) return;
+  // Queue due reminders first so they are delivered in this same drain.
+  await queueDueReminders().catch(() => 0);
   await deliverPendingConfirmations().catch(() => undefined);
   await deliverPendingNotices().catch(() => undefined);
   await deliverPendingOutbox().catch(() => undefined);
   await database().$executeRaw`DELETE FROM "SlotHold" WHERE "expiresAt" <= clock_timestamp()`.catch(() => undefined);
   await database().$executeRaw`DELETE FROM "EmailCodeLimit" WHERE "windowStart" < clock_timestamp() - interval '1 day'`.catch(() => undefined);
-  await queueDueReminders().catch(() => 0);
 }
 
 /**
@@ -34,9 +35,9 @@ export function startBookingWorker() {
       await deliverPendingNotices();
       await deliverPendingOutbox();
       if (Date.now() >= nextCleanup) {
+        await queueDueReminders().catch(() => 0);
         await database().$executeRaw`DELETE FROM "SlotHold" WHERE "expiresAt" <= clock_timestamp()`;
         await database().$executeRaw`DELETE FROM "EmailCodeLimit" WHERE "windowStart" < clock_timestamp() - interval '1 day'`;
-        await queueDueReminders().catch(() => 0);
         nextCleanup = Date.now() + 60_000;
       }
     } catch {

@@ -20,7 +20,7 @@ import {
 import { readDashboard } from "../src/lib/admin/dashboard";
 import { readControlRoom } from "../src/lib/admin/control-room";
 import { readEvidence, readRecentAudit, witnessSignOff } from "../src/lib/admin/evidence";
-import { deliverPendingOutbox, queueDueReminders, readMessages, sendToParticipants } from "../src/lib/admin/messages";
+import { deliverPendingOutbox, dueReminderLabel, queueDueReminders, readMessages, sendToParticipants } from "../src/lib/admin/messages";
 import { readParticipant, readParticipants } from "../src/lib/admin/participants";
 import { scheduleSlots } from "../src/lib/admin/schedule";
 import { createAdminUser, listAdminUsers, updateAdminUser } from "../src/lib/admin/users";
@@ -73,6 +73,23 @@ test("roles map to the documented permissions", () => {
   assert.equal(permissionsFor("host").settings, true);
   assert.deepEqual(Object.keys(roleLabels).sort(), ["admin", "host", "super_admin", "witness"]);
   assert.ok(slotStatusLabels.hasOwnProperty("no_show"));
+});
+
+test("reminder windows pick the latest opened threshold and never burst", () => {
+  const hour = 3_600_000;
+  const start = Date.parse("2030-01-01T12:00:00Z");
+  assert.equal(dueReminderLabel(start, start - 8 * 24 * hour), null);
+  assert.equal(dueReminderLabel(start, start - 7 * 24 * hour), "7d");
+  assert.equal(dueReminderLabel(start, start - 2 * 24 * hour), "7d");
+  assert.equal(dueReminderLabel(start, start - 24 * hour), "24h");
+  assert.equal(dueReminderLabel(start, start - 50 * 60_000), "1h");
+  assert.equal(dueReminderLabel(start, start - 15 * 60_000), "15m");
+  assert.equal(dueReminderLabel(start, start), null);
+  assert.equal(dueReminderLabel(start, start + hour), null);
+  // A first drain two hours before the interview sends only the 24h reminder,
+  // and one 10 minutes before sends only the 15m reminder (no backfill burst).
+  assert.equal(dueReminderLabel(start, start - 2 * hour), "24h");
+  assert.equal(dueReminderLabel(start, start - 10 * 60_000), "15m");
 });
 
 test("booking status precedence and CSV/report escaping", () => {

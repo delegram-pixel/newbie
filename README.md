@@ -39,6 +39,15 @@ Subscribe the signed webhook to `email.delivered` and `email.bounced`. On a long
 
 If an acknowledgement is still ambiguous after 23 hours, check Resend by booking reference before requeuing. These rows have a null `providerId` and a `firstAttemptAt` older than 23 hours. This keeps retries inside the provider’s 24-hour idempotency window.
 
+### Scheduled email drain
+
+Reminders, confirmations and admin messages are queued in Postgres and delivered by the drain worker. Booking, manage and admin requests drain the queues after responding, but time-based reminders also need a scheduler:
+
+- `.github/workflows/drain.yml` calls `GET /api/booking/drain/` every 10 minutes with `Authorization: Bearer $BOOKING_SECRET`. Add the `BOOKING_SECRET` value as a repository Actions secret (Settings → Secrets and variables → Actions).
+- `vercel.json` adds a once-daily Vercel Cron hit at `/api/booking/drain/` as a fallback. Set `CRON_SECRET` in Vercel (Vercel sends it as a bearer token; the route accepts either `BOOKING_SECRET` or `CRON_SECRET`).
+
+The drain queues at most one reminder per booking per threshold: 7 days, 24 hours, 1 hour and 15 minutes before the interview. If the scheduler was offline, older missed windows are skipped rather than sent as a burst.
+
 ### Admin panel
 
 The admin panel lives at `/admin/` (sign in at `/admin/login/`). It needs the `202612190002_admin_panel` migration: run `yarn booking:migrate` with the admin migration present. Admin accounts sign in with email and password, then enrol or verify a six-digit authenticator code (TOTP).
