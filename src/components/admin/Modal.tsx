@@ -26,9 +26,9 @@ export function Modal({ title, children, onClose, wide }: Props) {
       previous?.focus?.();
     };
   }, [onClose]);
-  return <div className="ad-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+  return <div className="adm-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div
-      className="ad-modal"
+      className="adm-modal"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -36,9 +36,9 @@ export function Modal({ title, children, onClose, wide }: Props) {
       ref={panel}
       style={wide ? { width: "min(100%, 52rem)" } : undefined}
     >
-      <div className="ad-panel-head">
+      <div className="adm-panel-head">
         <h2>{title}</h2>
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={onClose} aria-label="Close dialog">Close</button>
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={onClose} aria-label="Close dialog">Close</button>
       </div>
       {children}
     </div>

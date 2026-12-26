@@ -47,7 +47,13 @@ export function ManageBooking() {
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [zone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
-  const [credentials] = useState(readHash);
+  const [credentials, setCredentials] = useState(readHash);
+
+  useEffect(() => {
+    const sync = () => setCredentials(readHash());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
 
   const load = useCallback(async () => {
     const query = credentials.reference
@@ -132,7 +138,7 @@ export function ManageBooking() {
     <div className="book-actions">
       <a className="book-secondary" href={calendarHref} download>Download calendar invite</a>
     </div>
-    <AttendanceButton reference={current.reference} confirmed={current.attendanceConfirmed} />
+    <AttendanceButton key={current.startsAt} reference={current.reference} confirmed={current.attendanceConfirmed} />
     <section className="book-form-section" aria-labelledby="change-title">
       <div className="book-form-section-head">
         <h3 id="change-title">Change or cancel</h3>

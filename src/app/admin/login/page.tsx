@@ -9,9 +9,7 @@ export const metadata: Metadata = { title: "Admin sign in · Official World Reco
 export default async function AdminLoginPage() {
   const actor = await currentActor();
   if (actor) redirect("/admin/");
-  return <div className="admin">
-    <main className="ad-main" style={{ display: "flex", flexDirection: "column", padding: 0, width: "100%", maxWidth: "none" }}>
-      <AdminLogin />
-    </main>
+  return <div className="admin admin--auth">
+    <AdminLogin />
   </div>;
 }

@@ -9,7 +9,7 @@ export function AdminSignOut({ name, roleLabel }: Props) {
     }).catch(() => undefined);
     window.location.assign("/admin/login/");
   }
-  return <span className="ad-who">
+  return <span className="adm-who">
     <span>{name} · {roleLabel}</span>
     <button type="button" onClick={signOut}>Sign out</button>
   </span>;

@@ -7,6 +7,9 @@ import type { AdminAuditLog, AdminUser } from "@prisma/client";
 import { verifyPassword } from "./password";
 import { generateTotpSecret, verifyTotp } from "./totp";
 import { can, type AdminRole, type Permission } from "./roles";
+import { audit } from "./audit";
+
+export { audit };
 
 export const sessionCookie = "np_admin_session";
 export const pendingCookie = "np_admin_pending";
@@ -27,25 +30,6 @@ function secureCookies() {
 
 export function toActor(user: AdminUser): AdminActor {
   return { id: user.id, email: user.email, name: user.name, role: user.role as AdminRole };
-}
-
-export async function audit(
-  actor: AdminActor | null,
-  action: string,
-  target?: string | null,
-  before?: unknown,
-  after?: unknown,
-) {
-  await database().adminAuditLog.create({
-    data: {
-      actorId: actor?.id ?? null,
-      actorEmail: actor?.email ?? null,
-      action,
-      target: target ?? null,
-      before: before === undefined ? undefined : JSON.parse(JSON.stringify(before)),
-      after: after === undefined ? undefined : JSON.parse(JSON.stringify(after)),
-    },
-  });
 }
 
 export function signPending(userId: string) {

@@ -57,45 +57,45 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
   const sorted = useMemo(() => [...data.rows].sort((a, b) => a.slotNumber - b.slotNumber), [data.rows]);
 
   return <>
-    <div className="ad-page-head">
+    <div className="adm-page-head">
       <div>
-        <p className="ad-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Evidence</h1>
-        <p className="ad-lede">Timing record from the live day: scheduled vs actual start, duration, drift and witness sign-offs. Corrections are amendments — the log is immutable.</p>
+        <p className="adm-lede">Timing record from the live day: scheduled vs actual start, duration, drift and witness sign-offs. Corrections are amendments — the log is immutable.</p>
       </div>
-      <div className="ad-head-actions">
-        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
-        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt, timeZone)}</span>}
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+      <div className="adm-head-actions">
+        {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, timeZone)}</span>}
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
         {permissions.exportEvidence && <>
-          <a className="ad-btn ad-btn--small" href={exportUrl("evidence")} download>Evidence CSV</a>
-          <a className="ad-btn ad-btn--ghost ad-btn--small" href={exportUrl("report")} target="_blank" rel="noreferrer">Print report</a>
-          <a className="ad-btn ad-btn--ghost ad-btn--small" href={exportUrl("schedule")} download>Schedule CSV</a>
+          <a className="adm-btn adm-btn--small" href={exportUrl("evidence")} download>Evidence CSV</a>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("report")} target="_blank" rel="noreferrer">Print report</a>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download>Schedule CSV</a>
         </>}
       </div>
     </div>
     <ErrorNote message={error ?? ""} />
     <Notice message={action.notice} />
-    <section className="ad-stats" aria-label="Evidence summary">
-      <div className="ad-stat"><span>Interviews completed</span><strong>{data.summary.completed} <small className="ad-muted">/ {data.summary.total}</small></strong></div>
-      <div className="ad-stat"><span>Total interview time</span><strong>{Math.round(data.summary.totalInterviewSeconds / 60)}<small className="ad-muted"> min</small></strong></div>
-      <div className="ad-stat"><span>Average duration</span><strong>{duration(data.summary.averageSeconds)}</strong></div>
-      <div className="ad-stat"><span>Shortest</span><strong>{duration(data.summary.shortestSeconds)}</strong></div>
-      <div className="ad-stat"><span>Longest</span><strong>{duration(data.summary.longestSeconds)}</strong></div>
-      <div className="ad-stat"><span>No-shows</span><strong>{data.summary.noShows}</strong></div>
-      <div className="ad-stat"><span>Witness signed</span><strong>{signedCount}<small className="ad-muted"> / {completed.length}</small></strong></div>
+    <section className="adm-stats" aria-label="Evidence summary">
+      <div className="adm-stat"><span>Interviews completed</span><strong>{data.summary.completed} <small className="adm-muted">/ {data.summary.total}</small></strong></div>
+      <div className="adm-stat"><span>Total interview time</span><strong>{Math.round(data.summary.totalInterviewSeconds / 60)}<small className="adm-muted"> min</small></strong></div>
+      <div className="adm-stat"><span>Average duration</span><strong>{duration(data.summary.averageSeconds)}</strong></div>
+      <div className="adm-stat"><span>Shortest</span><strong>{duration(data.summary.shortestSeconds)}</strong></div>
+      <div className="adm-stat"><span>Longest</span><strong>{duration(data.summary.longestSeconds)}</strong></div>
+      <div className="adm-stat"><span>No-shows</span><strong>{data.summary.noShows}</strong></div>
+      <div className="adm-stat"><span>Witness signed</span><strong>{signedCount}<small className="adm-muted"> / {completed.length}</small></strong></div>
     </section>
-    {permissions.witness && <div className="ad-bulkbar">
+    {permissions.witness && <div className="adm-bulkbar">
       <strong>{selected.size} selected</strong>
-      <button type="button" className="ad-btn ad-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(null); }} disabled={selected.size === 0}>Witness sign-off</button>
-      <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>Clear selection</button>
+      <button type="button" className="adm-btn adm-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(null); }} disabled={selected.size === 0}>Witness sign-off</button>
+      <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>Clear selection</button>
     </div>}
-    {sorted.length === 0 ? <p className="ad-empty">No bookings to report yet.</p> :
-      <div className="ad-table-wrap">
-        <table className="ad-table">
+    {sorted.length === 0 ? <p className="adm-empty">No bookings to report yet.</p> :
+      <div className="adm-table-wrap">
+        <table className="adm-table">
           <thead>
             <tr>
-              {permissions.witness && <th style={{ width: "2rem" }}><input type="checkbox" className="ad-check" aria-label="Select all completed" checked={allChecked} onChange={() => setSelected(current => {
+              {permissions.witness && <th style={{ width: "2rem" }}><input type="checkbox" className="adm-check" aria-label="Select all completed" checked={allChecked} onChange={() => setSelected(current => {
                 const next = new Set(current);
                 if (allChecked) rowsRefs.forEach(reference => next.delete(reference));
                 else rowsRefs.forEach(reference => next.add(reference));
@@ -108,10 +108,10 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
               <th>Checked in</th>
               <th>Actual start</th>
               <th>Actual end</th>
-              <th className="ad-col-num">Duration</th>
-              <th className="ad-col-num">Drift</th>
-              <th className="ad-col-num">Gap</th>
-              <th className="ad-col-num">Signed</th>
+              <th className="adm-col-num">Duration</th>
+              <th className="adm-col-num">Drift</th>
+              <th className="adm-col-num">Gap</th>
+              <th className="adm-col-num">Signed</th>
               <th />
             </tr>
           </thead>
@@ -120,25 +120,25 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
               const reference = row.reference ?? "";
               const signable = row.status === "completed" && Boolean(reference);
               return <tr key={reference || `slot-${row.slotNumber}`} data-selected={selected.has(reference) ? "true" : undefined}>
-                {permissions.witness && <td>{signable && <input type="checkbox" className="ad-check" aria-label={`Select ${row.name}`} checked={selected.has(reference)} onChange={() => toggle(reference)} />}</td>}
-                <td className="ad-col-num"><strong>{String(row.slotNumber).padStart(3, "0")}</strong></td>
+                {permissions.witness && <td>{signable && <input type="checkbox" className="adm-check" aria-label={`Select ${row.name}`} checked={selected.has(reference)} onChange={() => toggle(reference)} />}</td>}
+                <td className="adm-col-num"><strong>{String(row.slotNumber).padStart(3, "0")}</strong></td>
                 <td>
                   <strong>{row.name}</strong>
-                  <span className="ad-sub">{reference}</span>
+                  <span className="adm-sub">{reference}</span>
                 </td>
-                <td><span className={`ad-badge`} data-status={row.status === "completed" ? "completed" : row.status === "no_show" ? "no_show" : row.status === "in_progress" ? "in_progress" : row.status === "checked_in" ? "checked_in" : "booked"}>{statusText[row.status] || row.status}</span></td>
-                <td className="ad-nowrap"><span className="ad-sub">{row.scheduledStart ? localTime(row.scheduledStart, timeZone) : "—"}</span></td>
-                <td className="ad-nowrap"><span className="ad-sub">{row.checkedInAt ? localTime(row.checkedInAt, timeZone) : "—"}</span></td>
-                <td className="ad-nowrap"><span className="ad-sub">{row.actualStart ? localTime(row.actualStart, timeZone) : "—"}</span></td>
-                <td className="ad-nowrap"><span className="ad-sub">{row.actualEnd ? localTime(row.actualEnd, timeZone) : "—"}</span></td>
-                <td className="ad-col-num">{row.durationMinutes === null ? "—" : `${row.durationMinutes} min`}</td>
-                <td className="ad-col-num" data-drift={row.driftSeconds !== null && Math.abs(row.driftSeconds) > 30 ? "late" : undefined}>{signedSeconds(row.driftSeconds)}</td>
-                <td className="ad-col-num">{signedSeconds(row.gapToNextSeconds)}</td>
-                <td className="ad-col-num">{row.witnessSignoffs > 0 ? <strong>{row.witnessSignoffs}</strong> : <span className="ad-muted">0</span>}</td>
-                <td className="ad-nowrap">
-                  <div className="ad-row" style={{ gap: ".25rem" }}>
-                    {permissions.witness && signable && <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(reference); }}>Sign off</button>}
-                    {permissions.exportEvidence && reference && <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => { action.clear(); setMode("amendment"); setTargetRef(reference); }}>Amend</button>}
+                <td><span className={`adm-badge`} data-status={row.status === "completed" ? "completed" : row.status === "no_show" ? "no_show" : row.status === "in_progress" ? "in_progress" : row.status === "checked_in" ? "checked_in" : "booked"}>{statusText[row.status] || row.status}</span></td>
+                <td className="adm-nowrap"><span className="adm-sub">{row.scheduledStart ? localTime(row.scheduledStart, timeZone) : "—"}</span></td>
+                <td className="adm-nowrap"><span className="adm-sub">{row.checkedInAt ? localTime(row.checkedInAt, timeZone) : "—"}</span></td>
+                <td className="adm-nowrap"><span className="adm-sub">{row.actualStart ? localTime(row.actualStart, timeZone) : "—"}</span></td>
+                <td className="adm-nowrap"><span className="adm-sub">{row.actualEnd ? localTime(row.actualEnd, timeZone) : "—"}</span></td>
+                <td className="adm-col-num">{row.durationMinutes === null ? "—" : `${row.durationMinutes} min`}</td>
+                <td className="adm-col-num" data-drift={row.driftSeconds !== null && Math.abs(row.driftSeconds) > 30 ? "late" : undefined}>{signedSeconds(row.driftSeconds)}</td>
+                <td className="adm-col-num">{signedSeconds(row.gapToNextSeconds)}</td>
+                <td className="adm-col-num">{row.witnessSignoffs > 0 ? <strong>{row.witnessSignoffs}</strong> : <span className="adm-muted">0</span>}</td>
+                <td className="adm-nowrap">
+                  <div className="adm-row" style={{ gap: ".25rem" }}>
+                    {permissions.witness && signable && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(reference); }}>Sign off</button>}
+                    {permissions.exportEvidence && reference && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { action.clear(); setMode("amendment"); setTargetRef(reference); }}>Amend</button>}
                   </div>
                 </td>
               </tr>;
@@ -168,13 +168,13 @@ function WitnessDialog({ targetName, busy, note, onNote, onClose, onConfirm }: {
 }) {
   return <Modal title="Witness sign-off" onClose={onClose}>
     <p>Record that you witnessed the timing for <strong>{targetName}</strong>. This is appended to the immutable evidence log with your account and the server timestamp.</p>
-    <div className="ad-field" style={{ marginTop: ".6rem" }}>
+    <div className="adm-field" style={{ marginTop: ".6rem" }}>
       <label htmlFor="witness-note">Note (optional)</label>
       <textarea id="witness-note" maxLength={500} value={note} onChange={event => onNote(event.target.value)} placeholder="e.g. Timing witnessed from the control room clock." />
     </div>
-    <div className="ad-form-actions">
-      <button type="button" className="ad-btn ad-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-      <button type="button" className="ad-btn" onClick={onConfirm} disabled={busy}>{busy ? "Recording…" : "Record sign-off"}</button>
+    <div className="adm-form-actions">
+      <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
+      <button type="button" className="adm-btn" onClick={onConfirm} disabled={busy}>{busy ? "Recording…" : "Record sign-off"}</button>
     </div>
   </Modal>;
 }
@@ -185,13 +185,13 @@ function AmendmentDialog({ reference, busy, onClose, onConfirm }: {
   const [reason, setReason] = useState("");
   const [detail, setDetail] = useState("");
   return <Modal title={`Amend evidence · ${reference}`} onClose={onClose}>
-    <form className="ad-stack" onSubmit={event => { event.preventDefault(); onConfirm(reason, detail); }}>
-      <p className="ad-muted">The original record stays untouched. This amendment is appended with your account, the reason and the corrected detail.</p>
-      <div className="ad-field"><label htmlFor="amend-reason">Reason for amendment</label><input id="amend-reason" required maxLength={300} value={reason} onChange={event => setReason(event.target.value)} /></div>
-      <div className="ad-field"><label htmlFor="amend-detail">Corrected detail</label><textarea id="amend-detail" required maxLength={1000} value={detail} onChange={event => setDetail(event.target.value)} /></div>
-      <div className="ad-form-actions">
-        <button type="button" className="ad-btn ad-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-        <button type="submit" className="ad-btn" disabled={busy || !reason.trim() || !detail.trim()}>{busy ? "Appending…" : "Append amendment"}</button>
+    <form className="adm-stack" onSubmit={event => { event.preventDefault(); onConfirm(reason, detail); }}>
+      <p className="adm-muted">The original record stays untouched. This amendment is appended with your account, the reason and the corrected detail.</p>
+      <div className="adm-field"><label htmlFor="amend-reason">Reason for amendment</label><input id="amend-reason" required maxLength={300} value={reason} onChange={event => setReason(event.target.value)} /></div>
+      <div className="adm-field"><label htmlFor="amend-detail">Corrected detail</label><textarea id="amend-detail" required maxLength={1000} value={detail} onChange={event => setDetail(event.target.value)} /></div>
+      <div className="adm-form-actions">
+        <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
+        <button type="submit" className="adm-btn" disabled={busy || !reason.trim() || !detail.trim()}>{busy ? "Appending…" : "Append amendment"}</button>
       </div>
     </form>
   </Modal>;

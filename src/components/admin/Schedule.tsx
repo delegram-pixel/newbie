@@ -72,39 +72,39 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
   }, [visible, timeZone]);
 
   return <>
-    <div className="ad-page-head">
+    <div className="adm-page-head">
       <div>
-        <p className="ad-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Schedule</h1>
-        <p className="ad-lede">
+        <p className="adm-lede">
           {data.event.startsAt
             ? <>Locked schedule starting {localTime(data.event.startsAt, timeZone)} ({timeZone}). {data.event.format}</>
             : "The schedule has not been published yet. Publish it in Settings before registration can open."}
         </p>
       </div>
-      <div className="ad-head-actions">
-        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
-        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt, timeZone)}</span>}
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
-        <a className="ad-btn ad-btn--ghost ad-btn--small" href={exportUrl("schedule")} download>Export CSV</a>
-        {permissions.settings && <Link className="ad-btn ad-btn--ghost ad-btn--small" href="/admin/settings/">Settings</Link>}
+      <div className="adm-head-actions">
+        {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, timeZone)}</span>}
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
+        <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download>Export CSV</a>
+        {permissions.settings && <Link className="adm-btn adm-btn--ghost adm-btn--small" href="/admin/settings/">Settings</Link>}
       </div>
     </div>
     <ErrorNote message={error ?? ""} />
     <Notice message={action.notice} />
-    {data.event.timingRules && <p className="ad-note">{data.event.timingRules}</p>}
-    <div className="ad-toolbar" role="group" aria-label="Filter slots by status">
-      <div className="ad-field ad-field--narrow">
+    {data.event.timingRules && <p className="adm-note">{data.event.timingRules}</p>}
+    <div className="adm-toolbar" role="group" aria-label="Filter slots by status">
+      <div className="adm-field adm-field--narrow">
         <label htmlFor="slot-filter">Show</label>
         <select id="slot-filter" value={filter} onChange={event => setFilter(event.target.value)}>
           <option value="all">All slots ({data.slots.length})</option>
           {statusOrder.filter(status => counts.has(status)).map(status => <option key={status} value={status}>{statusLabel[status]} ({counts.get(status)})</option>)}
         </select>
       </div>
-      <div className="ad-stats" style={{ flex: "1 1 100%", margin: 0 }}>
+      <div className="adm-stats" style={{ flex: "1 1 100%", margin: 0 }}>
         {statusOrder.filter(status => counts.has(status)).map(status => (
           <button
-            key={status} type="button" className="ad-stat"
+            key={status} type="button" className="adm-stat"
             style={{ textAlign: "left", cursor: "pointer", borderColor: filter === status ? "var(--ad-plum)" : undefined, background: filter === status ? "var(--ad-tint)" : undefined }}
             onClick={() => setFilter(current => current === status ? "all" : status)}
             aria-pressed={filter === status}
@@ -114,9 +114,9 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         ))}
       </div>
     </div>
-    <div className="ad-card">
-      <div className="ad-panel-head"><h2>All 200 slots</h2><span className="ad-muted">Click a cell to inspect; click again to keep it selected.</span></div>
-      <div className="ad-cell-strip" role="group" aria-label="Slot overview strip">
+    <div className="adm-card">
+      <div className="adm-panel-head"><h2>All 200 slots</h2><span className="adm-muted">Click a cell to inspect; click again to keep it selected.</span></div>
+      <div className="adm-cell-strip" role="group" aria-label="Slot overview strip">
         {data.slots.map(slot => (
           <button
             key={slot.number} type="button"
@@ -128,7 +128,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
           />
         ))}
       </div>
-      <div className="ad-legend" aria-hidden="true">
+      <div className="adm-legend" aria-hidden="true">
         <span><i data-status="available" />Available</span>
         <span><i data-status="held" />On hold</span>
         <span><i data-status="booked" />Booked</span>
@@ -137,14 +137,14 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         <span><i data-status="blocked" />Blocked</span>
       </div>
     </div>
-    {visible.length === 0 ? <p className="ad-empty">{data.slots.length ? "No slots with that status." : "No slots have been created. Run yarn booking:migrate."}</p> : <>
-      <div className="ad-card">
-        <div className="ad-panel-head"><h2>{filter === "all" ? "Slot grid" : `${statusLabel[filter]} slots`}</h2><span className="ad-muted">{visible.length} shown</span></div>
+    {visible.length === 0 ? <p className="adm-empty">{data.slots.length ? "No slots with that status." : "No slots have been created. Run yarn booking:migrate."}</p> : <>
+      <div className="adm-card">
+        <div className="adm-panel-head"><h2>{filter === "all" ? "Slot grid" : `${statusLabel[filter]} slots`}</h2><span className="adm-muted">{visible.length} shown</span></div>
         {days.map(([day, list]) => <section key={day} style={{ marginTop: ".7rem" }}>
           <h3 style={{ marginBottom: ".25rem" }}>{day}</h3>
-          <div className="ad-grid">
+          <div className="adm-grid">
             {list.map(slot => <button
-              key={slot.number} type="button" className="ad-cell"
+              key={slot.number} type="button" className="adm-cell"
               data-status={slot.status}
               aria-pressed={selectedNumber === slot.number}
               onClick={() => { action.clear(); setMode("inspect"); setSelectedNumber(slot.number); }}
@@ -160,9 +160,9 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
     {selected && <Modal title={`Slot ${String(selected.number).padStart(3, "0")}`} onClose={() => { setSelectedNumber(null); setMode("inspect"); }}>
       <ErrorNote message={action.error} />
       <Notice message={action.notice} />
-      <dl className="ad-kv" style={{ marginBottom: ".7rem" }}>
+      <dl className="adm-kv" style={{ marginBottom: ".7rem" }}>
         <dt>Status</dt><dd><StatusBadge status={selected.status} /></dd>
-        <dt>Time</dt><dd>{selected.startsAt ? localTime(selected.startsAt, timeZone) : "Not scheduled yet"} {selected.startsAt && <span className="ad-muted">· ends {shortTime(selected.endsAt, timeZone)}</span>}</dd>
+        <dt>Time</dt><dd>{selected.startsAt ? localTime(selected.startsAt, timeZone) : "Not scheduled yet"} {selected.startsAt && <span className="adm-muted">· ends {shortTime(selected.endsAt, timeZone)}</span>}</dd>
         <dt>Participant</dt><dd>{selected.name || "—"}</dd>
         <dt>Email</dt><dd>{selected.email || "—"}</dd>
         <dt>Phone</dt><dd>{selected.phone || "—"}</dd>
@@ -177,23 +177,23 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         <dt>Hold expires</dt><dd>{selected.holdExpiresAt ? localTime(selected.holdExpiresAt, timeZone) : "—"}</dd>
         <dt>Block</dt><dd>{selected.blockReason || "—"}</dd>
       </dl>
-      <div className="ad-row">
-        {permissions.participants && selected.reference && <Link className="ad-btn ad-btn--small" href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>Open participant</Link>}
-        {permissions.control && selected.reference && <Link className="ad-btn ad-btn--ghost ad-btn--small" href="/admin/control/">Go to control room</Link>}
-        {permissions.schedule && selected.status === "blocked" && <button type="button" className="ad-btn ad-btn--small" disabled={busySlot !== null} onClick={() => void unblockSlot(selected.number)}>Unblock slot</button>}
-        {permissions.schedule && !selected.reference && selected.status !== "blocked" && mode !== "block" && <button type="button" className="ad-btn ad-btn--danger ad-btn--small" onClick={() => setMode("block")}>Block this slot</button>}
+      <div className="adm-row">
+        {permissions.participants && selected.reference && <Link className="adm-btn adm-btn--small" href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>Open participant</Link>}
+        {permissions.control && selected.reference && <Link className="adm-btn adm-btn--ghost adm-btn--small" href="/admin/control/">Go to control room</Link>}
+        {permissions.schedule && selected.status === "blocked" && <button type="button" className="adm-btn adm-btn--small" disabled={busySlot !== null} onClick={() => void unblockSlot(selected.number)}>Unblock slot</button>}
+        {permissions.schedule && !selected.reference && selected.status !== "blocked" && mode !== "block" && <button type="button" className="adm-btn adm-btn--danger adm-btn--small" onClick={() => setMode("block")}>Block this slot</button>}
       </div>
-      {mode === "block" && <form className="ad-stack" style={{ marginTop: ".8rem" }} onSubmit={event => { event.preventDefault(); void blockSlot(selected.number); }}>
+      {mode === "block" && <form className="adm-stack" style={{ marginTop: ".8rem" }} onSubmit={event => { event.preventDefault(); void blockSlot(selected.number); }}>
         <h3>Block this slot</h3>
-        <p className="ad-muted">A blocked slot cannot be reserved and any active hold is released.</p>
-        <div className="ad-field"><label htmlFor="block-reason">Reason</label><input id="block-reason" required maxLength={120} value={reason} onChange={event => setReason(event.target.value)} /></div>
-        <div className="ad-field"><label htmlFor="block-note">Note (optional)</label><input id="block-note" maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></div>
-        <div className="ad-form-actions">
-          <button type="button" className="ad-btn ad-btn--ghost" onClick={() => setMode("inspect")} disabled={busySlot !== null}>Back</button>
-          <button type="submit" className="ad-btn ad-btn--danger" disabled={busySlot !== null || !reason.trim()}>{busySlot === selected.number ? "Blocking…" : "Block slot"}</button>
+        <p className="adm-muted">A blocked slot cannot be reserved and any active hold is released.</p>
+        <div className="adm-field"><label htmlFor="block-reason">Reason</label><input id="block-reason" required maxLength={120} value={reason} onChange={event => setReason(event.target.value)} /></div>
+        <div className="adm-field"><label htmlFor="block-note">Note (optional)</label><input id="block-note" maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></div>
+        <div className="adm-form-actions">
+          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setMode("inspect")} disabled={busySlot !== null}>Back</button>
+          <button type="submit" className="adm-btn adm-btn--danger" disabled={busySlot !== null || !reason.trim()}>{busySlot === selected.number ? "Blocking…" : "Block slot"}</button>
         </div>
       </form>}
-      <div className="ad-form-actions"><button type="button" className="ad-btn" onClick={() => { setSelectedNumber(null); setMode("inspect"); }}>Close</button></div>
+      <div className="adm-form-actions"><button type="button" className="adm-btn" onClick={() => { setSelectedNumber(null); setMode("inspect"); }}>Close</button></div>
     </Modal>}
   </>;
 }

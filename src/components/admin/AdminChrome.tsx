@@ -27,9 +27,9 @@ export function AdminChrome({ actor, nav, children }: Props) {
   const pathname = usePathname() || "/admin/";
   const control = normalize(pathname).startsWith("/admin/control");
   return <div className={control ? "admin admin--control" : "admin"}>
-    <header className="ad-header">
-      <Link className="ad-brand" href="/admin/"><strong>World Record Attempt</strong><span>Admin panel</span></Link>
-      <nav className="ad-nav" aria-label="Admin sections">
+    <header className="adm-header">
+      <Link className="adm-brand" href="/admin/"><strong>World Record Attempt</strong><span>Admin panel</span></Link>
+      <nav className="adm-nav" aria-label="Admin sections">
         {nav.map(item => (
           <Link
             key={item.href}
@@ -40,6 +40,6 @@ export function AdminChrome({ actor, nav, children }: Props) {
       </nav>
       <AdminSignOut name={actor.name} roleLabel={actor.roleLabel} />
     </header>
-    <main className="ad-main">{children}</main>
+    <main className="adm-main">{children}</main>
   </div>;
 }

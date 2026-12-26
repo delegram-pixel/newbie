@@ -46,25 +46,25 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
   const expandedEntry = expanded ? data.find(entry => entry.id === expanded) : null;
 
   return <>
-    <div className="ad-page-head">
+    <div className="adm-page-head">
       <div>
-        <p className="ad-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Audit</h1>
-        <p className="ad-lede">Most recent 100 staff actions. Each row records who did what, to which participant or slot, and the before/after values.</p>
+        <p className="adm-lede">Most recent 100 staff actions. Each row records who did what, to which participant or slot, and the before/after values.</p>
       </div>
-      <div className="ad-head-actions">
-        {offline && <span className="ad-badge" data-status="no_show">Offline</span>}
-        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt)}</span>}
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+      <div className="adm-head-actions">
+        {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
+        {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt)}</span>}
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
       </div>
     </div>
     <ErrorNote message={error ?? ""} />
-    <div className="ad-toolbar">
-      <div className="ad-field">
+    <div className="adm-toolbar">
+      <div className="adm-field">
         <label htmlFor="audit-search">Search</label>
         <input id="audit-search" type="search" placeholder="Actor, target, action…" value={search} onChange={event => setSearch(event.target.value)} />
       </div>
-      <div className="ad-field ad-field--narrow">
+      <div className="adm-field adm-field--narrow">
         <label htmlFor="audit-action">Action</label>
         <select id="audit-action" value={actionFilter} onChange={event => setActionFilter(event.target.value)}>
           <option value="all">All actions</option>
@@ -72,37 +72,37 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
         </select>
       </div>
     </div>
-    <p className="ad-muted" style={{ margin: ".2rem 0 .5rem" }}>{rows.length} of {data.length} entries shown.</p>
-    {rows.length === 0 ? <p className="ad-empty">{data.length ? "No audit entries match." : "No audit entries recorded yet."}</p> :
-      <div className="ad-table-wrap">
-        <table className="ad-table">
+    <p className="adm-muted" style={{ margin: ".2rem 0 .5rem" }}>{rows.length} of {data.length} entries shown.</p>
+    {rows.length === 0 ? <p className="adm-empty">{data.length ? "No audit entries match." : "No audit entries recorded yet."}</p> :
+      <div className="adm-table-wrap">
+        <table className="adm-table">
           <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
           <tbody>
             {rows.map(entry => <tr key={entry.id}>
-              <td className="ad-nowrap"><span className="ad-sub">{localTime(entry.createdAt)}</span></td>
-              <td>{entry.actorEmail || <span className="ad-muted">System / unauthenticated</span>}</td>
-              <td>{prettyAction(entry.action)}<span className="ad-sub ad-mono">{entry.action}</span></td>
+              <td className="adm-nowrap"><span className="adm-sub">{localTime(entry.createdAt)}</span></td>
+              <td>{entry.actorEmail || <span className="adm-muted">System / unauthenticated</span>}</td>
+              <td>{prettyAction(entry.action)}<span className="adm-sub adm-mono">{entry.action}</span></td>
               <td>{entry.target || "—"}</td>
-              <td><button type="button" className="ad-link" onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>{expanded === entry.id ? "Hide" : "Inspect"}</button></td>
+              <td><button type="button" className="adm-link" onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>{expanded === entry.id ? "Hide" : "Inspect"}</button></td>
             </tr>)}
           </tbody>
         </table>
       </div>}
     {expandedEntry && <Modal title="Audit entry" onClose={() => setExpanded(null)} wide>
-      <dl className="ad-kv">
+      <dl className="adm-kv">
         <dt>When</dt><dd>{localTime(expandedEntry.createdAt)}</dd>
         <dt>Actor</dt><dd>{expandedEntry.actorEmail || "System / unauthenticated"}</dd>
-        <dt>Action</dt><dd>{prettyAction(expandedEntry.action)} <code className="ad-mono">{expandedEntry.action}</code></dd>
+        <dt>Action</dt><dd>{prettyAction(expandedEntry.action)} <code className="adm-mono">{expandedEntry.action}</code></dd>
         <dt>Target</dt><dd>{expandedEntry.target || "—"}</dd>
       </dl>
-      <div className="ad-split ad-split--even" style={{ marginTop: ".7rem" }}>
+      <div className="adm-split adm-split--even" style={{ marginTop: ".7rem" }}>
         <div>
           <h3>Before</h3>
-          <pre className="ad-pre">{expandedEntry.before === null || expandedEntry.before === undefined ? "—" : JSON.stringify(expandedEntry.before, null, 2)}</pre>
+          <pre className="adm-pre">{expandedEntry.before === null || expandedEntry.before === undefined ? "—" : JSON.stringify(expandedEntry.before, null, 2)}</pre>
         </div>
         <div>
           <h3>After</h3>
-          <pre className="ad-pre">{expandedEntry.after === null || expandedEntry.after === undefined ? "—" : JSON.stringify(expandedEntry.after, null, 2)}</pre>
+          <pre className="adm-pre">{expandedEntry.after === null || expandedEntry.after === undefined ? "—" : JSON.stringify(expandedEntry.after, null, 2)}</pre>
         </div>
       </div>
     </Modal>}

@@ -126,7 +126,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
       <div className="book-actions book-ticket-actions">
         <a className="book-primary" href={googleCalendar(verified)} target="_blank" rel="noreferrer">Add to Google Calendar</a>
         <a className="book-secondary" href={"/api/booking/calendar/?reference=" + verified.reference} download>Download calendar invite</a>
-        <a className="book-link" href={managePath}>Manage my booking</a>
+        <a className="book-link" href={managePath + "#" + new URLSearchParams({ ref: verified.reference }).toString()}>Manage my booking</a>
       </div>
       <div className="book-ticket-foot">
         <div>

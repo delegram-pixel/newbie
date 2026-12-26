@@ -58,26 +58,26 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
   const clock = new Date(nowMs);
 
   return <>
-    <div className="ad-page-head">
+    <div className="adm-page-head">
       <div>
-        <p className="ad-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Control room</h1>
-        <p className="ad-lede">Run the live day from here. Times are recorded on the server clock and written to the immutable evidence log.</p>
+        <p className="adm-lede">Run the live day from here. Times are recorded on the server clock and written to the immutable evidence log.</p>
       </div>
-      <div className="ad-head-actions">
+      <div className="adm-head-actions">
         <span className="cr-live" data-offline={offline ? "true" : "false"}><i aria-hidden="true" />{offline ? "Connection lost — retrying" : "Live · refreshes every 5s"}</span>
-        {updatedAt && <span className="ad-muted" style={{ color: "#c9b7dd" }}>Synced {shortTime(updatedAt, timeZone)}</span>}
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" style={{ color: "#fff", borderColor: "#8d7ba6" }} onClick={() => void refresh()}>Refresh now</button>
+        {updatedAt && <span className="adm-muted" style={{ color: "#c9b7dd" }}>Synced {shortTime(updatedAt, timeZone)}</span>}
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" style={{ color: "#fff", borderColor: "#8d7ba6" }} onClick={() => void refresh()}>Refresh now</button>
       </div>
     </div>
     <ErrorNote message={error ?? ""} />
-    {action.notice && !error && <p role="status" className="ad-note">{action.notice}</p>}
+    {action.notice && !error && <p role="status" className="adm-note">{action.notice}</p>}
     <section className="cr-clock" aria-label="Server clock">
       <div>
         <strong>{formatInZone(clock.toISOString(), timeZone)}</strong>
-        <span className="ad-muted" style={{ color: "#c9b7dd" }}> · server {clock.toISOString().slice(11, 19)} UTC</span>
+        <span className="adm-muted" style={{ color: "#c9b7dd" }}> · server {clock.toISOString().slice(11, 19)} UTC</span>
       </div>
-      <div className="ad-row" style={{ gap: ".4rem" }}>
+      <div className="adm-row" style={{ gap: ".4rem" }}>
         <span className="cr-ref">Completed {data.progress.completed}/{data.progress.total}</span>
         {data.progress.inProgress > 0 && <span className="cr-ref">· {data.progress.inProgress} in progress</span>}
         {data.progress.noShow > 0 && <span className="cr-ref">· {data.progress.noShow} no-show</span>}
@@ -87,11 +87,11 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
       <span style={{ width: progressPct + "%" }} />
     </div>
     <div className="cr-grid">
-      <div className="ad-stack">
+      <div className="adm-stack">
         <section className="cr-current" aria-labelledby="cr-current-title">
           {current ? <>
-            <p className="ad-kicker" style={{ color: "#fca223" }}>Now interviewing · slot {String(current.number).padStart(3, "0")}</p>
-            <h2 id="cr-current-title" className="ad-sr">Current interview</h2>
+            <p className="adm-kicker" style={{ color: "#fca223" }}>Now interviewing · slot {String(current.number).padStart(3, "0")}</p>
+            <h2 id="cr-current-title" className="adm-sr">Current interview</h2>
             <p className="cr-current-name">{current.name || "Participant"}</p>
             <p className="cr-current-topic">{current.topic || "Interview topic not given"}</p>
             <div className="cr-current-meta">
@@ -110,7 +110,7 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
             >
               {timer ? (timer.remaining >= 0 ? `−${Math.floor(timer.remaining / 60)}:${String(timer.remaining % 60).padStart(2, "0")}` : `+${Math.floor(-timer.remaining / 60)}:${String(-timer.remaining % 60).padStart(2, "0")}`) : "—"}
             </div>
-            <p className="ad-muted" style={{ color: "#d7c7e8" }}>
+            <p className="adm-muted" style={{ color: "#d7c7e8" }}>
               {timer ? `Elapsed ${Math.floor(timer.elapsed / 60)}m ${String(timer.elapsed % 60).padStart(2, "0")}s of the 6-minute interview.` : "Timer starts when the interview starts."}
             </p>
             <div className="cr-actions" style={{ marginTop: ".8rem" }}>
@@ -118,7 +118,7 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
               {permissions.control && <button type="button" className="cr-big cr-big--ghost" disabled={busy !== null} onClick={() => void act("undo-start:" + current.reference, { action: "control.undo", reference: current.reference, which: "start" }, `Start undone for ${current.name}.`)}>Undo start</button>}
             </div>
           </> : <>
-            <p className="ad-kicker" style={{ color: "#fca223" }}>No interview in progress</p>
+            <p className="adm-kicker" style={{ color: "#fca223" }}>No interview in progress</p>
             <h2 id="cr-current-title">Standing by</h2>
             <p className="cr-current-topic">{nextUpCopy(data.next, timeZone)}</p>
             {data.next[0] && permissions.control && <div className="cr-actions">
@@ -136,37 +136,37 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
 
         <section className="cr-card" aria-labelledby="cr-next-title">
           <h3 id="cr-next-title">Up next</h3>
-          {data.next.length === 0 ? <p className="ad-muted" style={{ color: "#c9b7dd" }}>No further booked interviews.</p> :
+          {data.next.length === 0 ? <p className="adm-muted" style={{ color: "#c9b7dd" }}>No further booked interviews.</p> :
             <ul className="cr-list">
               {data.next.map(slot => <li key={slot.number}>
                 <span>
                   <strong>{String(slot.number).padStart(3, "0")} · {slot.name}</strong>
                   <span className="cr-ref"> · {slot.startsAt ? shortTime(slot.startsAt, timeZone) : "—"}</span>
                 </span>
-                <span className="ad-row" style={{ gap: ".3rem" }}>
+                <span className="adm-row" style={{ gap: ".3rem" }}>
                   <StatusBadge status={slot.status} />
-                  {permissions.control && !slot.checkedInAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("checkin:" + slot.reference, { action: "control.check_in", reference: slot.reference }, `${slot.name} checked in.`)}>Check in</button>}
-                  {permissions.control && !slot.actualStartAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null || Boolean(current)} onClick={() => void act("start:" + slot.reference, { action: "control.start", reference: slot.reference }, `Interview started for ${slot.name}.`)}>Start</button>}
-                  {permissions.control && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#ff7a66", background: "transparent", color: "#ffb3a8" }} disabled={busy !== null} onClick={() => setConfirmCancel(slot.reference ?? null)}>No-show</button>}
+                  {permissions.control && !slot.checkedInAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("checkin:" + slot.reference, { action: "control.check_in", reference: slot.reference }, `${slot.name} checked in.`)}>Check in</button>}
+                  {permissions.control && !slot.actualStartAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null || Boolean(current)} onClick={() => void act("start:" + slot.reference, { action: "control.start", reference: slot.reference }, `Interview started for ${slot.name}.`)}>Start</button>}
+                  {permissions.control && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#ff7a66", background: "transparent", color: "#ffb3a8" }} disabled={busy !== null} onClick={() => setConfirmCancel(slot.reference ?? null)}>No-show</button>}
                 </span>
               </li>)}
             </ul>}
         </section>
       </div>
 
-      <div className="ad-stack">
+      <div className="adm-stack">
         <section className="cr-card" aria-labelledby="cr-checkin-title">
           <h3 id="cr-checkin-title">Check-in window</h3>
-          {data.checkin.length === 0 ? <p className="ad-muted" style={{ color: "#c9b7dd" }}>No arrivals expected in the next 15 minutes.</p> :
+          {data.checkin.length === 0 ? <p className="adm-muted" style={{ color: "#c9b7dd" }}>No arrivals expected in the next 15 minutes.</p> :
             <ul className="cr-list cr-checkin">
               {data.checkin.map(row => <li key={row.slotNumber} data-state={row.state}>
                 <span>
                   <strong>{String(row.slotNumber).padStart(3, "0")} · {row.name}</strong>
                   <span className="cr-ref"> · {shortTime(row.startsAt, timeZone)}</span>
                 </span>
-                <span className="ad-row" style={{ gap: ".3rem" }}>
+                <span className="adm-row" style={{ gap: ".3rem" }}>
                   <span className="cr-ref">{row.state}</span>
-                  {permissions.control && row.reference && row.state !== "arrived" && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("checkin:" + row.reference, { action: "control.check_in", reference: row.reference }, `${row.name} checked in.`)}>Check in</button>}
+                  {permissions.control && row.reference && row.state !== "arrived" && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("checkin:" + row.reference, { action: "control.check_in", reference: row.reference }, `${row.name} checked in.`)}>Check in</button>}
                 </span>
               </li>)}
             </ul>}
@@ -174,18 +174,18 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
 
         <section className="cr-card" aria-labelledby="cr-recent-title">
           <h3 id="cr-recent-title">Recent actions</h3>
-          {data.recent.length === 0 ? <p className="ad-muted" style={{ color: "#c9b7dd" }}>Nothing recorded yet.</p> :
+          {data.recent.length === 0 ? <p className="adm-muted" style={{ color: "#c9b7dd" }}>Nothing recorded yet.</p> :
             <ul className="cr-list">
               {data.recent.map(slot => <li key={slot.number} style={{ display: "grid", gap: ".3rem" }}>
-                <span className="ad-row" style={{ justifyContent: "space-between" }}>
+                <span className="adm-row" style={{ justifyContent: "space-between" }}>
                   <span><strong>{String(slot.number).padStart(3, "0")} · {slot.name}</strong></span>
                   <StatusBadge status={slot.status} />
                 </span>
                 {permissions.control && <span className="cr-undo">
-                  {slot.noShowAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-noshow:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "no_show" }, `No-show undone for ${slot.name}.`)}>Undo no-show</button>}
-                  {slot.actualEndAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-end:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "end" }, `End undone for ${slot.name}.`)}>Undo end</button>}
-                  {slot.actualStartAt && !slot.actualEndAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-start:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "start" }, `Start undone for ${slot.name}.`)}>Undo start</button>}
-                  {slot.checkedInAt && !slot.actualStartAt && <button type="button" className="ad-btn ad-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-checkin:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "checked_in" }, `Check-in undone for ${slot.name}.`)}>Undo check-in</button>}
+                  {slot.noShowAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-noshow:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "no_show" }, `No-show undone for ${slot.name}.`)}>Undo no-show</button>}
+                  {slot.actualEndAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-end:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "end" }, `End undone for ${slot.name}.`)}>Undo end</button>}
+                  {slot.actualStartAt && !slot.actualEndAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-start:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "start" }, `Start undone for ${slot.name}.`)}>Undo start</button>}
+                  {slot.checkedInAt && !slot.actualStartAt && <button type="button" className="adm-btn adm-btn--small" style={{ borderColor: "#8d7ba6", background: "transparent", color: "#fff" }} disabled={busy !== null} onClick={() => void act("undo-checkin:" + slot.reference, { action: "control.undo", reference: slot.reference, which: "checked_in" }, `Check-in undone for ${slot.name}.`)}>Undo check-in</button>}
                 </span>}
               </li>)}
             </ul>}
@@ -193,7 +193,7 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
 
         <section className="cr-card" aria-labelledby="cr-legend-title">
           <h3 id="cr-legend-title">How the control room records evidence</h3>
-          <p className="ad-muted" style={{ color: "#c9b7dd" }}>Check-in, start and end are stamped with the server clock and appended to the evidence log. Ending an interview records its duration for the witnessing record. Use undo if a button was pressed by mistake — the undo is itself logged.</p>
+          <p className="adm-muted" style={{ color: "#c9b7dd" }}>Check-in, start and end are stamped with the server clock and appended to the evidence log. Ending an interview records its duration for the witnessing record. Use undo if a button was pressed by mistake — the undo is itself logged.</p>
         </section>
       </div>
     </div>
@@ -221,13 +221,13 @@ function nextUpCopy(next: SlotView[], timeZone: string) {
 }
 
 function NoShowDialog({ slotName, busy, onClose, onConfirm }: { slotName: string; busy: boolean; onClose: () => void; onConfirm: () => void }) {
-  return <div className="ad-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="ad-modal" role="dialog" aria-modal="true" aria-label="Confirm no-show">
+  return <div className="adm-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="adm-modal" role="dialog" aria-modal="true" aria-label="Confirm no-show">
       <h2>Mark as no-show?</h2>
       <p>{slotName} will be recorded as a no-show with the current server time. The start button is disabled unless you undo this first.</p>
-      <div className="ad-form-actions">
-        <button type="button" className="ad-btn ad-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
-        <button type="button" className="ad-btn ad-btn--danger" onClick={onConfirm} disabled={busy}>{busy ? "Recording…" : "Mark no-show"}</button>
+      <div className="adm-form-actions">
+        <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
+        <button type="button" className="adm-btn adm-btn--danger" onClick={onConfirm} disabled={busy}>{busy ? "Recording…" : "Mark no-show"}</button>
       </div>
     </div>
   </div>;

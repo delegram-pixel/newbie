@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { database } from "../src/lib/booking/db";
 import { hashPassword, passwordProblem } from "../src/lib/admin/password";
 import { isAdminRole } from "../src/lib/admin/roles";
-import { audit } from "../src/lib/admin/auth";
+import { audit } from "../src/lib/admin/audit";
 
 /**
  * Create or update an admin account.

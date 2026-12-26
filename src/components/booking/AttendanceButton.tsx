@@ -9,6 +9,7 @@ export function AttendanceButton({ reference, confirmed = false }: { reference?:
   const [message, setMessage] = useState("");
   async function attend() {
     setBusy(true);
+    setMessage("");
     try {
       const params = new URLSearchParams(window.location.hash.slice(1));
       await bookingRequest("attendance/", { reference: reference || params.get("ref"), token: params.get("token") });

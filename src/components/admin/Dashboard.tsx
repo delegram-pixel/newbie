@@ -37,13 +37,13 @@ function TrendChart({ data, timeZone }: { data: { day: string; count: number }[]
   const ticks = [0, Math.round(max / 2), max].filter((value, index, list) => list.indexOf(value) === index);
   const labelEvery = Math.max(1, Math.ceil(points.length / 6));
   const fmt = (day: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(day + "T12:00:00Z"));
-  return <div className="ad-trend">
-    <svg className="ad-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Bookings per day">
+  return <div className="adm-trend">
+    <svg className="adm-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Bookings per day">
       {ticks.map(tick => {
         const y = top + plotH - (tick / max) * plotH;
         return <g key={tick}>
-          <line className="ad-chart-grid" x1={left} x2={width - right} y1={y} y2={y} />
-          <text className="ad-chart-axis" x={left - 6} y={y + 3} textAnchor="end">{tick}</text>
+          <line className="adm-chart-grid" x1={left} x2={width - right} y1={y} y2={y} />
+          <text className="adm-chart-axis" x={left - 6} y={y + 3} textAnchor="end">{tick}</text>
         </g>;
       })}
       {points.map((point, index) => {
@@ -57,19 +57,19 @@ function TrendChart({ data, timeZone }: { data: { day: string; count: number }[]
           : `M ${x} ${baseY} L ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} L ${x + barW - r} ${y} Q ${x + barW} ${y} ${x + barW} ${y + r} L ${x + barW} ${baseY} Z`;
         const tip = `${fmt(point.day)}: ${point.count} booking${point.count === 1 ? "" : "s"}`;
         return <g key={point.day}>
-          {path && <g><title>{tip}</title><path className="ad-chart-bar" d={path} /></g>}
+          {path && <g><title>{tip}</title><path className="adm-chart-bar" d={path} /></g>}
           {path && <rect x={x - 2} y={y - 2} width={barW + 4} height={barH + 4} fill="transparent" pointerEvents="all"><title>{tip}</title></rect>}
-          {index % labelEvery === 0 && <text className="ad-chart-label" x={x + barW / 2} y={height - 8} textAnchor="middle">{fmt(point.day)}</text>}
+          {index % labelEvery === 0 && <text className="adm-chart-label" x={x + barW / 2} y={height - 8} textAnchor="middle">{fmt(point.day)}</text>}
         </g>;
       })}
     </svg>
-    <p className="ad-hint">Comparing days in {timeZone}. Hover a column for the exact count.</p>
+    <p className="adm-hint">Comparing days in {timeZone}. Hover a column for the exact count.</p>
     <details>
-      <summary className="ad-link">View as table</summary>
-      <div className="ad-table-wrap" style={{ marginTop: ".4rem" }}>
-        <table className="ad-table ad-table--compact">
-          <thead><tr><th>Day</th><th className="ad-col-num">Bookings</th></tr></thead>
-          <tbody>{points.map(point => <tr key={point.day}><td>{point.day}</td><td className="ad-col-num">{point.count}</td></tr>)}</tbody>
+      <summary className="adm-link">View as table</summary>
+      <div className="adm-table-wrap" style={{ marginTop: ".4rem" }}>
+        <table className="adm-table adm-table--compact">
+          <thead><tr><th>Day</th><th className="adm-col-num">Bookings</th></tr></thead>
+          <tbody>{points.map(point => <tr key={point.day}><td>{point.day}</td><td className="adm-col-num">{point.count}</td></tr>)}</tbody>
         </table>
       </div>
     </details>
@@ -83,83 +83,83 @@ export function Dashboard({ initial, error: loadError, actor, permissions }: Adm
   const bookedShare = counts.slots ? Math.round((counts.booked / counts.slots) * 100) : 0;
   const maxCountry = Math.max(1, ...data.countries.map(item => item.count));
   return <>
-    <div className="ad-page-head">
+    <div className="adm-page-head">
       <div>
-        <p className="ad-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Dashboard</h1>
-        <p className="ad-lede">Live picture of registration, attendance and interview progress. Signed in as {actor.name}.</p>
+        <p className="adm-lede">Live picture of registration, attendance and interview progress. Signed in as {actor.name}.</p>
       </div>
-      <div className="ad-head-actions">
-        {offline && <span className="ad-badge" data-status="no_show">Offline — showing last data</span>}
-        {updatedAt && <span className="ad-muted">Updated {localTime(updatedAt, timeZone)}</span>}
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--small" onClick={() => void refresh()}>Refresh</button>
+      <div className="adm-head-actions">
+        {offline && <span className="adm-badge" data-status="no_show">Offline — showing last data</span>}
+        {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, timeZone)}</span>}
+        <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
       </div>
     </div>
     <ErrorNote message={error ?? ""} />
     {data.registration === "open" && <Notice message={data.note} />}
-    {data.alerts.length > 0 && <section className="ad-card" aria-label="Alerts">
-      <div className="ad-panel-head"><h2>Alerts</h2></div>
-      <ul className="ad-alerts">{data.alerts.map(alert => <li key={alert}>{alert}</li>)}</ul>
+    {data.alerts.length > 0 && <section className="adm-card" aria-label="Alerts">
+      <div className="adm-panel-head"><h2>Alerts</h2></div>
+      <ul className="adm-alerts">{data.alerts.map(alert => <li key={alert}>{alert}</li>)}</ul>
     </section>}
-    <section className="ad-stats ad-stats--dense" aria-label="Booking counts">
-      <div className="ad-stat"><span>Slots booked</span><strong>{counts.booked}<small className="ad-muted"> / {counts.slots}</small></strong></div>
-      <div className="ad-stat"><span>Available</span><strong>{counts.available}</strong></div>
-      <div className="ad-stat"><span>On hold</span><strong>{counts.held}</strong></div>
-      <div className="ad-stat"><span>Attendance confirmed</span><strong>{counts.attendanceConfirmed}</strong></div>
-      <div className="ad-stat"><span>Checked in</span><strong>{counts.checkedIn}</strong></div>
-      <div className="ad-stat"><span>In progress</span><strong>{counts.inProgress}</strong></div>
-      <div className="ad-stat"><span>Completed</span><strong>{counts.completed}</strong></div>
-      <div className="ad-stat"><span>No-shows</span><strong>{counts.noShow}</strong></div>
-      <div className="ad-stat"><span>Cancelled</span><strong>{counts.cancelled}</strong></div>
+    <section className="adm-stats adm-stats--dense" aria-label="Booking counts">
+      <div className="adm-stat"><span>Slots booked</span><strong>{counts.booked}<small className="adm-muted"> / {counts.slots}</small></strong></div>
+      <div className="adm-stat"><span>Available</span><strong>{counts.available}</strong></div>
+      <div className="adm-stat"><span>On hold</span><strong>{counts.held}</strong></div>
+      <div className="adm-stat"><span>Attendance confirmed</span><strong>{counts.attendanceConfirmed}</strong></div>
+      <div className="adm-stat"><span>Checked in</span><strong>{counts.checkedIn}</strong></div>
+      <div className="adm-stat"><span>In progress</span><strong>{counts.inProgress}</strong></div>
+      <div className="adm-stat"><span>Completed</span><strong>{counts.completed}</strong></div>
+      <div className="adm-stat"><span>No-shows</span><strong>{counts.noShow}</strong></div>
+      <div className="adm-stat"><span>Cancelled</span><strong>{counts.cancelled}</strong></div>
     </section>
-    <section className="ad-card" aria-label="Capacity">
-      <div className="ad-panel-head">
+    <section className="adm-card" aria-label="Capacity">
+      <div className="adm-panel-head">
         <h2>Capacity</h2>
-        <span className="ad-muted"><strong>{bookedShare}%</strong> of {counts.slots} slots booked</span>
+        <span className="adm-muted"><strong>{bookedShare}%</strong> of {counts.slots} slots booked</span>
       </div>
-      <div className="ad-bar-row">
+      <div className="adm-bar-row">
         <span>Booked</span>
-        <span className="ad-bar-track" role="img" aria-label={`${counts.booked} of ${counts.slots} slots booked`}>
-          <span className="ad-bar-fill" data-tone={bookedShare >= 90 ? "warn" : undefined} style={{ width: bookedShare + "%" }} />
+        <span className="adm-bar-track" role="img" aria-label={`${counts.booked} of ${counts.slots} slots booked`}>
+          <span className="adm-bar-fill" data-tone={bookedShare >= 90 ? "warn" : undefined} style={{ width: bookedShare + "%" }} />
         </span>
-        <span className="ad-col-num">{counts.booked}/{counts.slots}</span>
+        <span className="adm-col-num">{counts.booked}/{counts.slots}</span>
       </div>
-      <p className="ad-hint">Registration: <strong>{data.registration}</strong>.
+      <p className="adm-hint">Registration: <strong>{data.registration}</strong>.
         {data.opensAt ? ` Opens ${localTime(data.opensAt, timeZone)}.` : ""}
         {data.closesAt ? ` Closes ${localTime(data.closesAt, timeZone)}.` : ""}
         {" "}Time zone: {timeZone}.
       </p>
     </section>
-    <div className="ad-split">
-      <section className="ad-card" aria-label="Bookings over time">
-        <div className="ad-panel-head">
+    <div className="adm-split">
+      <section className="adm-card" aria-label="Bookings over time">
+        <div className="adm-panel-head">
           <h2>Bookings per day</h2>
-          <span className="ad-muted">{data.trend.reduce((sum, item) => sum + item.count, 0)} active bookings</span>
+          <span className="adm-muted">{data.trend.reduce((sum, item) => sum + item.count, 0)} active bookings</span>
         </div>
-        {data.trend.length ? <TrendChart data={data.trend} timeZone={timeZone} /> : <p className="ad-empty">No bookings yet.</p>}
+        {data.trend.length ? <TrendChart data={data.trend} timeZone={timeZone} /> : <p className="adm-empty">No bookings yet.</p>}
       </section>
-      <section className="ad-card" aria-label="Participants by country">
-        <div className="ad-panel-head"><h2>Participants by country</h2></div>
-        {data.countries.length ? <ul className="ad-country-list">
+      <section className="adm-card" aria-label="Participants by country">
+        <div className="adm-panel-head"><h2>Participants by country</h2></div>
+        {data.countries.length ? <ul className="adm-country-list">
           {data.countries.slice(0, 12).map(item => <li key={item.country}>
             <span>{item.country}</span>
-            <span className="ad-col-num">{item.count}</span>
-            <span className="ad-country-bar" aria-hidden="true"><span style={{ width: Math.round((item.count / maxCountry) * 100) + "%" }} /></span>
+            <span className="adm-col-num">{item.count}</span>
+            <span className="adm-country-bar" aria-hidden="true"><span style={{ width: Math.round((item.count / maxCountry) * 100) + "%" }} /></span>
           </li>)}
-        </ul> : <p className="ad-empty">No participants yet.</p>}
+        </ul> : <p className="adm-empty">No participants yet.</p>}
       </section>
     </div>
-    <section className="ad-card" aria-label="Shortcuts">
-      <div className="ad-panel-head"><h2>Shortcuts</h2></div>
-      <div className="ad-actions-grid">
-        {permissions.participants && <Link className="ad-action-card" href="/admin/participants/"><strong>Participants</strong><span>Search, move or cancel bookings; add walk-ins.</span></Link>}
-        {permissions.schedule && <Link className="ad-action-card" href="/admin/schedule/"><strong>Schedule</strong><span>200-slot grid; block or inspect slots.</span></Link>}
-        {permissions.control && <Link className="ad-action-card" href="/admin/control/"><strong>Control room</strong><span>Run the live day: check-in, start, end, no-show.</span></Link>}
-        {permissions.evidence && <Link className="ad-action-card" href="/admin/evidence/"><strong>Evidence</strong><span>Timing record, witness sign-off and exports.</span></Link>}
-        {permissions.messages && <Link className="ad-action-card" href="/admin/messages/"><strong>Messages</strong><span>Send reminders or updates to participants.</span></Link>}
-        {permissions.settings && <Link className="ad-action-card" href="/admin/settings/"><strong>Settings</strong><span>Publish the schedule and open registration.</span></Link>}
-        {permissions.users && <Link className="ad-action-card" href="/admin/users/"><strong>Users</strong><span>Admin accounts, roles and 2FA status.</span></Link>}
-        {permissions.audit && <Link className="ad-action-card" href="/admin/audit/"><strong>Audit</strong><span>Every admin action, who and when.</span></Link>}
+    <section className="adm-card" aria-label="Shortcuts">
+      <div className="adm-panel-head"><h2>Shortcuts</h2></div>
+      <div className="adm-actions-grid">
+        {permissions.participants && <Link className="adm-action-card" href="/admin/participants/"><strong>Participants</strong><span>Search, move or cancel bookings; add walk-ins.</span></Link>}
+        {permissions.schedule && <Link className="adm-action-card" href="/admin/schedule/"><strong>Schedule</strong><span>200-slot grid; block or inspect slots.</span></Link>}
+        {permissions.control && <Link className="adm-action-card" href="/admin/control/"><strong>Control room</strong><span>Run the live day: check-in, start, end, no-show.</span></Link>}
+        {permissions.evidence && <Link className="adm-action-card" href="/admin/evidence/"><strong>Evidence</strong><span>Timing record, witness sign-off and exports.</span></Link>}
+        {permissions.messages && <Link className="adm-action-card" href="/admin/messages/"><strong>Messages</strong><span>Send reminders or updates to participants.</span></Link>}
+        {permissions.settings && <Link className="adm-action-card" href="/admin/settings/"><strong>Settings</strong><span>Publish the schedule and open registration.</span></Link>}
+        {permissions.users && <Link className="adm-action-card" href="/admin/users/"><strong>Users</strong><span>Admin accounts, roles and 2FA status.</span></Link>}
+        {permissions.audit && <Link className="adm-action-card" href="/admin/audit/"><strong>Audit</strong><span>Every admin action, who and when.</span></Link>}
       </div>
     </section>
   </>;
