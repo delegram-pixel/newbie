@@ -7,6 +7,7 @@ import { localTime, viewPath } from "./client";
 import { ErrorNote } from "./feedback";
 import { useAdminView } from "./use-admin-data";
 import { Modal } from "./Modal";
+import { HelpTip } from "./HelpTip";
 
 const actionLabels: Record<string, string> = {
   login_succeeded: "Signed in", login_password_ok: "Password accepted", login_failed: "Failed sign-in",
@@ -61,11 +62,17 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
     <ErrorNote message={error ?? ""} />
     <div className="adm-toolbar">
       <div className="adm-field">
-        <label htmlFor="audit-search">Search</label>
+        <div className="adm-label-row">
+          <label htmlFor="audit-search">Search</label>
+          <HelpTip text="Search by staff email, participant or slot reference, or action name." />
+        </div>
         <input id="audit-search" type="search" placeholder="Actor, target, action…" value={search} onChange={event => setSearch(event.target.value)} />
       </div>
       <div className="adm-field adm-field--narrow">
-        <label htmlFor="audit-action">Action</label>
+        <div className="adm-label-row">
+          <label htmlFor="audit-action">Action</label>
+          <HelpTip text="Filter the list by the type of action, such as a booking change or sign-in." />
+        </div>
         <select id="audit-action" value={actionFilter} onChange={event => setActionFilter(event.target.value)}>
           <option value="all">All actions</option>
           {actions.map(action => <option key={action} value={action}>{prettyAction(action)}</option>)}
@@ -83,7 +90,7 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
               <td>{entry.actorEmail || <span className="adm-muted">System / unauthenticated</span>}</td>
               <td>{prettyAction(entry.action)}<span className="adm-sub adm-mono">{entry.action}</span></td>
               <td>{entry.target || "—"}</td>
-              <td><button type="button" className="adm-link" onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>{expanded === entry.id ? "Hide" : "Inspect"}</button></td>
+              <td><button type="button" className="adm-link" title="Show the before and after values for this action." onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>{expanded === entry.id ? "Hide" : "Inspect"}</button></td>
             </tr>)}
           </tbody>
         </table>
@@ -97,11 +104,11 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
       </dl>
       <div className="adm-split adm-split--even" style={{ marginTop: ".7rem" }}>
         <div>
-          <h3>Before</h3>
+          <h3>Before <HelpTip text="The values before the action was taken." /></h3>
           <pre className="adm-pre">{expandedEntry.before === null || expandedEntry.before === undefined ? "—" : JSON.stringify(expandedEntry.before, null, 2)}</pre>
         </div>
         <div>
-          <h3>After</h3>
+          <h3>After <HelpTip text="The values after the action was taken." /></h3>
           <pre className="adm-pre">{expandedEntry.after === null || expandedEntry.after === undefined ? "—" : JSON.stringify(expandedEntry.after, null, 2)}</pre>
         </div>
       </div>

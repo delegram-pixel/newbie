@@ -6,6 +6,7 @@ import type { SlotView, ScheduleView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, exportUrl, localTime, statusLabel, shortTime, viewPath } from "./client";
 import { Modal } from "./Modal";
+import { HelpTip } from "./HelpTip";
 import { StatusBadge, ErrorNote, Notice } from "./feedback";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 
@@ -86,7 +87,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
         {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, timeZone)}</span>}
         <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
-        <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download>Export CSV</a>
+        <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download title="Download the full schedule as a spreadsheet file (CSV).">Export CSV</a>
         {permissions.settings && <Link className="adm-btn adm-btn--ghost adm-btn--small" href="/admin/settings/">Settings</Link>}
       </div>
     </div>
@@ -95,7 +96,10 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
     {data.event.timingRules && <p className="adm-note">{data.event.timingRules}</p>}
     <div className="adm-toolbar" role="group" aria-label="Filter slots by status">
       <div className="adm-field adm-field--narrow">
-        <label htmlFor="slot-filter">Show</label>
+        <div className="adm-label-row">
+          <label htmlFor="slot-filter">Show</label>
+          <HelpTip text="Filter the grid to show only slots with a particular status." />
+        </div>
         <select id="slot-filter" value={filter} onChange={event => setFilter(event.target.value)}>
           <option value="all">All slots ({data.slots.length})</option>
           {statusOrder.filter(status => counts.has(status)).map(status => <option key={status} value={status}>{statusLabel[status]} ({counts.get(status)})</option>)}
@@ -115,7 +119,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
       </div>
     </div>
     <div className="adm-card">
-      <div className="adm-panel-head"><h2>All 200 slots</h2><span className="adm-muted">Click a cell to inspect; click again to keep it selected.</span></div>
+      <div className="adm-panel-head"><h2>All 200 slots <HelpTip text="A slot is one six-minute interview. Colours show whether a slot is available, held, booked, completed, no-show or blocked." /></h2><span className="adm-muted">Click a cell to inspect; click again to keep it selected.</span></div>
       <div className="adm-cell-strip" role="group" aria-label="Slot overview strip">
         {data.slots.map(slot => (
           <button
@@ -169,19 +173,20 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         <dt>Country</dt><dd>{selected.country || "—"}</dd>
         <dt>Topic</dt><dd>{selected.topic || "—"}</dd>
         <dt>Reference</dt><dd>{selected.reference ? <Link href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>{selected.reference}</Link> : "—"}</dd>
-        <dt>Attendance confirmed</dt><dd>{selected.attendanceConfirmed ? "Yes" : "No"}</dd>
+        <dt>Attendance confirmed <HelpTip text="Yes means the participant used the link in their booking email to say they can attend." /></dt><dd>{selected.attendanceConfirmed ? "Yes" : "No"}</dd>
         <dt>Checked in</dt><dd>{selected.checkedInAt ? localTime(selected.checkedInAt, timeZone) : "—"}</dd>
         <dt>Started</dt><dd>{selected.actualStartAt ? localTime(selected.actualStartAt, timeZone) : "—"}</dd>
         <dt>Ended</dt><dd>{selected.actualEndAt ? localTime(selected.actualEndAt, timeZone) : "—"}</dd>
         <dt>No-show</dt><dd>{selected.noShowAt ? localTime(selected.noShowAt, timeZone) : "—"}</dd>
-        <dt>Hold expires</dt><dd>{selected.holdExpiresAt ? localTime(selected.holdExpiresAt, timeZone) : "—"}</dd>
-        <dt>Block</dt><dd>{selected.blockReason || "—"}</dd>
+        <dt>Hold expires <HelpTip text="A visitor is partway through booking this slot. The hold expires automatically and the slot becomes available again." /></dt><dd>{selected.holdExpiresAt ? localTime(selected.holdExpiresAt, timeZone) : "—"}</dd>
+        <dt>Block <HelpTip text="The reason staff hid this slot from booking, for example a break or technical issue." /></dt><dd>{selected.blockReason || "—"}</dd>
       </dl>
       <div className="adm-row">
         {permissions.participants && selected.reference && <Link className="adm-btn adm-btn--small" href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>Open participant</Link>}
         {permissions.control && selected.reference && <Link className="adm-btn adm-btn--ghost adm-btn--small" href="/admin/control/">Go to control room</Link>}
         {permissions.schedule && selected.status === "blocked" && <button type="button" className="adm-btn adm-btn--small" disabled={busySlot !== null} onClick={() => void unblockSlot(selected.number)}>Unblock slot</button>}
         {permissions.schedule && !selected.reference && selected.status !== "blocked" && mode !== "block" && <button type="button" className="adm-btn adm-btn--danger adm-btn--small" onClick={() => setMode("block")}>Block this slot</button>}
+        {permissions.schedule && !selected.reference && selected.status !== "blocked" && <HelpTip label="About blocking slots" text="Blocking hides a slot so nobody can book it — useful for breaks or technical problems. You can unblock it at any time." />}
       </div>
       {mode === "block" && <form className="adm-stack" style={{ marginTop: ".8rem" }} onSubmit={event => { event.preventDefault(); void blockSlot(selected.number); }}>
         <h3>Block this slot</h3>

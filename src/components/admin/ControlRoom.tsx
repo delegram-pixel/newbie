@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ControlRoomView, SlotView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, formatInZone, localTime, shortTime, viewPath } from "./client";
+import { HelpTip } from "./HelpTip";
 import { StatusBadge, ErrorNote } from "./feedback";
 import { useAdminAction, useAdminView, useServerClock } from "./use-admin-data";
 
@@ -125,11 +126,12 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
               {!data.next[0].checkedInAt && <button type="button" className="cr-big" disabled={busy !== null} onClick={() => void act("checkin:" + data.next[0].reference, { action: "control.check_in", reference: data.next[0].reference }, `${data.next[0].name} checked in.`)}>Check in {data.next[0].name?.split(" ")[0]}</button>}
               <button type="button" className="cr-big cr-big--start" disabled={busy !== null} onClick={() => void act("start:" + data.next[0].reference, { action: "control.start", reference: data.next[0].reference }, `Interview started for ${data.next[0].name}.`)}>Start interview</button>
               <button type="button" className="cr-big cr-big--ghost" disabled={busy !== null} onClick={() => setConfirmCancel(data.next[0].reference)}>Mark no-show</button>
+              <HelpTip label="About marking no-shows" text="Use this if the participant has not arrived. You can undo it later from Recent actions." />
             </div>}
           </>}
           <div className="cr-drift">
-            <span>Drift from schedule <strong>{data.driftSeconds === null ? "—" : `${data.driftSeconds > 0 ? "+" : ""}${data.driftSeconds}s`}</strong></span>
-            <span>Projected finish <strong>{data.projectedFinish ? formatInZone(data.projectedFinish, timeZone) : "—"}</strong></span>
+            <span>Drift from schedule <strong>{data.driftSeconds === null ? "—" : `${data.driftSeconds > 0 ? "+" : ""}${data.driftSeconds}s`}</strong> <HelpTip text="How far ahead or behind schedule the latest interview started. Positive means late; negative means early." /></span>
+            <span>Projected finish <strong>{data.projectedFinish ? formatInZone(data.projectedFinish, timeZone) : "—"}</strong> <HelpTip text="Estimated finish time if the remaining interviews run at the current pace." /></span>
             <span>Event starts <strong>{data.eventStartsAt ? formatInZone(data.eventStartsAt, timeZone) : "not published"}</strong></span>
           </div>
         </section>
@@ -156,7 +158,7 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
 
       <div className="adm-stack">
         <section className="cr-card" aria-labelledby="cr-checkin-title">
-          <h3 id="cr-checkin-title">Check-in window</h3>
+          <h3 id="cr-checkin-title">Check-in window <HelpTip text="People due in the next 15 minutes. 'due' means they are expected soon; 'late' means their start time has passed and they have not checked in." /></h3>
           {data.checkin.length === 0 ? <p className="adm-muted" style={{ color: "#c9b7dd" }}>No arrivals expected in the next 15 minutes.</p> :
             <ul className="cr-list cr-checkin">
               {data.checkin.map(row => <li key={row.slotNumber} data-state={row.state}>

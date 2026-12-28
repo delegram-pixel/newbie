@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { AdminSignOut } from "./AdminSignOut";
 
-export type AdminNavItem = { href: string; label: string };
+export type AdminNavItem = { href: string; label: string; hint: string };
 
 type Props = {
   actor: { name: string; roleLabel: string };
@@ -64,9 +64,10 @@ export function AdminChrome({ actor, nav, children }: Props) {
             <Link
               key={item.href}
               href={item.href}
+              title={item.hint}
               aria-current={isActive(pathname, item.href) ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
-            >{item.label}</Link>
+            ><span>{item.label}</span><small>{item.hint}</small></Link>
           ))}
         </nav>
         <div className="adm-nav-account">

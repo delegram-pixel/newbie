@@ -7,6 +7,7 @@ import { localTime, viewPath } from "./client";
 import { ErrorNote, Notice } from "./feedback";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 import { Modal } from "./Modal";
+import { HelpTip } from "./HelpTip";
 
 export function Messages({ initial, error: loadError, initialReference = "" }: AdminPageProps<MessageView[]> & { initialReference?: string }) {
   const { data, error: refreshError, offline, updatedAt, refresh } = useAdminView<MessageView[]>(viewPath("messages"), initial ?? [], 30_000);
@@ -45,17 +46,23 @@ export function Messages({ initial, error: loadError, initialReference = "" }: A
     <ErrorNote message={error ?? ""} />
     <Notice message={action.notice} />
     <section className="adm-stats" aria-label="Message counts">
-      <div className="adm-stat"><span>Queued</span><strong>{queued}</strong></div>
-      <div className="adm-stat"><span>Sent</span><strong>{sent}</strong></div>
+      <div className="adm-stat"><span>Queued <HelpTip text="Messages waiting to be sent by the background worker." /></span><strong>{queued}</strong></div>
+      <div className="adm-stat"><span>Sent <HelpTip text="Messages the email service has accepted for delivery." /></span><strong>{sent}</strong></div>
       <div className="adm-stat"><span>Total shown</span><strong>{rows.length}</strong></div>
     </section>
     <div className="adm-toolbar">
       <div className="adm-field">
-        <label htmlFor="message-search">Search</label>
+        <div className="adm-label-row">
+          <label htmlFor="message-search">Search</label>
+          <HelpTip text="Search by email address, subject, booking reference or message type." />
+        </div>
         <input id="message-search" type="search" placeholder="Email, subject, reference…" value={search} onChange={event => setSearch(event.target.value)} />
       </div>
       <div className="adm-field adm-field--narrow">
-        <label htmlFor="message-reference">Filter by reference</label>
+        <div className="adm-label-row">
+          <label htmlFor="message-reference">Filter by reference</label>
+          <HelpTip text="Booking references look like NP-AB12CD. Use this to see only messages for one booking." />
+        </div>
         <input id="message-reference" value={reference} placeholder="NP-…" onChange={event => setReference(event.target.value)} />
       </div>
       <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { setSearch(""); setReference(""); }}>Clear</button>
@@ -72,7 +79,7 @@ export function Messages({ initial, error: loadError, initialReference = "" }: A
               <th>To</th>
               <th>Reference</th>
               <th>Status</th>
-              <th className="adm-col-num">Attempts</th>
+              <th className="adm-col-num" title="How many times the system has tried to send this email. Failed attempts retry automatically.">Attempts</th>
               <th />
             </tr>
           </thead>

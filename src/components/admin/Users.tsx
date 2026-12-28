@@ -5,6 +5,7 @@ import type { AdminUserView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, localTime, viewPath } from "./client";
 import { ErrorNote, Notice } from "./feedback";
+import { HelpTip } from "./HelpTip";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 
 const roleLabels: Record<string, string> = {
@@ -35,7 +36,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
     <div className="adm-page-head">
       <div>
         <p className="adm-kicker">Official World Record Attempt</p>
-        <h1>Users</h1>
+        <h1>Users <HelpTip text="2FA (two-factor authentication) adds a six-digit code from an authenticator app at sign-in, on top of the password." /></h1>
         <p className="adm-lede">Staff accounts and roles. Every admin sets up two-factor authentication on first sign-in. Disabling an account ends its sessions immediately.</p>
       </div>
       <div className="adm-head-actions">
@@ -53,7 +54,10 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
         <div className="adm-field"><label htmlFor="user-name">Name</label><input id="user-name" required maxLength={120} value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} /></div>
         <div className="adm-field"><label htmlFor="user-email">Email</label><input id="user-email" type="email" required maxLength={254} value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} /></div>
         <div className="adm-field">
-          <label htmlFor="user-role">Role</label>
+          <div className="adm-label-row">
+            <label htmlFor="user-role">Role</label>
+            <HelpTip text="Roles decide what a staff member can see and do. The table below shows the full list." />
+          </div>
           <select id="user-role" value={form.role} onChange={event => setForm(current => ({ ...current, role: event.target.value }))}>
             <option value="host">Host / Floor manager</option>
             <option value="witness">Witness (read-only)</option>
@@ -62,7 +66,10 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
           </select>
         </div>
         <div className="adm-field">
-          <label htmlFor="user-password">Temporary password</label>
+          <div className="adm-label-row">
+            <label htmlFor="user-password">Temporary password</label>
+            <HelpTip text="Share this password with the person securely. They will set up an authenticator app the first time they sign in." />
+          </div>
           <input id="user-password" type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} />
           <p className="adm-hint">At least 12 characters with upper and lower case and a number.</p>
         </div>
@@ -75,7 +82,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
     {data.length === 0 ? <p className="adm-empty">No admin users found.</p> :
       <div className="adm-table-wrap">
         <table className="adm-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>2FA</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th title="Two-factor authentication: a six-digit code from an authenticator app, checked at every sign-in.">2FA</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody>
             {data.map(user => {
               const self = user.id === actor.id;
@@ -91,7 +98,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
                     {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </td>
-                <td>{user.totp ? <span className="adm-badge" data-status="available">Enrolled</span> : <span className="adm-badge" data-status="checked_in">Pending</span>}</td>
+                <td>{user.totp ? <span className="adm-badge" data-status="available" title="Authenticator app set up.">Enrolled</span> : <span className="adm-badge" data-status="checked_in" title="Not set up yet — they will set it up on first sign-in.">Pending</span>}</td>
                 <td>{disabled ? <span className="adm-badge" data-status="no_show">Disabled</span> : <span className="adm-badge" data-status="booked">Active</span>}</td>
                 <td className="adm-nowrap"><span className="adm-sub">{localTime(user.createdAt)}</span></td>
                 <td>
@@ -105,7 +112,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
         </table>
       </div>}
     <section className="adm-card" aria-label="Role permissions">
-      <div className="adm-panel-head"><h2>What each role can do</h2></div>
+      <div className="adm-panel-head"><h2>What each role can do <HelpTip text="Roles decide which sections and actions each staff account can use." /></h2></div>
       <div className="adm-table-wrap">
         <table className="adm-table adm-table--compact">
           <thead><tr><th>Capability</th><th>Super admin</th><th>Admin</th><th>Host</th><th>Witness</th></tr></thead>

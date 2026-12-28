@@ -5,6 +5,7 @@ import type { ParticipantDetail, ParticipantsView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, localTime, participantStatusLabel, viewPath } from "./client";
 import { Modal } from "./Modal";
+import { HelpTip } from "./HelpTip";
 import { StatusBadge, ErrorNote, Notice } from "./feedback";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 
@@ -116,17 +117,26 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
     <Notice message={notice} />
     <div className="adm-toolbar adm-toolbar--participants">
       <div className="adm-field">
-        <label htmlFor="participant-search">Search</label>
+        <div className="adm-label-row">
+          <label htmlFor="participant-search">Search</label>
+          <HelpTip text="Searches the participant's name, email, phone, country, topic, tags and booking reference (the NP-… code)." />
+        </div>
         <input id="participant-search" type="search" placeholder="Name, email, reference, country, tag…" value={search} onChange={event => setSearch(event.target.value)} />
       </div>
       <div className="adm-field adm-field--narrow">
-        <label htmlFor="participant-status">Status</label>
+        <div className="adm-label-row">
+          <label htmlFor="participant-status">Status</label>
+          <HelpTip text="Booked = slot reserved. Checked in = arrived at the event. In progress = interview happening now. Completed = interview finished. No-show = did not arrive. Cancelled = booking removed and the slot reopened." />
+        </div>
         <select id="participant-status" value={status} onChange={event => setStatus(event.target.value)}>
           {statuses.map(value => <option key={value} value={value}>{value === "all" ? "All statuses" : participantStatusLabel[value]}</option>)}
         </select>
       </div>
       <div className="adm-field adm-field--narrow">
-        <label htmlFor="participant-tag">Tag</label>
+        <div className="adm-label-row">
+          <label htmlFor="participant-tag">Tag</label>
+          <HelpTip text="Internal labels staff use to group bookings (for example VIP or speaker). Participants never see tags." />
+        </div>
         <select id="participant-tag" value={tag} onChange={event => setTag(event.target.value)}>
           <option value="">Any tag</option>
           {tags.map(value => <option key={value} value={value}>{value}</option>)}
@@ -250,15 +260,39 @@ function AddParticipantModal({ timeZone, eventStartsAt, onClose, onAdded }: {
       <ErrorNote message={error} />
       <p className="adm-muted">Use this for phone or in-person bookings. The participant is booked without online consent; the event team records consent separately. {eventStartsAt ? `Slots are timed from ${localTime(eventStartsAt, timeZone)} (${timeZone}).` : "Publish the schedule first."}</p>
       <div className="adm-fields">
-        <div className="adm-field"><label htmlFor="add-slot">Slot number (1–200)</label><input id="add-slot" type="number" min={1} max={200} required {...field("slotNumber")} /></div>
+        <div className="adm-field">
+          <div className="adm-label-row">
+            <label htmlFor="add-slot">Slot number (1–200)</label>
+            <HelpTip text="Slots are numbered 1–200 in interview order. Each slot is one six-minute interview." />
+          </div>
+          <input id="add-slot" type="number" min={1} max={200} required {...field("slotNumber")} />
+        </div>
         <div className="adm-field"><label htmlFor="add-name">Full name</label><input id="add-name" required maxLength={120} {...field("name")} /></div>
         <div className="adm-field"><label htmlFor="add-email">Email</label><input id="add-email" type="email" required maxLength={254} {...field("email")} /></div>
         <div className="adm-field"><label htmlFor="add-phone">Phone</label><input id="add-phone" type="tel" maxLength={40} {...field("phone")} /></div>
         <div className="adm-field"><label htmlFor="add-country">Country</label><input id="add-country" maxLength={100} {...field("country")} /></div>
-        <div className="adm-field"><label htmlFor="add-source">Source</label><input id="add-source" maxLength={40} {...field("source")} /></div>
+        <div className="adm-field">
+          <div className="adm-label-row">
+            <label htmlFor="add-source">Source</label>
+            <HelpTip text="How this booking came in, for example phone, in person or admin." />
+          </div>
+          <input id="add-source" maxLength={40} {...field("source")} />
+        </div>
       </div>
-      <div className="adm-field"><label htmlFor="add-topic">Interview topic or bio line</label><textarea id="add-topic" maxLength={1000} {...field("topic")} /></div>
-      <div className="adm-field"><label htmlFor="add-notes">Internal notes</label><textarea id="add-notes" maxLength={2000} {...field("notes")} /></div>
+      <div className="adm-field">
+        <div className="adm-label-row">
+          <label htmlFor="add-topic">Interview topic or bio line</label>
+          <HelpTip text="A short description of what the participant will talk about. Shown to hosts on the day." />
+        </div>
+        <textarea id="add-topic" maxLength={1000} {...field("topic")} />
+      </div>
+      <div className="adm-field">
+        <div className="adm-label-row">
+          <label htmlFor="add-notes">Internal notes</label>
+          <HelpTip text="Only staff can see this — never shown to the participant." />
+        </div>
+        <textarea id="add-notes" maxLength={2000} {...field("notes")} />
+      </div>
       <div className="adm-form-actions">
         <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={busy}>Cancel</button>
         <button type="submit" className="adm-btn" disabled={busy}>{busy ? "Adding…" : "Add participant"}</button>
@@ -295,19 +329,31 @@ function MessageModal({ references, onClose, onSent }: {
       <Notice message={result ?? ""} />
       <div className="adm-fields">
         <div className="adm-field">
-          <label htmlFor="msg-kind">Message type</label>
+          <div className="adm-label-row">
+            <label htmlFor="msg-kind">Message type</label>
+            <HelpTip text="Reminder sends the standard interview reminder. Custom lets you write your own subject and message." />
+          </div>
           <select id="msg-kind" value={kind} onChange={event => setKind(event.target.value as "reminder" | "custom")}>
             <option value="reminder">Interview reminder</option>
             <option value="custom">Custom message</option>
           </select>
         </div>
         <div className="adm-field">
-          <label htmlFor="msg-dedupe">Dedupe key (optional)</label>
+          <div className="adm-label-row">
+            <label htmlFor="msg-dedupe">Dedupe key (optional)</label>
+            <HelpTip text="An optional label that stops the same message being queued twice for a participant. Use it for one-off campaigns, for example 'final-call'." />
+          </div>
           <input id="msg-dedupe" maxLength={80} placeholder="e.g. final-call" value={dedupe} onChange={event => setDedupe(event.target.value)} />
           <p className="adm-hint">Same key is never queued twice for the same booking.</p>
         </div>
       </div>
-      <div className="adm-field"><label htmlFor="msg-subject">Subject (optional)</label><input id="msg-subject" maxLength={200} value={subject} onChange={event => setSubject(event.target.value)} /></div>
+      <div className="adm-field">
+        <div className="adm-label-row">
+          <label htmlFor="msg-subject">Subject (optional)</label>
+          <HelpTip text="Leave blank to use the default subject line for this message type." />
+        </div>
+        <input id="msg-subject" maxLength={200} value={subject} onChange={event => setSubject(event.target.value)} />
+      </div>
       {kind === "custom" && <div className="adm-field"><label htmlFor="msg-body">Message</label><textarea id="msg-body" maxLength={5000} required value={body} onChange={event => setBody(event.target.value)} /></div>}
       <p className="adm-muted">Messages are queued in the outbox and delivered by the background worker; each includes the participant&apos;s name, interview time and booking reference.</p>
       <div className="adm-form-actions">
@@ -367,6 +413,7 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
         {permissions.participants && detail.status === "cancelled" && <button type="button" className="adm-btn adm-btn--small" disabled={busy} onClick={() => void act(() => adminRequest("", { action: "participant.restore", reference: detail.reference }), "Booking restored to its original slot.")}>Restore booking</button>}
         {permissions.participants && !detail.blocked && mode !== "block" && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => setMode("block")}>Block email</button>}
         {permissions.participants && detail.blocked && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" disabled={busy} onClick={() => void act(() => adminRequest("", { action: "participant.unblock_email", email: detail.email }), "Email unblocked.")}>Unblock email</button>}
+        {permissions.participants && <HelpTip label="About blocking email" text="Blocking an email stops that address from making new bookings. Existing bookings are not cancelled." />}
         {permissions.messages && <a className="adm-btn adm-btn--ghost adm-btn--small" href={`/admin/messages/?reference=${encodeURIComponent(detail.reference ?? "")}`}>Messages</a>}
       </div>
       {mode === "edit" && <EditForm detail={detail} busy={busy} onCancel={() => setMode("view")} onSave={patch => void act(() => adminRequest("", { action: "participant.update", reference: detail.reference, ...patch }), "Participant updated.")} />}
@@ -384,7 +431,7 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
               <dt>Country</dt><dd>{detail.profile.country || "—"}</dd>
               <dt>Topic / bio</dt><dd>{detail.topic || "—"}</dd>
               <dt>Booked</dt><dd>{detail.bookedAt ? localTime(detail.bookedAt, timeZone) : "—"} ({detail.source})</dd>
-              <dt>Attendance</dt><dd>{detail.attendanceConfirmed ? "Confirmed by participant" : "Not confirmed"}</dd>
+              <dt>Attendance <HelpTip text="Confirmed by participant means they used the link in their booking email to say they can attend." /></dt><dd>{detail.attendanceConfirmed ? "Confirmed by participant" : "Not confirmed"}</dd>
               <dt>Notes</dt><dd>{detail.notes || "—"}</dd>
               <dt>Tags</dt><dd>{detail.tags.length ? <span className="adm-tag-list">{detail.tags.map(value => <span key={value} className="adm-tag">{value}</span>)}</span> : "—"}</dd>
             </dl>
@@ -401,7 +448,7 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
             </dl>
           </section>
           <section>
-            <h3>Consents</h3>
+            <h3>Consents <HelpTip text="What the participant agreed to when booking, and which version of the consent text they accepted." /></h3>
             {detail.consents.length ? <ul className="adm-consent-list">
               {detail.consents.map(consent => <li key={consent.kind}><strong>{consent.kind}</strong><span className="adm-muted">v{consent.version} · {localTime(consent.acceptedAt, timeZone)}</span></li>)}
             </ul> : <p className="adm-muted">No online consents recorded (added by the event team).</p>}
@@ -409,7 +456,7 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
         </div>
         <div className="adm-stack">
           <section>
-            <h3>Live timestamps</h3>
+            <h3>Live timestamps <HelpTip text="The exact server times for arrival, interview start and end. These feed the official evidence record." /></h3>
             <dl className="adm-kv">
               <dt>Checked in</dt><dd>{detail.checkedInAt ? localTime(detail.checkedInAt, timeZone) : "—"}</dd>
               <dt>Started</dt><dd>{detail.actualStartAt ? localTime(detail.actualStartAt, timeZone) : "—"}</dd>
@@ -418,13 +465,13 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
             </dl>
           </section>
           <section>
-            <h3>Email history</h3>
+            <h3>Email history <HelpTip text="Messages the system has queued or sent to this participant, and whether they were delivered." /></h3>
             {detail.notices.length ? <ul className="adm-consent-list">
               {detail.notices.map(item => <li key={item.id}><strong>{item.kind}</strong><span className="adm-muted">{item.createdAt ? localTime(item.createdAt, timeZone) : "—"} · {item.sent ? "sent" : `pending (${item.attempts} attempt${item.attempts === 1 ? "" : "s"})`}</span></li>)}
             </ul> : <p className="adm-muted">No reschedule or cancellation notices.</p>}
           </section>
           <section>
-            <h3>Evidence timeline</h3>
+            <h3>Evidence timeline <HelpTip text="A permanent log of everything staff did to this booking — check-ins, starts, ends, moves and sign-offs. Used as evidence for the record attempt." /></h3>
             {detail.events.length ? <ol className="adm-timeline">
               {detail.events.map(item => <li key={item.id} data-type={item.type}>
                 <strong>{item.type.replaceAll("_", " ")}</strong>
@@ -462,7 +509,13 @@ function EditForm({ detail, busy, onCancel, onSave }: {
       <div className="adm-field"><label htmlFor="edit-name">Full name</label><input id="edit-name" required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></div>
       <div className="adm-field"><label htmlFor="edit-email">Email</label><input id="edit-email" type="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></div>
       <div className="adm-field"><label htmlFor="edit-phone">Phone</label><input id="edit-phone" maxLength={40} value={phone} onChange={event => setPhone(event.target.value)} /></div>
-      <div className="adm-field"><label htmlFor="edit-tags">Tags (comma separated)</label><input id="edit-tags" value={tags} onChange={event => setTags(event.target.value)} /></div>
+      <div className="adm-field">
+        <div className="adm-label-row">
+          <label htmlFor="edit-tags">Tags (comma separated)</label>
+          <HelpTip text="Internal labels staff use to group bookings, for example VIP or speaker. Participants never see tags." />
+        </div>
+        <input id="edit-tags" value={tags} onChange={event => setTags(event.target.value)} />
+      </div>
     </div>
     <div className="adm-field"><label htmlFor="edit-topic">Topic / bio line</label><textarea id="edit-topic" required maxLength={1000} value={topic} onChange={event => setTopic(event.target.value)} /></div>
     <div className="adm-field"><label htmlFor="edit-notes">Internal notes</label><textarea id="edit-notes" maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} /></div>
@@ -482,7 +535,13 @@ function MoveForm({ detail, busy, onCancel, onSave }: {
     <h3>Move to another slot</h3>
     <p className="adm-muted">The original slot reopens immediately. Any check-in or timing already recorded is cleared.</p>
     <div className="adm-fields">
-      <div className="adm-field"><label htmlFor="move-slot">New slot number (1–200)</label><input id="move-slot" type="number" min={1} max={200} required value={slot} onChange={event => setSlot(event.target.value)} /></div>
+      <div className="adm-field">
+        <div className="adm-label-row">
+          <label htmlFor="move-slot">New slot number (1–200)</label>
+          <HelpTip text="Moving a booking frees the original slot straight away and clears any check-in or timing already recorded." />
+        </div>
+        <input id="move-slot" type="number" min={1} max={200} required value={slot} onChange={event => setSlot(event.target.value)} />
+      </div>
       <div className="adm-field"><label htmlFor="move-notes">Note (optional)</label><input id="move-notes" maxLength={500} value={notes} onChange={event => setNotes(event.target.value)} /></div>
     </div>
     <div className="adm-form-actions">

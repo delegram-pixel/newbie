@@ -5,6 +5,7 @@ import type { SettingsView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, formatInZone, isoToUtcInput, utcInputToIso, viewPath } from "./client";
 import { ErrorNote, Notice } from "./feedback";
+import { HelpTip } from "./HelpTip";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 
 const emptySettings: SettingsView = {
@@ -67,7 +68,7 @@ export function Settings({ initial, error: loadError }: AdminPageProps<SettingsV
     <Notice message={action.notice} />
     <section className="adm-card" aria-labelledby="registration-title">
       <div className="adm-panel-head">
-        <h2 id="registration-title">Registration</h2>
+        <h2 id="registration-title">Registration <HelpTip text="Registration is what lets the public book slots. Opening it locks the schedule; you can close and reopen it later." /></h2>
         <span className="adm-badge" data-status={registration === "open" ? "available" : registration === "scheduled" ? "checked_in" : "past"}>{registration}</span>
       </div>
       <p className="adm-muted">
@@ -88,31 +89,49 @@ export function Settings({ initial, error: loadError }: AdminPageProps<SettingsV
       {locked && <p className="adm-note">The schedule is locked because registration has opened. Times, time zone, format and rules cannot be changed here.</p>}
       <div className="adm-fields">
         <div className="adm-field">
-          <label htmlFor="settings-starts">Event start (UTC)</label>
+          <div className="adm-label-row">
+            <label htmlFor="settings-starts">Event start (UTC)</label>
+            <HelpTip text="When the first interview starts, entered in server time (UTC). Each of the 200 slots is scheduled from this moment." />
+          </div>
           <input id="settings-starts" type="datetime-local" required value={startsInput} disabled={locked} onChange={event => setStartsInput(event.target.value)} />
           <p className="adm-hint">Server time (UTC). {startsInput && utcInputToIso(startsInput) ? `Event time: ${formatInZone(utcInputToIso(startsInput), timeZone || "UTC")}.` : ""}</p>
         </div>
         <div className="adm-field">
-          <label htmlFor="settings-zone">Event time zone</label>
+          <div className="adm-label-row">
+            <label htmlFor="settings-zone">Event time zone</label>
+            <HelpTip text="The time zone used to show interview times to participants and staff. Use a standard name like Europe/London." />
+          </div>
           <input id="settings-zone" list="settings-zones" required maxLength={60} value={timeZone} disabled={locked} onChange={event => setTimeZone(event.target.value)} />
           <datalist id="settings-zones">{zones.map(zone => <option key={zone} value={zone} />)}</datalist>
           <p className="adm-hint">IANA zone, e.g. Europe/London.</p>
         </div>
         <div className="adm-field">
-          <label htmlFor="settings-opens">Registration opens (UTC, optional)</label>
+          <div className="adm-label-row">
+            <label htmlFor="settings-opens">Registration opens (UTC, optional)</label>
+            <HelpTip text="Leave blank to open registration manually. If set, registration opens automatically at this time." />
+          </div>
           <input id="settings-opens" type="datetime-local" value={opensInput} disabled={locked} onChange={event => setOpensInput(event.target.value)} />
         </div>
         <div className="adm-field">
-          <label htmlFor="settings-closes">Registration closes (UTC, optional)</label>
+          <div className="adm-label-row">
+            <label htmlFor="settings-closes">Registration closes (UTC, optional)</label>
+            <HelpTip text="Leave blank to keep registration open until you close it manually." />
+          </div>
           <input id="settings-closes" type="datetime-local" value={closesInput} disabled={locked} onChange={event => setClosesInput(event.target.value)} />
         </div>
       </div>
       <div className="adm-field">
-        <label htmlFor="settings-format">Interview format</label>
+        <div className="adm-label-row">
+          <label htmlFor="settings-format">Interview format</label>
+          <HelpTip text="A short description shown on the booking page, for example 'Online video interview'." />
+        </div>
         <input id="settings-format" required maxLength={200} disabled={locked} value={format} onChange={event => setFormat(event.target.value)} placeholder="e.g. Online video interview" />
       </div>
       <div className="adm-field">
-        <label htmlFor="settings-rules">Timing rules</label>
+        <div className="adm-label-row">
+          <label htmlFor="settings-rules">Timing rules</label>
+          <HelpTip text="The rules participants see about how the interview is timed, for example 'Six minutes per interview followed by a one-minute transition'." />
+        </div>
         <textarea id="settings-rules" required maxLength={500} disabled={locked} value={timingRules} onChange={event => setTimingRules(event.target.value)} placeholder="Six minutes per interview followed by a one-minute transition." />
       </div>
       <div className="adm-form-actions">

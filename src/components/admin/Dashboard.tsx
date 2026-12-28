@@ -7,6 +7,7 @@ import { ErrorNote, Notice } from "./feedback";
 import { useAdminView } from "./use-admin-data";
 import type { AdminPageProps } from "./types";
 import type { DashboardView } from "@/lib/admin/types";
+import { HelpTip } from "./HelpTip";
 
 const emptyDashboard: DashboardView = {
   registration: "closed", opensAt: null, closesAt: null, note: "", timeZone: "UTC",
@@ -104,17 +105,17 @@ export function Dashboard({ initial, error: loadError, actor, permissions }: Adm
     <section className="adm-stats adm-stats--dense" aria-label="Booking counts">
       <div className="adm-stat"><span>Slots booked</span><strong>{counts.booked}<small className="adm-muted"> / {counts.slots}</small></strong></div>
       <div className="adm-stat"><span>Available</span><strong>{counts.available}</strong></div>
-      <div className="adm-stat"><span>On hold</span><strong>{counts.held}</strong></div>
-      <div className="adm-stat"><span>Attendance confirmed</span><strong>{counts.attendanceConfirmed}</strong></div>
-      <div className="adm-stat"><span>Checked in</span><strong>{counts.checkedIn}</strong></div>
-      <div className="adm-stat"><span>In progress</span><strong>{counts.inProgress}</strong></div>
+      <div className="adm-stat"><span>On hold <HelpTip text="A visitor is partway through booking this slot. Holds expire automatically after a few minutes." /></span><strong>{counts.held}</strong></div>
+      <div className="adm-stat"><span>Attendance confirmed <HelpTip text="Participants who used the link in their booking email to say they can attend." /></span><strong>{counts.attendanceConfirmed}</strong></div>
+      <div className="adm-stat"><span>Checked in <HelpTip text="Participants marked as arrived by the control room on the day." /></span><strong>{counts.checkedIn}</strong></div>
+      <div className="adm-stat"><span>In progress <HelpTip text="Interviews that have been started but not yet ended." /></span><strong>{counts.inProgress}</strong></div>
       <div className="adm-stat"><span>Completed</span><strong>{counts.completed}</strong></div>
-      <div className="adm-stat"><span>No-shows</span><strong>{counts.noShow}</strong></div>
+      <div className="adm-stat"><span>No-shows <HelpTip text="Participants marked as not arrived by the control room." /></span><strong>{counts.noShow}</strong></div>
       <div className="adm-stat"><span>Cancelled</span><strong>{counts.cancelled}</strong></div>
     </section>
     <section className="adm-card" aria-label="Capacity">
       <div className="adm-panel-head">
-        <h2>Capacity</h2>
+        <h2>Capacity <HelpTip text="How many of the 200 interview slots are booked. Slots on hold are temporarily reserved by someone partway through booking." /></h2>
         <span className="adm-muted"><strong>{bookedShare}%</strong> of {counts.slots} slots booked</span>
       </div>
       <div className="adm-bar-row">

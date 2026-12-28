@@ -5,6 +5,7 @@ import type { EvidenceView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
 import { adminRequest, duration, exportUrl, localTime, signedSeconds, viewPath } from "./client";
 import { Modal } from "./Modal";
+import { HelpTip } from "./HelpTip";
 import { ErrorNote, Notice } from "./feedback";
 import { useAdminAction, useAdminView } from "./use-admin-data";
 
@@ -60,7 +61,7 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
     <div className="adm-page-head">
       <div>
         <p className="adm-kicker">Official World Record Attempt</p>
-        <h1>Evidence</h1>
+        <h1>Evidence <HelpTip text="Sign off records that a witness has verified an interview's timings. Amend appends a correction without deleting the original record." /></h1>
         <p className="adm-lede">Timing record from the live day: scheduled vs actual start, duration, drift and witness sign-offs. Corrections are amendments — the log is immutable.</p>
       </div>
       <div className="adm-head-actions">
@@ -68,9 +69,9 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
         {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, timeZone)}</span>}
         <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void refresh()}>Refresh</button>
         {permissions.exportEvidence && <>
-          <a className="adm-btn adm-btn--small" href={exportUrl("evidence")} download>Evidence CSV</a>
-          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("report")} target="_blank" rel="noreferrer">Print report</a>
-          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download>Schedule CSV</a>
+          <a className="adm-btn adm-btn--small" href={exportUrl("evidence")} download title="Download the timing table as a spreadsheet file (CSV).">Evidence CSV</a>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("report")} target="_blank" rel="noreferrer" title="Open a printable summary of the timing record that you can save as a PDF.">Print report</a>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("schedule")} download title="Download the full schedule (slots, names, times and status) as a spreadsheet file (CSV).">Schedule CSV</a>
         </>}
       </div>
     </div>
@@ -83,11 +84,12 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
       <div className="adm-stat"><span>Shortest</span><strong>{duration(data.summary.shortestSeconds)}</strong></div>
       <div className="adm-stat"><span>Longest</span><strong>{duration(data.summary.longestSeconds)}</strong></div>
       <div className="adm-stat"><span>No-shows</span><strong>{data.summary.noShows}</strong></div>
-      <div className="adm-stat"><span>Witness signed</span><strong>{signedCount}<small className="adm-muted"> / {completed.length}</small></strong></div>
+      <div className="adm-stat"><span>Witness signed <HelpTip text="How many completed interviews have at least one witness sign-off confirming the timing record." /></span><strong>{signedCount}<small className="adm-muted"> / {completed.length}</small></strong></div>
     </section>
     {permissions.witness && <div className="adm-bulkbar">
       <strong>{selected.size} selected</strong>
       <button type="button" className="adm-btn adm-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(null); }} disabled={selected.size === 0}>Witness sign-off</button>
+      <HelpTip label="About witness sign-off" text="A witness confirms the timing record for an interview is accurate. Signed-off interviews are part of the evidence pack for the record attempt." />
       <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>Clear selection</button>
     </div>}
     {sorted.length === 0 ? <p className="adm-empty">No bookings to report yet.</p> :
@@ -137,8 +139,8 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
                 <td className="adm-col-num">{row.witnessSignoffs > 0 ? <strong>{row.witnessSignoffs}</strong> : <span className="adm-muted">0</span>}</td>
                 <td className="adm-nowrap">
                   <div className="adm-row" style={{ gap: ".25rem" }}>
-                    {permissions.witness && signable && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(reference); }}>Sign off</button>}
-                    {permissions.exportEvidence && reference && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { action.clear(); setMode("amendment"); setTargetRef(reference); }}>Amend</button>}
+                    {permissions.witness && signable && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" title="Record that a witness has verified this interview's timings." onClick={() => { action.clear(); setMode("witness"); setTargetRef(reference); }}>Sign off</button>}
+                    {permissions.exportEvidence && reference && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" title="Append a correction to the evidence log without deleting the original record." onClick={() => { action.clear(); setMode("amendment"); setTargetRef(reference); }}>Amend</button>}
                   </div>
                 </td>
               </tr>;
