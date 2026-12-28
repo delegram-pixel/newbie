@@ -85,13 +85,25 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
   }
 
   const sortMark = (key: SortKey) => sort.key === key ? (sort.dir === 1 ? " ↑" : " ↓") : "";
+  const hasFilters = search.trim() !== "" || status !== "all" || tag !== "";
+
+  function clearFilters() {
+    setSearch(""); setStatus("all"); setTag(""); setSelected(new Set());
+  }
+
+  function changeSort(value: string) {
+    const [key, dir] = value.split(":");
+    if (key === "slot" || key === "name" || key === "status" || key === "bookedAt") {
+      setSort({ key, dir: dir === "-1" ? -1 : 1 });
+    }
+  }
 
   return <>
     <div className="adm-page-head">
       <div>
         <p className="adm-kicker">Official World Record Attempt</p>
         <h1>Participants</h1>
-        <p className="adm-lede">Every booking, including cancelled and restored entries. Click a name to open the full record and act on it.</p>
+        <p className="adm-lede">Every booking, including cancelled and restored entries. Select a name to open the full record and act on it.</p>
       </div>
       <div className="adm-head-actions">
         {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
@@ -102,7 +114,7 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
     </div>
     <ErrorNote message={error ?? ""} />
     <Notice message={notice} />
-    <div className="adm-toolbar">
+    <div className="adm-toolbar adm-toolbar--participants">
       <div className="adm-field">
         <label htmlFor="participant-search">Search</label>
         <input id="participant-search" type="search" placeholder="Name, email, reference, country, tag…" value={search} onChange={event => setSearch(event.target.value)} />
@@ -120,17 +132,35 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
           {tags.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
       </div>
-      <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => { setSearch(""); setStatus("all"); setTag(""); setSelected(new Set()); }}>Clear filters</button>
+      {hasFilters && <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={clearFilters}>Clear filters</button>}
+    </div>
+    <div className="adm-results-bar">
+      <p className="adm-muted">{filtered.length} of {rows.length} booking{rows.length === 1 ? "" : "s"} shown.</p>
+      <label className="adm-select-all">
+        <input type="checkbox" className="adm-check" checked={allChecked} onChange={toggleAll} disabled={visibleRefs.length === 0} />
+        <span>Select all</span>
+      </label>
+      <div className="adm-sort-mobile adm-field">
+        <label htmlFor="participant-sort">Sort by</label>
+        <select id="participant-sort" value={`${sort.key}:${sort.dir}`} onChange={event => changeSort(event.target.value)}>
+          <option value="slot:1">Slot: low to high</option>
+          <option value="slot:-1">Slot: high to low</option>
+          <option value="name:1">Name: A–Z</option>
+          <option value="name:-1">Name: Z–A</option>
+          <option value="status:1">Status</option>
+          <option value="bookedAt:-1">Newest booked</option>
+          <option value="bookedAt:1">Oldest booked</option>
+        </select>
+      </div>
     </div>
     {selectedList.length > 0 && <div className="adm-bulkbar" role="region" aria-label="Bulk actions">
       <strong>{selectedList.length} selected</strong>
       {permissions.messages && <button type="button" className="adm-btn adm-btn--small" onClick={() => { action.clear(); setBulkOpen(true); }}>Message selected</button>}
       <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => setSelected(new Set())}>Clear selection</button>
     </div>}
-    <p className="adm-muted" style={{ margin: ".2rem 0 .5rem" }}>{filtered.length} of {rows.length} booking{rows.length === 1 ? "" : "s"} shown.</p>
     {filtered.length === 0 ? <p className="adm-empty">{rows.length ? "No bookings match these filters." : "No bookings yet."}</p> :
-      <div className="adm-table-wrap">
-        <table className="adm-table">
+      <div className="adm-table-wrap adm-table-wrap--cards">
+        <table className="adm-table adm-table--cards">
           <thead>
             <tr>
               <th style={{ width: "2rem" }}><input type="checkbox" className="adm-check" aria-label="Select all shown" checked={allChecked} onChange={toggleAll} /></th>
@@ -147,7 +177,11 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
             {filtered.map(row => {
               const reference = row.reference ?? "";
               return <tr key={reference} data-selected={selected.has(reference) ? "true" : undefined}>
-                <td><input type="checkbox" className="adm-check" aria-label={`Select ${row.name}`} checked={selected.has(reference)} onChange={() => toggleRow(reference)} /></td>
+                <td>
+                  <label className="adm-check-hit">
+                    <input type="checkbox" className="adm-check" aria-label={`Select ${row.name}`} checked={selected.has(reference)} onChange={() => toggleRow(reference)} />
+                  </label>
+                </td>
                 <td className="adm-col-num">
                   <strong>{String(row.number).padStart(3, "0")}</strong>
                   <span className="adm-sub">{localTime(row.startsAt, zones)}</span>
@@ -160,9 +194,9 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
                 </td>
                 <td style={{ maxWidth: "16rem" }}><span className="adm-sub" style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{row.topic}</span></td>
                 <td><StatusBadge status={row.status} label={participantStatusLabel[row.status] || row.status} /></td>
-                <td>{row.country || "—"}</td>
-                <td className="adm-nowrap"><span className="adm-sub">{row.bookedAt ? localTime(row.bookedAt, zones) : "—"}</span></td>
-                <td><span className="adm-tag-list">{row.tags.map(value => <span key={value} className="adm-tag">{value}</span>)}</span></td>
+                <td data-label="Country">{row.country || "—"}</td>
+                <td className="adm-nowrap" data-label="Booked"><span className="adm-sub">{row.bookedAt ? localTime(row.bookedAt, zones) : "—"}</span></td>
+                <td>{row.tags.length ? <span className="adm-tag-list">{row.tags.map(value => <span key={value} className="adm-tag">{value}</span>)}</span> : null}</td>
               </tr>;
             })}
           </tbody>
