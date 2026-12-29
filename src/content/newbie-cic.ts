@@ -2,7 +2,7 @@ import type { IconName } from "./newbie-icons";
 
 export const cicFacts = [
   { term: "Public name", detail: "The Newbie Parent" },
-  { term: "Registered organisation", detail: "The Newbie Parent CIC" },
+  { term: "Registered organisation", detail: "The Newbie Parent" },
   { term: "Legal form", detail: "Community Interest Company (CIC), limited by guarantee" },
   { term: "Registration status", detail: "Successfully incorporated in the UK" },
   { term: "Company number", detail: "17618930" },
@@ -35,7 +35,7 @@ export const cicPillars: readonly { title: string; icon: IconName; body: string 
 export const cicGovernance = [
   {
     title: "The board sets direction",
-    body: "Directors agree the CIC's purpose, annual priorities and the programmes it will support. They are accountable for how resources are used.",
+    body: "Directors agree the organisation's purpose, annual priorities and the programmes it will support. They are accountable for how resources are used.",
   },
   {
     title: "Advisers test decisions",

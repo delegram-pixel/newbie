@@ -15,9 +15,9 @@ export const donationFaqs = [
       "Not yet. The organisation is establishing its financial and administrative systems to support community projects. A public donation facility will be introduced once appropriate payment arrangements and financial controls are in place.",
   },
   {
-    question: "Can The Newbie Parent CIC claim Gift Aid?",
+    question: "Can The Newbie Parent claim Gift Aid?",
     answer:
-      "The Newbie Parent CIC is a community interest company, not a registered charity, so it cannot currently claim Gift Aid on donations. If that changes we will update this page before asking anyone to opt in.",
+      "The Newbie Parent is a community interest company, not a registered charity, so it cannot currently claim Gift Aid on donations. If that changes we will update this page before asking anyone to opt in.",
   },
 ] as const;
 
@@ -32,7 +32,7 @@ export const alternativeSupport: readonly {
     title: "Volunteer your time",
     icon: "users",
     summary:
-      "The Newbie Parent CIC welcomes volunteers interested in supporting parenting education, community engagement and event delivery.",
+      "The Newbie Parent welcomes volunteers interested in supporting parenting education, community engagement and event delivery.",
     href: "/volunteer/",
     linkLabel: "Explore volunteer opportunities",
   },

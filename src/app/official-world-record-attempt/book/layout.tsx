@@ -17,7 +17,7 @@ export default function BookingLayout({ children }: Readonly<{ children: React.R
     </header>
     <main className="book-main" id="book-content">{children}</main>
     <footer className="book-footer">
-      <p>The Newbie Parent CIC · Official World Record Attempt</p>
+      <p>The Newbie Parent · Official World Record Attempt</p>
       <a href={recordAttemptHref}>Campaign page</a>
     </footer>
   </div>;

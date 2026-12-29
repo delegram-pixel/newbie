@@ -21,12 +21,12 @@ function foldLine(value: string) {
 
 export function calendarFile(booking: Confirmation, origin: string) {
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Newbie Parent CIC//Official World Record Attempt//EN",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Newbie Parent//Official World Record Attempt//EN",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
     "UID:" + booking.reference + "@" + new URL(origin).hostname, "DTSTAMP:" + calendarInstant(booking.bookedAt),
     "DTSTART:" + calendarInstant(booking.startsAt), "DTEND:" + calendarInstant(booking.endsAt),
     "SUMMARY:" + eventTitle, "LOCATION:" + escapeText(booking.format),
-    "DESCRIPTION:The Newbie Parent CIC · Interview booking " + booking.reference,
+    "DESCRIPTION:The Newbie Parent · Interview booking " + booking.reference,
     "IMAGE;VALUE=URI;FMTTYPE=image/webp:" + new URL(wordmark, origin).href,
     "STATUS:CONFIRMED", "END:VEVENT", "END:VCALENDAR",
   ].map(foldLine).join("\r\n") + "\r\n";

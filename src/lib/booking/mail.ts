@@ -21,7 +21,7 @@ export function mailSettings() {
 
 function emailBody(origin: string, body: string) {
   return '<img width="112" alt="The Newbie Parent" src="' + new URL(wordmark, origin).href +
-    '"><h1>' + eventTitle + "</h1>" + body + "<p>The Newbie Parent CIC</p>";
+    '"><h1>' + eventTitle + "</h1>" + body + "<p>The Newbie Parent</p>";
 }
 
 export async function sendCode(email: string, code: string) {
@@ -29,7 +29,7 @@ export async function sendCode(email: string, code: string) {
   const text = "Your one-time booking code is " + code + ". Enter it before your five-minute hold ends.";
   const result = await resend.emails.send({
     from, to: email, subject: eventTitle + " · Your verification code",
-    text: eventTitle + "\n\n" + text + "\n\nThe Newbie Parent CIC",
+    text: eventTitle + "\n\n" + text + "\n\nThe Newbie Parent",
     html: emailBody(origin, "<p>" + text + "</p>"),
   });
   if (result.error || !result.data?.id) throw new Error("Verification email was not accepted");
@@ -65,7 +65,7 @@ export async function deliverNextConfirmation() {
     const details = "Booking " + booked.reference + " · " + when + " · " + booked.format;
     const response = await resend.emails.send({
       from, to: booked.email, subject: eventTitle + " · Booking confirmed",
-      text: eventTitle + "\n\n" + details + "\nYour interview lasts six minutes.\n\nManage your booking: " + manage + "\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent CIC",
+      text: eventTitle + "\n\n" + details + "\nYour interview lasts six minutes.\n\nManage your booking: " + manage + "\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent",
       html: emailBody(origin, "<h2>Your interview is booked</h2><p>" + escapeHtml(details) +
         '</p><p>Your interview lasts six minutes. Your calendar invitation is attached.</p><p><a href="' +
         escapeHtml(manage) + '">Manage your booking</a> · <a href="' +
@@ -125,7 +125,7 @@ export async function deliverNextNotice() {
       : "Interview booking " + booked.reference + " has moved to " + when + " · " + booked.format + ".";
     const response = await resend.emails.send({
       from, to: booked.email, subject: eventTitle + " · " + subject,
-      text: eventTitle + "\n\n" + body + "\n\nManage your booking: " + manage + (kind === "rescheduled" ? "\nGoogle Calendar: " + google : "") + "\n\nThe Newbie Parent CIC",
+      text: eventTitle + "\n\n" + body + "\n\nManage your booking: " + manage + (kind === "rescheduled" ? "\nGoogle Calendar: " + google : "") + "\n\nThe Newbie Parent",
       html: emailBody(origin, "<h2>" + subject + "</h2><p>" + escapeHtml(body) +
         '</p><p><a href="' + escapeHtml(manage) + '">Manage your booking</a>' +
         (kind === "rescheduled" ? ' · <a href="' + escapeHtml(google) + '">Add to Google Calendar</a>' : "") + "</p>"),

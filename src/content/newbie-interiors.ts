@@ -410,7 +410,7 @@ function personCard(member: TeamMember) {
 function teamPage() {
   const title = "Team and governance";
   const description =
-    "Meet the directors who govern The Newbie Parent CIC and keep its community purpose accountable.";
+    "Meet the directors who govern The Newbie Parent and keep its community purpose accountable.";
   const board = teamMembers.filter((member) => member.group === "board");
   const advisory = teamMembers.filter((member) => member.group === "advisory");
   const indexLinks: [string, string][] = [
@@ -419,7 +419,7 @@ function teamPage() {
     ["governance", "How decisions are made"],
   ];
 
-  const intro = `<p class="np-lede">The Newbie Parent is a team-led organisation. A board of directors holds accountability for the CIC, sets direction and keeps decisions tied to its community purpose.</p>
+  const intro = `<p class="np-lede">The Newbie Parent is a team-led organisation. A board of directors holds accountability for the organisation, sets direction and keeps decisions tied to its community purpose.</p>
     <ul class="np-stats${advisory.length ? "" : " np-stats--2"}" role="list">
       <li><strong>${board.length}</strong><span>directors on the board</span></li>
       ${advisory.length ? `<li><strong>${advisory.length}</strong><span>advisers and volunteer leaders</span></li>` : ""}
@@ -429,13 +429,13 @@ function teamPage() {
 
   const governance = `<section class="np-section" aria-labelledby="governance">
     <h2 id="governance">How decisions are made</h2>
-    <p>Governance is the structure that keeps a community organisation accountable. At The Newbie Parent CIC it works in three repeating steps.</p>
+    <p>Governance is the structure that keeps a community organisation accountable. At The Newbie Parent it works in three repeating steps.</p>
     <ol class="np-steps" role="list">
-      <li><span class="np-step__number">01</span><div><h3>Set direction</h3><p>The board agrees the CIC's purpose, annual priorities and the programmes it will support.</p></div></li>
+      <li><span class="np-step__number">01</span><div><h3>Set direction</h3><p>The board agrees the organisation's purpose, annual priorities and the programmes it will support.</p></div></li>
       <li><span class="np-step__number">02</span><div><h3>Oversee resources</h3><p>Directors review budgets, funding, risk and delivery, and ask what a decision will change for families.</p></div></li>
       <li><span class="np-step__number">03</span><div><h3>Report back</h3><p>Minutes, decisions and impact reporting keep the board accountable to the community it serves.</p></div></li>
     </ol>
-    <p><a href="/the-cic/">Read more about The Newbie Parent CIC</a> or <a href="/safeguarding/">read our safeguarding information</a>.</p>
+    <p><a href="/the-cic/">Read more about The Newbie Parent</a> or <a href="/safeguarding/">read our safeguarding information</a>.</p>
   </section>`;
 
   const html = `${intro}
@@ -478,7 +478,7 @@ function teamPage() {
         label: { text: "Founders" },
         heading: rich("Founded by Paul and Eugenia. Governed by a <em>board</em>."),
         description: copyParagraph(
-          "Paul and Eugenia started The Newbie Parent and built the podcast. The organisation has grown into a CIC with directors, advisers and volunteers who share responsibility for its direction, delivery and accountability.",
+          "Paul and Eugenia started The Newbie Parent and built the podcast. The organisation has grown into a community interest company with directors, advisers and volunteers who share responsibility for its direction, delivery and accountability.",
         ),
         ctas: [cta({ label: "Read the founders’ story", href: "/founders/" })],
       },
@@ -530,7 +530,7 @@ const volunteerFields: FormField[] = [
   {
     kind: "consent",
     name: "consent",
-    label: "I am happy for The Newbie Parent CIC to contact me about volunteering. I understand I can ask to be removed at any time.",
+    label: "I am happy for The Newbie Parent to contact me about volunteering. I understand I can ask to be removed at any time.",
     required: true,
   },
 ];
@@ -554,7 +554,7 @@ const sponsorFields: FormField[] = [
   {
     kind: "consent",
     name: "consent",
-    label: "I am happy for The Newbie Parent CIC to contact me about this enquiry.",
+    label: "I am happy for The Newbie Parent to contact me about this enquiry.",
     required: true,
   },
 ];
@@ -562,7 +562,7 @@ const sponsorFields: FormField[] = [
 function recordAttemptPage() {
   const title = recordAttemptProject.title;
   const description =
-    `Follow The Newbie Parent CIC’s plans for the ${title}. Find project updates, volunteering opportunities, sponsorship and media information.`;
+    `Follow The Newbie Parent’s plans for the ${title}. Find project updates, volunteering opportunities, sponsorship and media information.`;
 
   const facts = `<p class="np-lede">${escapeHtml(recordAttemptProject.summary)}</p>
     <dl class="np-facts">
@@ -581,7 +581,7 @@ function recordAttemptPage() {
       ["media", "Press"],
     ])}
     <h2>Why we are doing this</h2>
-    <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the CIC needs for its next stage.</p>
+    <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the organisation needs for its next stage.</p>
     <ul class="np-cards np-cards--3" role="list">
       <li class="np-card"><h3>Bring families together</h3><p>Create a safe, accessible event that families can join together rather than watch from the sidelines.</p></li>
       <li class="np-card"><h3>Show what community can do</h3><p>Demonstrate the practical difference of a governed, volunteer-powered organisation working with partners.</p></li>
@@ -687,7 +687,7 @@ function recordAttemptPage() {
         {
           title,
           description:
-            "The Newbie Parent CIC is planning 200 interviews in 24 hours. Reserve an interview time, volunteer on the day or partner with us to make it happen.",
+            "The Newbie Parent is planning 200 interviews in 24 hours. Reserve an interview time, volunteer on the day or partner with us to make it happen.",
           section: recordAttemptProject.label,
           action: { label: "Reserve my slot", href: recordAttemptHref + "book/" },
         },
@@ -762,12 +762,12 @@ function volunteerPage() {
       kind: "consent",
       name: "consent",
       label:
-        "I am happy for The Newbie Parent CIC to contact me about volunteering. I understand I can ask to be removed at any time.",
+        "I am happy for The Newbie Parent to contact me about volunteering. I understand I can ask to be removed at any time.",
       required: true,
     },
   ];
 
-  const html = `<p class="np-lede">The Newbie Parent CIC welcomes volunteers interested in supporting parenting education, community engagement and event delivery. You do not need experience to start, and every role comes with a briefing.</p>
+  const html = `<p class="np-lede">The Newbie Parent welcomes volunteers interested in supporting parenting education, community engagement and event delivery. You do not need experience to start, and every role comes with a briefing.</p>
   <ul class="np-stats" role="list">
     <li><strong>${volunteerRoles.length}</strong><span>volunteer opportunities</span></li>
     <li><strong>Flexible</strong><span>depending on the role and project</span></li>
@@ -866,7 +866,7 @@ function volunteerPage() {
 function partnersPage() {
   const title = "Partners and funders";
   const description =
-    "How organisations can fund, sponsor or deliver work with The Newbie Parent CIC, and what they can expect in return.";
+    "How organisations can fund, sponsor or deliver work with The Newbie Parent, and what they can expect in return.";
 
   const fields: FormField[] = [
     { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
@@ -887,7 +887,7 @@ function partnersPage() {
     {
       kind: "consent",
       name: "consent",
-      label: "I am happy for The Newbie Parent CIC to contact me about this enquiry.",
+      label: "I am happy for The Newbie Parent to contact me about this enquiry.",
       required: true,
     },
   ];
@@ -985,7 +985,7 @@ function partnersPage() {
 function impactPage() {
   const title = "Impact";
   const description =
-    "How The Newbie Parent CIC measures reach, experience and change, and what it publishes when a reporting cycle closes.";
+    "How The Newbie Parent measures reach, experience and change, and what it publishes when a reporting cycle closes.";
 
   const outcomes = projectOutcomes.length
     ? `<div class="np-table-wrap" tabindex="0" role="region" aria-labelledby="impact-outcomes-so-far">
@@ -1214,7 +1214,7 @@ function resourcesPage() {
 function eventsPage() {
   const title = "Events";
   const description =
-    "Community meet-ups, workshops and family days from The Newbie Parent CIC, and how to host one with us.";
+    "Community meet-ups, workshops and family days from The Newbie Parent, and how to host one with us.";
 
   const fields: FormField[] = [
     { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
@@ -1236,7 +1236,7 @@ function eventsPage() {
     {
       kind: "consent",
       name: "consent",
-      label: "I am happy for The Newbie Parent CIC to contact me about this event idea.",
+      label: "I am happy for The Newbie Parent to contact me about this event idea.",
       required: true,
     },
   ];
@@ -1336,7 +1336,7 @@ function eventsPage() {
 function contactPage() {
   const title = "Contact";
   const description =
-    "Contact The Newbie Parent CIC about volunteering, partnerships, funding, podcast guests, press or community events.";
+    "Contact The Newbie Parent about volunteering, partnerships, funding, podcast guests, press or community events.";
 
   const fields: FormField[] = [
     { kind: "text", name: "name", label: "Your name", required: true, autocomplete: "name" },
@@ -1365,7 +1365,7 @@ function contactPage() {
     {
       kind: "consent",
       name: "consent",
-      label: "I am happy for The Newbie Parent CIC to contact me about this message.",
+      label: "I am happy for The Newbie Parent to contact me about this message.",
       required: true,
     },
   ];
@@ -1447,21 +1447,21 @@ function contactPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* The CIC                                                                    */
+/* The organisation                                                           */
 /* -------------------------------------------------------------------------- */
 
 function cicPage() {
-  const title = "The Newbie Parent CIC";
+  const title = "The Newbie Parent";
   const description =
-    "What The Newbie Parent CIC is, why it exists, how it is governed, the projects it runs and the difference it is trying to make.";
+    "What The Newbie Parent is, why it exists, how it is governed, the projects it runs and the difference it is trying to make.";
 
   const html = `<div class="np-wide np-cic-overview">
     <div>
-      <p class="np-lede">The Newbie Parent CIC is the organisation behind our programmes, partnerships and podcast. It exists to make practical, inclusive support easier for parents, caregivers and families to find.</p>
+      <p class="np-lede">The Newbie Parent is the organisation behind our programmes, partnerships and podcast. It exists to make practical, inclusive support easier for parents, caregivers and families to find.</p>
       ${sectionIndex([
-        ["cic-purpose", "Why the CIC exists"],
+        ["cic-purpose", "Why the organisation exists"],
         ["cic-what", "What a CIC is"],
-        ["cic-governance", "How the CIC is governed"],
+        ["cic-governance", "How the organisation is governed"],
         ["cic-projects", "Projects"],
         ["cic-impact", "Impact"],
         ["cic-support", "Support the work"],
@@ -1472,8 +1472,8 @@ function cicPage() {
     </dl>
   </div>
   <section class="np-section" aria-labelledby="cic-purpose">
-    <h2 id="cic-purpose">Why the CIC exists</h2>
-    <p>Our community purpose sets the boundary for everything the CIC does. Work is only taken on when it can show a benefit to families, and the board is accountable for keeping it that way.</p>
+    <h2 id="cic-purpose">Why the organisation exists</h2>
+    <p>Our community purpose sets the boundary for everything we do. Work is only taken on when it can show a benefit to families, and the board is accountable for keeping it that way.</p>
     <ul class="np-roles" role="list">
       ${cicPillars.map((pillar) => `<li class="np-role">
         <span class="np-role__icon">${icon(pillar.icon)}</span>
@@ -1490,7 +1490,7 @@ function cicPage() {
     </ul>
   </section>
   <section class="np-section" aria-labelledby="cic-governance">
-    <h2 id="cic-governance">How the CIC is governed</h2>
+    <h2 id="cic-governance">How the organisation is governed</h2>
     <p>Directors hold accountability, advisers test the thinking and the people delivering the work report back. That loop is what keeps the community purpose real rather than a statement on a page.</p>
     <div class="np-wide"><ol class="np-steps np-governance-flow" role="list">
       ${cicGovernance.map((step, index) => `<li>
@@ -1502,13 +1502,13 @@ function cicPage() {
   </section>
   <section class="np-section" aria-labelledby="cic-projects">
     <h2 id="cic-projects">Projects</h2>
-    <p>The CIC is set up to hold more than one project. Each one has a clear purpose, a way to take part and a public account of what happened.</p>
+    <p>The organisation is set up to hold more than one project. Each one has a clear purpose, a way to take part and a public account of what happened.</p>
     ${projectList("h3")}
     <p class="np-textlink"><a href="/projects/">See all projects</a></p>
   </section>
   <section class="np-section" aria-labelledby="cic-impact">
     <h2 id="cic-impact">Impact</h2>
-    <p>These are the confirmed figures The Newbie Parent CIC can currently publish.</p>
+    <p>These are the confirmed figures The Newbie Parent can currently publish.</p>
     <p class="np-note">${escapeHtml(impactNote)}</p>
     <ul class="np-stats np-stats--4" role="list">
       ${impactStats.map((stat) => `<li><strong>${escapeHtml(stat.value)}</strong><span>${escapeHtml(stat.label)}</span></li>`).join("")}
@@ -1545,13 +1545,13 @@ function cicPage() {
   return {
     title,
     description,
-    label: "The CIC",
+    label: "The organisation",
     blocks: [
       hero(
         {
           title: "A community interest company, accountable to families.",
           description:
-            "The Newbie Parent CIC provides the legal structure, governance and accountability for our community programmes and partnerships.",
+            "The Newbie Parent provides the legal structure, governance and accountability for our community programmes and partnerships.",
           section: "About us",
           action: { label: "Donate", href: "/donate/" },
         },
@@ -1562,7 +1562,7 @@ function cicPage() {
         type: "signpost_no_image",
         settings: { ...bodySettings, hide_border: true },
         layout: "button_right",
-        heading: copy("Questions about the CIC?"),
+        heading: copy("Questions about the organisation?"),
         description: copyParagraph(
           "Ask about governance, our community purpose, funding or how a decision was made. We will point you to the right person.",
         ),
@@ -1582,14 +1582,14 @@ function cicPage() {
 function donatePage() {
   const title = "Donate";
   const description =
-    "Information about giving to The Newbie Parent CIC and other ways to support our work with families.";
+    "Information about giving to The Newbie Parent and other ways to support our work with families.";
 
   const donationLink = siteConfig.donationUrl;
 
   const give = donationLink
     ? `<p class="np-lede">Donations are processed securely by our payment provider. You can give once or set up a monthly gift.</p>
       <p><a class="np-button" href="${escapeHtml(donationLink)}" target="_blank" rel="noreferrer noopener">Donate securely</a></p>
-      <p class="np-note">You will be taken to a secure payment page. The Newbie Parent CIC does not store your card details.</p>`
+      <p class="np-note">You will be taken to a secure payment page. The Newbie Parent does not store your card details.</p>`
     : `<p class="np-lede">${escapeHtml(donationStatement[0])}</p>
       <p>${escapeHtml(donationStatement[1])}</p>
       <p class="np-note">${escapeHtml(donationNote)}</p>`;
@@ -1599,7 +1599,7 @@ function donatePage() {
   const html = `${give}
   <section class="np-section" aria-labelledby="donate-other">
     <h2 id="donate-other">Other ways to help</h2>
-    <p>While the donation facility is being set up, there are other ways to support The Newbie Parent CIC.</p>
+    <p>While the donation facility is being set up, there are other ways to support The Newbie Parent.</p>
     <ul class="np-roles np-roles--3" role="list">
       ${alternativeSupport.map((option) => `<li class="np-role">
         <span class="np-role__icon">${icon(option.icon)}</span>
@@ -1629,7 +1629,7 @@ function donatePage() {
           title: donationLink ? "Help us keep support within reach." : "Support our work with families.",
           description: donationLink
             ? "Your donation pays for the materials, venues, volunteer expenses and accessible resources that make our work possible."
-            : "The Newbie Parent CIC is establishing its financial and administrative systems to support community projects. A public donation facility will be introduced once appropriate payment arrangements and financial controls are in place.",
+            : "The Newbie Parent is establishing its financial and administrative systems to support community projects. A public donation facility will be introduced once appropriate payment arrangements and financial controls are in place.",
           section: "Support us",
           action: donationLink
             ? { label: "Donate securely", href: donationLink }
@@ -1675,13 +1675,13 @@ function projectList(heading: "h2" | "h3" = "h2") {
 function projectsPage() {
   const title = "Projects";
   const description =
-    `Explore the community projects The Newbie Parent CIC is developing, including the ${recordAttemptProject.title}.`;
+    `Explore the community projects The Newbie Parent is developing, including the ${recordAttemptProject.title}.`;
 
-  const list = `<p class="np-lede">Projects are how the CIC turns its community purpose into something specific: a shared goal, a delivery plan and a way to report what changes.</p>
+  const list = `<p class="np-lede">Projects are how the organisation turns its community purpose into something specific: a shared goal, a delivery plan and a way to report what changes.</p>
     <div class="np-wide np-project-showcase">${projectList()}</div>
     <section class="np-section" aria-labelledby="next-project">
       <h2 id="next-project">What comes next</h2>
-      <p>The CIC is designed to hold several projects at once. As new community initiatives are agreed, they will be published here with the same structure: purpose, updates, ways to take part and a clear account of the outcome.</p>
+      <p>The organisation is designed to hold several projects at once. As new community initiatives are agreed, they will be published here with the same structure: purpose, updates, ways to take part and a clear account of the outcome.</p>
       <p>If you have an idea for a project, or want to fund one, <a href="/partners/">talk to us about a partnership</a>.</p>
     </section>`;
 

@@ -10,11 +10,11 @@ import { readEvent } from "./schedule";
 const templates = {
   reminder: {
     subject: eventTitle + " · Interview reminder",
-    text: (name: string, when: string, reference: string) => `Hello ${name},\n\nThis is a reminder that your six-minute interview is at ${when}. Booking ${reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent CIC`,
+    text: (name: string, when: string, reference: string) => `Hello ${name},\n\nThis is a reminder that your six-minute interview is at ${when}. Booking ${reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent`,
   },
   custom: {
     subject: eventTitle,
-    text: (name: string, when: string, reference: string, body?: string) => `Hello ${name},\n\n${body || ""}\n\nYour interview is at ${when}. Booking ${reference}.\n\nThe Newbie Parent CIC`,
+    text: (name: string, when: string, reference: string, body?: string) => `Hello ${name},\n\n${body || ""}\n\nYour interview is at ${when}. Booking ${reference}.\n\nThe Newbie Parent`,
   },
 } as const;
 
@@ -40,7 +40,7 @@ export async function sendToParticipants(actor: AdminActor, references: string[]
         data: {
           dedupeKey, reference: booking.reference, email: booking.email, kind: input.kind,
           subject, text,
-          html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent CIC</p>`,
+          html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent</p>`,
           actorId: actor.id,
         },
       });
@@ -145,12 +145,12 @@ export async function queueDueReminders(now = new Date()) {
     const existing = await db.outboxMessage.findUnique({ where: { dedupeKey } });
     if (existing) continue;
     const when = dateFormatter(event.timeZone ?? "UTC").format(new Date(startsAt));
-    const text = `Hello ${booking.name},\n\nYour six-minute interview is at ${when}. Booking ${booking.reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent CIC`;
+    const text = `Hello ${booking.name},\n\nYour six-minute interview is at ${when}. Booking ${booking.reference}.\n\nYou can confirm attendance or reschedule from the link in your confirmation email.\n\nThe Newbie Parent`;
     await db.outboxMessage.create({
       data: {
         dedupeKey, reference: booking.reference, email: booking.email, kind: "reminder",
         subject: eventTitle + " · Interview reminder (" + label + ")",
-        text, html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent CIC</p>`,
+        text, html: `<h1>${escapeHtml(eventTitle)}</h1><p>${escapeHtml(text).replaceAll("\n\n", "</p><p>").replaceAll("\n", "<br>")}</p><p>The Newbie Parent</p>`,
       },
     });
     queued++;

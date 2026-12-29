@@ -104,11 +104,11 @@ const perspectives = [
     layout: "image_left",
     asset: community,
     author_asset: logo,
-    quote: description("The Newbie Parent CIC provides the governance for our community programmes and partnerships. Directors oversee the work, advisers bring specialist knowledge, and volunteers and partners help us deliver activities with families."),
+    quote: description("The Newbie Parent provides the governance for our community programmes and partnerships. Directors oversee the work, advisers bring specialist knowledge, and volunteers and partners help us deliver activities with families."),
     cta: cta("Team and governance", "/team-and-governance/"),
-    cta_label: { text: "The Newbie Parent CIC" },
+    cta_label: { text: "The Newbie Parent" },
     cta_heading: heading("Meet the people who guide and deliver our work"),
-    quote_details: [{ copy: { text: "The Newbie Parent CIC" } }, { copy: { text: "Team and governance" } }],
+    quote_details: [{ copy: { text: "The Newbie Parent" } }, { copy: { text: "Team and governance" } }],
   },
   {
     layout: "image_left",
@@ -128,7 +128,7 @@ const perspectives = [
     cta: cta("Explore our impact", "/impact/"),
     cta_label: { text: "Community impact" },
     cta_heading: heading("How we look at the difference our work makes"),
-    quote_details: [{ copy: { text: "The Newbie Parent CIC" } }, { copy: { text: "Our approach to impact" } }],
+    quote_details: [{ copy: { text: "The Newbie Parent" } }, { copy: { text: "Our approach to impact" } }],
   },
 ];
 

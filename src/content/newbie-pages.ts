@@ -53,7 +53,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         paragraphs: ["Helping Parents Learn from Parents, One Conversation at a Time."],
         links: [
           { label: "Meet the founders", href: "/founders/" },
-          { label: "About the CIC", href: "/the-cic/" },
+          { label: "About the organisation", href: "/the-cic/" },
         ],
       },
     ],
@@ -79,11 +79,11 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         title: "How the work grew",
         paragraphs: [
           "Through The Newbie Parent Podcast, community initiatives, educational resources and partnerships, The Newbie Parent aims to create a welcoming platform where parents and families can access practical knowledge, share experiences and build meaningful connections.",
-          "The Newbie Parent CIC provides the governance structure for that work, with directors, advisers, volunteers and partners helping to shape and deliver it.",
+          "The Newbie Parent provides the governance structure for that work, with directors, advisers, volunteers and partners helping to shape and deliver it.",
         ],
         links: [
           { label: "Team and governance", href: "/team-and-governance/" },
-          { label: "Learn about the CIC", href: "/the-cic/" },
+          { label: "Learn about the organisation", href: "/the-cic/" },
         ],
       },
     ],
@@ -219,7 +219,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       {
         title: "Booking an interview",
         paragraphs: [
-          "For the Official World Record Attempt, The Newbie Parent CIC uses your name, email, interview topic and any optional details you provide to organise your interview. We record the terms you accept, when you accept them and any attendance confirmation you give.",
+          "For the Official World Record Attempt, The Newbie Parent uses your name, email, interview topic and any optional details you provide to organise your interview. We record the terms you accept, when you accept them and any attendance confirmation you give.",
           "We use Neon Postgres to store bookings and Resend to send verification codes and calendar invitations and track whether confirmation emails arrive or bounce. The public schedule shows interview times and availability. If you choose Google Calendar, the link shares your interview time, format and booking reference with Google.",
         ],
       },
@@ -275,7 +275,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       {
         title: "About The Newbie Parent",
         paragraphs: [
-          "The Newbie Parent supports parents, caregivers and families through education, podcast conversations, community activities and practical initiatives. The Newbie Parent CIC provides the governance structure for its programmes, partnerships and initiatives.",
+          "The Newbie Parent supports parents, caregivers and families through education, podcast conversations, community activities and practical initiatives. The Newbie Parent provides the governance structure for its programmes, partnerships and initiatives.",
         ],
         links: [
           { label: "About the organisation", href: "/about/" },

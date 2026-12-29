@@ -94,11 +94,11 @@ export const impactPrinciples = [
   "Credit volunteers and partners for their contribution",
 ] as const;
 
-/** Confirmed figures supplied by The Newbie Parent CIC for publication. */
+/** Confirmed figures supplied by The Newbie Parent for publication. */
 export const impactStats = [
-  { value: "Over 500", label: "families reached", note: "Reported by The Newbie Parent CIC" },
+  { value: "Over 500", label: "families reached", note: "Reported by The Newbie Parent" },
   { value: "Pending", label: "sessions delivered", note: "Verified figure to be confirmed" },
-  { value: "50", label: "volunteer hours", note: "Reported by The Newbie Parent CIC" },
+  { value: "50", label: "volunteer hours", note: "Reported by The Newbie Parent" },
   { value: "1", label: "partner", note: "Anglia Ruskin University, Cambridge" },
 ] as const;
 
@@ -106,7 +106,7 @@ export const impactPartnerNote =
   "Our current partner is Anglia Ruskin University, Cambridge. They are a project partner, not a funder.";
 
 export const impactNote =
-  "These are the confirmed figures The Newbie Parent CIC can currently publish. Sessions delivered will be added once a verified total is available.";
+  "These are the confirmed figures The Newbie Parent can currently publish. Sessions delivered will be added once a verified total is available.";
 
 export const projectOutcomes: readonly {
   project: string;

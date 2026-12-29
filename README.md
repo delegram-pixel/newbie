@@ -1,6 +1,6 @@
 # The Newbie Parent
 
-A Next.js 16 site for The Newbie Parent and The Newbie Parent CIC. The captured Few & Far template supplies the stylesheet, page blocks and motion. The page models supply the organisation’s content, imagery and links.
+A Next.js 16 site for The Newbie Parent. The captured Few & Far template supplies the stylesheet, page blocks and motion. The page models supply the organisation’s content, imagery and links.
 
 ## Run locally
 
@@ -77,7 +77,7 @@ Set `BOOKING_TEST_DATABASE_URL` to a test Postgres role with permission to creat
 
 ## Update content
 
-- The [homepage model](src/content/newbie-home.ts) defines the homepage sections. Editorial pages live in [newbie-pages.ts](src/content/newbie-pages.ts); the structured pages (team, projects, volunteer, partners, impact, resources, events, contact, the CIC and donations) each read from their own module under `src/content/`.
+- The [homepage model](src/content/newbie-home.ts) defines the homepage sections. Editorial pages live in [newbie-pages.ts](src/content/newbie-pages.ts); the structured pages (team, projects, volunteer, partners, impact, resources, events, contact, the organisation and donations) each read from their own module under `src/content/`.
 - The [podcast catalogue](src/content/newbie-podcast.ts) uses episodes from the [official YouTube playlist](https://www.youtube.com/playlist?list=PLgXAdSzPEizOGVTiSwH_MJLQv3qdajEbI).
 - The [brand artwork and family photography](public/newbie) come from [The Newbie Parent’s existing website](https://thenewbieparent.com/). The featured episode artwork is the official YouTube thumbnail. The podcast overview uses a [stock recording photo from Unsplash](https://images.unsplash.com/photo-1648146490209-cc874294354a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D).
 - The donate page reads `NEXT_PUBLIC_DONATION_URL`. Until it is set, visitors can pledge and the site says online card giving is being set up. Team names, impact figures, grant criteria and sponsorship prices are placeholder data that must be confirmed before launch; [INTEGRATIONS.md](docs/research/INTEGRATIONS.md) lists exactly what to replace.

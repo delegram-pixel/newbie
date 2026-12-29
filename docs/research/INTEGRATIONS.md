@@ -17,7 +17,7 @@ registration, migrations, the mail queue and acceptance tests.
 | `src/content/newbie-impact.ts` | Measures, outcomes, reporting steps and published reports |
 | `src/content/newbie-resources.ts` | Curated external resources and in-development guides |
 | `src/content/newbie-events.ts` | Event types, expectations and public listings |
-| `src/content/newbie-cic.ts` | CIC facts, pillars, governance and "what a CIC is" copy |
+| `src/content/newbie-cic.ts` | Organisation facts, pillars, governance and "what a CIC is" copy |
 | `src/content/newbie-donate.ts` | Giving options, donation impact examples, pledge amounts and FAQs |
 | `src/content/newbie-pages.ts` | Editorial pages (about, founders, our work, safeguarding, privacy, media…) |
 | `src/content/newbie-site.ts` | Contact details, form endpoint, donation URL and social links |
@@ -145,7 +145,7 @@ implemented yet.
 
 Recurring giving, Gift Aid declarations and donor receipts should stay inside
 the payment provider; do not collect card data in this app. The page already
-explains that the CIC is not a registered charity and cannot claim Gift Aid, so
+explains that the organisation is not a registered charity and cannot claim Gift Aid, so
 update that answer if the status changes.
 
 ### Membership

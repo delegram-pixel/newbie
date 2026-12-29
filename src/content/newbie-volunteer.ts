@@ -79,7 +79,7 @@ export const volunteerRoles: readonly VolunteerRole[] = [
     commitment: flexibleCommitment,
     tasks: [
       "Share opportunities with local groups and networks",
-      "Represent The Newbie Parent CIC at community meetings",
+      "Represent The Newbie Parent at community meetings",
       "Feed back what families and partners need",
     ],
     suitedTo: "Approachable people who are connected to their local community.",
