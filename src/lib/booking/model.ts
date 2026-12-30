@@ -11,9 +11,9 @@ export const slotMinutes = interviewMinutes + transitionMinutes;
 
 export const consentTerms = [
   { kind: "participation", version: "1", wording: "I agree to the event terms, take part in the interview and follow the published event timing rules." },
-  { kind: "recording", version: "1", wording: "I consent to my interview being recorded and filmed by The Newbie Parent CIC for the Official World Record Attempt and its evidence." },
-  { kind: "publication", version: "1", wording: "I consent to my interview being published by The Newbie Parent CIC." },
-  { kind: "privacy", version: "1", wording: "I have read the privacy notice and agree to The Newbie Parent CIC using my details to organise my interview and contact me about this booking." },
+  { kind: "recording", version: "1", wording: "I consent to my interview being recorded and filmed by The Newbie Parent for the Official World Record Attempt and its evidence." },
+  { kind: "publication", version: "1", wording: "I consent to my interview being published by The Newbie Parent." },
+  { kind: "privacy", version: "1", wording: "I have read the privacy notice and agree to The Newbie Parent using my details to organise my interview and contact me about this booking." },
 ] as const;
 
 export type Participant = {
@@ -63,7 +63,7 @@ export function googleCalendar(booking: Confirmation) {
     action: "TEMPLATE", text: eventTitle,
     dates: calendarInstant(booking.startsAt) + "/" + calendarInstant(booking.endsAt),
     ctz: booking.timeZone, location: booking.format,
-    details: "The Newbie Parent CIC · Interview booking " + booking.reference,
+    details: "The Newbie Parent · Interview booking " + booking.reference,
   });
   return "https://calendar.google.com/calendar/render?" + query;
 }

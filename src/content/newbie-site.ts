@@ -5,7 +5,7 @@ const spotify = "https://open.spotify.com/show/1nwlTEziPbQ8Fq3Zyapfnt";
 
 export const organisation = {
   publicName: "The Newbie Parent",
-  registeredName: "The Newbie Parent CIC",
+  registeredName: "The Newbie Parent",
   website: "www.thenewbieparent.com",
   legalForm: "Community Interest Company (CIC), limited by guarantee",
   registrationStatus: "Successfully incorporated in the UK",

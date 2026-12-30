@@ -97,7 +97,7 @@ export function adaptRuntime(source) {
   );
   replace('transform:["translate(-9%)","translate(0)"]', 'transform:["translate(-3%)","translate(0)"]');
   replace('src:"/static/images/marque.svg",width:"26",height:"26",alt:"Few and Far logo"', 'src:"/newbie/logo.webp",width:"140",height:"100",alt:"The Newbie Parent"');
-  replace(' © Few and Far Ltd ', ' © The Newbie Parent CIC ');
+  replace(' © Few and Far Ltd ', ' © The Newbie Parent ');
   replace('flex gap-[20px] text-[14px] text-brand-white', 'flex flex-wrap gap-[20px] text-[14px] text-brand-white');
   replace(' Digital tips and charity tricks to your inbox ', ' News for parents and caregivers ');
 

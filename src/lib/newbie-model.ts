@@ -13,13 +13,13 @@ function nav(text: string, href: string, indicator?: boolean): NavigationItem {
 }
 
 const about = nav("About us", "/about/");
+const team = nav("Team and governance", "/team-and-governance/");
 const work = nav("Our work", "/our-work/");
 const projects = nav("Projects", "/projects/");
 const podcast = nav("Podcast", "/podcast/");
 const resources = nav("Resources", "/resources/");
 const involved = nav("Get involved", "/get-involved/", true);
 const contact = nav("Contact us", "/contact/");
-const donate = nav("Donate", "/donate/", true);
 
 const sectionParents: Record<string, NavigationItem> = {
   "/the-cic": about,
@@ -70,7 +70,7 @@ function menuCard({
 const header = {
   menu_ctas: [
     menuCard({
-      title: "The Newbie Parent CIC",
+      title: "The Newbie Parent",
       description: "Meet the organisation behind our community programmes and partnerships.",
       href: "/the-cic/",
       image: "family",
@@ -103,8 +103,8 @@ const header = {
 };
 
 const navs = {
-  header: [about, work, projects, podcast],
-  menu: [about, work, projects, podcast, resources, involved, donate, contact],
+  header: [about, team, work, projects, podcast],
+  menu: [about, team, work, projects, podcast, resources, involved, contact],
   social: [
     nav("Instagram", contactChannels.instagram),
     nav("YouTube", contactChannels.youtube),
@@ -114,7 +114,6 @@ const navs = {
   footer: [],
   footer_misc: [
     nav("Projects", "/projects/"),
-    nav("Team and governance", "/team-and-governance/"),
     nav(recordAttemptProject.title, recordAttemptHref),
     nav("Donate", "/donate/"),
     nav("Safeguarding", "/safeguarding/"),
@@ -125,7 +124,7 @@ const navs = {
 
 const footer = {
   creds_heading: { html: "Led by <em>community</em>" },
-  creds_description: { html: '<p>The Newbie Parent CIC oversees our community programmes and partnerships. Our board, advisers, volunteers and partners help deliver the work.</p><p><a href="/the-cic/">Learn about the CIC</a></p>' },
+  creds_description: { html: '<p>The Newbie Parent oversees our community programmes and partnerships. Our board, advisers, volunteers and partners help deliver the work.</p><p><a href="/the-cic/">Learn about the organisation</a></p>' },
   creds_logos: [],
   newsletter_heading: { html: "News for parents and caregivers" },
   newsletter_description: { html: "<p>Keep up with new podcast episodes, resources, community events and ways to get involved.</p>" },
@@ -152,7 +151,7 @@ export function buildNewbieModel(
 
   return {
     pagemeta: {
-      title: route === "/" ? "The Newbie Parent | Family and community support" : `${title} | The Newbie Parent`,
+      title: route === "/" ? "The Newbie Parent | Family and community support" : title === organisation.publicName ? title : `${title} | The Newbie Parent`,
       description,
       noindex: false,
     },
