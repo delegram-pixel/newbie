@@ -28,7 +28,7 @@ import {
 } from "./newbie-partners";
 import { cicFacts, cicGovernance, cicMeaning, cicPillars } from "./newbie-cic";
 import { alternativeSupport, donationFaqs, donationNote, donationStatement } from "./newbie-donate";
-import { siteConfig } from "./newbie-site";
+import { organisation, siteConfig } from "./newbie-site";
 import { eventExpectations, eventSteps, eventTypes, upcomingEvents } from "./newbie-events";
 import { resourceCategories, resources, resourceToolkits } from "./newbie-resources";
 import { volunteerAsks, volunteerGives, volunteerNotes, volunteerRoles, volunteerSteps } from "./newbie-volunteer";
@@ -120,10 +120,6 @@ export const newbieInteriorRoutes = [
 
 function copy(value: string) {
   return { html: escapeHtml(value), classes: null };
-}
-
-function rich(value: string) {
-  return { html: value, classes: null };
 }
 
 function copyParagraph(value: string) {
@@ -344,113 +340,166 @@ function podcast() {
 /* Team and governance                                                        */
 /* -------------------------------------------------------------------------- */
 
-const roleIcons: Readonly<Record<TeamMember["icon"], string>> = {
-  community:
-    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  operations:
-    '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
-  partnerships:
-    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-  strategy:
-    '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
-  legal:
-    '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
-  finance:
-    '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
-  research:
-    '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
-  secretary:
-    '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-};
+const profileArrow = `<svg class="np-tg-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`;
 
-function personCard(member: TeamMember) {
+function profileMedia(member: TeamMember) {
+  if (member.photo) {
+    return `<img src="${escapeHtml(member.photo.src)}" alt="${escapeHtml(member.photo.alt)}" loading="lazy" decoding="async">`;
+  }
+  const initials = member.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return `<span class="np-tg-monogram" aria-hidden="true">${escapeHtml(initials)}</span>`;
+}
+
+function personProfile(member: TeamMember) {
   const paragraphs = member.bio.split(/\n\n+/).filter(Boolean);
-  const excerpt = paragraphs[0] ?? "";
-  const focus = member.expertise.slice(0, 3);
-  const media = member.photo
-    ? `<img src="${escapeHtml(member.photo.src)}" alt="${escapeHtml(member.photo.alt)}" width="88" height="88" loading="lazy" decoding="async">`
-    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${roleIcons[member.icon]}</svg>`;
-  const identity = `<h3 class="np-person__name">${escapeHtml(member.name)}</h3><p class="np-person__role">${escapeHtml(member.role)}</p>`;
+  const [intro, ...rest] = paragraphs;
+  const id = member.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const bio = rest.length
+    ? `<details class="np-tg-bio">
+        <summary>
+          <span class="np-tg-bio__open">Read full biography</span>
+          <span class="np-tg-bio__close">Close biography</span>
+          <span class="np-tg-bio__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="np-tg-bio__body">
+          ${rest.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+        </div>
+      </details>`
+    : "";
 
-  return `<article class="np-person" data-group="${member.group}">
-    <div class="np-person__head">
-      <div class="np-person__media">${media}</div>
-      <div class="np-person__id">
-        ${identity}
-      </div>
-    </div>
-    <p class="np-person__excerpt">${escapeHtml(excerpt)}</p>
-    <div class="np-person__focus" aria-label="Areas of expertise">
-      ${focus.map((item) => `<span class="np-person__chip">${escapeHtml(item)}</span>`).join("")}
-    </div>
-    <button class="np-person__action" type="button" data-profile-open aria-haspopup="dialog" aria-label="View full profile for ${escapeHtml(member.name)}">
-      <span>View full profile</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
-      </svg>
-    </button>
-    <template data-profile-content>
-      <div class="np-profile-dialog__bio">
-        ${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
-      </div>
-      <div class="np-profile-dialog__details">
+  return `<article class="np-tg-person${member.photo ? "" : " np-tg-person--monogram"}" id="${id}" aria-labelledby="${id}-name">
+    <div class="np-tg-person__media">${profileMedia(member)}</div>
+    <div class="np-tg-person__body">
+      <h3 class="np-tg-person__name" id="${id}-name">${escapeHtml(member.name)}</h3>
+      <p class="np-tg-person__role">${escapeHtml(member.role)}</p>
+      <p class="np-tg-person__intro">${escapeHtml(intro ?? "")}</p>
+      <div class="np-tg-person__details">
         <div>
-          <h3>Responsibilities</h3>
-          <ul>${member.responsibilities.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+          <h4 class="np-tg-label">Responsibilities</h4>
+          <ul class="np-tg-list" role="list">${member.responsibilities.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
         </div>
         <div>
-          <h3>Areas of expertise</h3>
-          <ul class="np-profile-dialog__chips">${member.expertise.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+          <h4 class="np-tg-label">Areas of expertise</h4>
+          <p class="np-tg-expertise">${member.expertise.map((item) => escapeHtml(item)).join(", ")}</p>
         </div>
       </div>
-    </template>
+      ${bio}
+    </div>
   </article>`;
 }
 
 function teamPage() {
   const title = "Team and governance";
   const description =
-    "Meet the directors who govern The Newbie Parent and keep its community purpose accountable.";
+    "Meet the board of directors of The Newbie Parent, see how decisions are made and find out how to work with the board.";
   const board = teamMembers.filter((member) => member.group === "board");
   const advisory = teamMembers.filter((member) => member.group === "advisory");
-  const indexLinks: [string, string][] = [
-    ["board-of-directors", teamGroups.board.title],
-    ...(advisory.length ? [["advisory-team", teamGroups.advisory.title] as [string, string]] : []),
-    ["governance", "How decisions are made"],
-  ];
 
-  const intro = `<p class="np-lede">The Newbie Parent is a team-led organisation. A board of directors holds accountability for the organisation, sets direction and keeps decisions tied to its community purpose.</p>
-    <ul class="np-stats${advisory.length ? "" : " np-stats--2"}" role="list">
-      <li><strong>${board.length}</strong><span>directors on the board</span></li>
-      ${advisory.length ? `<li><strong>${advisory.length}</strong><span>advisers and volunteer leaders</span></li>` : ""}
-      <li><strong>1</strong><span>community interest company</span></li>
-    </ul>
-    <p>Each card gives a snapshot of the people behind our work. Open a profile to read the full biography, responsibilities and areas of expertise.</p>`;
+  const governanceSteps = [
+    {
+      title: "Set direction",
+      body: "The board agrees the organisation's purpose, annual priorities and the programmes it will support.",
+    },
+    {
+      title: "Oversee resources",
+      body: "Directors review budgets, funding, risk and delivery, and ask what a decision will change for families.",
+    },
+    {
+      title: "Report back",
+      body: "Minutes, decisions and impact reporting keep the board accountable to the community it serves.",
+    },
+  ] as const;
 
-  const governance = `<section class="np-section" aria-labelledby="governance">
-    <h2 id="governance">How decisions are made</h2>
-    <p>Governance is the structure that keeps a community organisation accountable. At The Newbie Parent it works in three repeating steps.</p>
-    <ol class="np-steps" role="list">
-      <li><span class="np-step__number">01</span><div><h3>Set direction</h3><p>The board agrees the organisation's purpose, annual priorities and the programmes it will support.</p></div></li>
-      <li><span class="np-step__number">02</span><div><h3>Oversee resources</h3><p>Directors review budgets, funding, risk and delivery, and ask what a decision will change for families.</p></div></li>
-      <li><span class="np-step__number">03</span><div><h3>Report back</h3><p>Minutes, decisions and impact reporting keep the board accountable to the community it serves.</p></div></li>
-    </ol>
-    <p><a href="/the-cic/">Read more about The Newbie Parent</a> or <a href="/safeguarding/">read our safeguarding information</a>.</p>
-  </section>`;
+  const page = `<div class="np-tg">
+    <div class="np-tg-hero">
+      <div class="np-tg-inner np-tg-hero__grid">
+        <div class="np-tg-hero__copy">
+          <h1 class="np-tg-hero__title">Team and<br><em>governance</em></h1>
+          <p class="np-tg-hero__lede">The Newbie Parent is a team-led organisation. A board of directors holds accountability for the organisation, sets direction and keeps decisions tied to its community purpose.</p>
+          <div class="np-tg-hero__actions">
+            <a class="np-tg-button" href="#board">Meet the board</a>
+            <a class="np-tg-textlink np-tg-textlink--light" href="#governance">How decisions are made</a>
+          </div>
+          <p class="np-tg-hero__meta">Community interest company · Company number ${escapeHtml(organisation.companyNumber)} · <a href="/the-cic/">About the organisation</a></p>
+        </div>
+        <figure class="np-tg-hero__figure">
+          <img src="${escapeHtml(communityImage.src)}" alt="${escapeHtml(communityImage.alt)}" width="1216" height="896" loading="eager" decoding="async">
+        </figure>
+      </div>
+    </div>
 
-  const html = `${intro}
-    ${sectionIndex(indexLinks)}
-    <section class="np-section" aria-labelledby="board-of-directors">
-      <h2 id="board-of-directors">${escapeHtml(teamGroups.board.title)}</h2>
-      <p>${escapeHtml(teamGroups.board.description)}</p>
-      <div class="np-wide"><div class="np-team">${board.map(personCard).join("")}</div></div>
+    <section class="np-tg-board" id="board" aria-labelledby="board-of-directors">
+      <div class="np-tg-inner">
+        <div class="np-tg-section-head">
+          <h2 id="board-of-directors">${escapeHtml(teamGroups.board.title)}</h2>
+          <p>${escapeHtml(teamGroups.board.description)}</p>
+        </div>
+        <div class="np-tg-people">
+          ${board.map(personProfile).join("")}
+        </div>
+      </div>
     </section>
-    ${advisory.length ? `<section class="np-section" aria-labelledby="advisory-team">
-      <h2 id="advisory-team">${escapeHtml(teamGroups.advisory.title)}</h2>
-      <p>${escapeHtml(teamGroups.advisory.description)}</p>
-      <div class="np-wide"><div class="np-team">${advisory.map(personCard).join("")}</div></div>
-    </section>` : ""}
-    ${governance}`;
+
+    <section class="np-tg-gov" id="governance" aria-labelledby="governance-title">
+      <div class="np-tg-inner">
+        <div class="np-tg-section-head np-tg-section-head--ink">
+          <h2 id="governance-title">How decisions are made</h2>
+          <p>Governance is the structure that keeps a community organisation accountable. At The Newbie Parent it works in three repeating steps.</p>
+        </div>
+        <ol class="np-tg-loop" role="list">
+          ${governanceSteps.map((step, index) => `<li class="np-tg-loop__step">
+            <span class="np-tg-loop__marker" aria-hidden="true">${index + 1}</span>
+            <h3>${escapeHtml(step.title)}</h3>
+            <p>${escapeHtml(step.body)}</p>
+          </li>`).join("")}
+        </ol>
+        <div class="np-tg-loop__return" aria-hidden="true"><span>Repeats</span></div>
+        <p class="np-tg-loop__note">The cycle repeats.</p>
+        ${advisory.length ? `<div class="np-tg-people">${advisory.map(personProfile).join("")}</div>` : ""}
+        <div class="np-tg-support">
+          <div>
+            <h3>${escapeHtml(teamGroups.advisory.title)}</h3>
+            <p>${escapeHtml(teamGroups.advisory.description)}</p>
+          </div>
+          <p class="np-tg-support__link"><a class="np-tg-textlink" href="/volunteer/">Explore volunteering</a></p>
+        </div>
+        <p class="np-tg-gov__foot"><a href="/the-cic/">Read more about The Newbie Parent</a> or <a href="/safeguarding/">read our safeguarding information</a>.</p>
+      </div>
+    </section>
+
+    <section class="np-tg-founders" aria-labelledby="founders-title">
+      <div class="np-tg-inner np-tg-founders__grid">
+        <figure class="np-tg-founders__figure">
+          <img src="${escapeHtml(foundersImage.src)}" alt="${escapeHtml(foundersImage.alt)}" width="683" height="1024" loading="lazy" decoding="async">
+        </figure>
+        <div class="np-tg-founders__copy">
+          <h2 id="founders-title">Founded by Paul and Eugenia. Governed by a <em>board</em>.</h2>
+          <p>Paul and Eugenia started The Newbie Parent and built the podcast. The organisation has grown into a community interest company with directors, advisers and volunteers who share responsibility for its direction, delivery and accountability.</p>
+          <a class="np-tg-textlink" href="/founders/">Read the founders’ story</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="np-tg-cta" id="work-with-us" aria-labelledby="work-with-us-title">
+      <div class="np-tg-inner np-tg-cta__grid">
+        <div class="np-tg-cta__head">
+          <h2 id="work-with-us-title">Work with the board</h2>
+          <p>We welcome conversations with funders, community organisations and people who want to contribute specialist skills.</p>
+        </div>
+        <ul class="np-tg-cta__links" role="list">
+          <li><a href="/contact/"><span><strong>Contact the team</strong><span>Questions for the board, or about our work</span></span>${profileArrow}</a></li>
+          <li><a href="/volunteer/"><span><strong>Explore volunteering</strong><span>Bring your time, skills and ideas</span></span>${profileArrow}</a></li>
+          <li><a href="/partners/"><span><strong>Partner with us</strong><span>Funding, projects and community partnerships</span></span>${profileArrow}</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>`;
 
   return {
     title,
@@ -460,41 +509,13 @@ function teamPage() {
       hero(
         {
           title,
-          description,
+          description: "Meet the board of directors who govern The Newbie Parent and keep its community purpose accountable.",
           section: "About us",
-          action: { label: "Contact the team", href: "/contact/" },
+          action: { label: "Meet the board", href: "#board" },
         },
         communityImage,
       ),
-      articleHtml([html]),
-      {
-        type: "signpost",
-        settings: bodySettings,
-        is_compact: true,
-        layout: "image_right",
-        asset: asset(foundersImage),
-        asset_mobile: null,
-        asset_mobile_options: "desktop",
-        label: { text: "Founders" },
-        heading: rich("Founded by Paul and Eugenia. Governed by a <em>board</em>."),
-        description: copyParagraph(
-          "Paul and Eugenia started The Newbie Parent and built the podcast. The organisation has grown into a community interest company with directors, advisers and volunteers who share responsibility for its direction, delivery and accountability.",
-        ),
-        ctas: [cta({ label: "Read the founders’ story", href: "/founders/" })],
-      },
-      {
-        type: "signpost_no_image",
-        settings: { ...bodySettings, hide_border: true },
-        layout: "button_right",
-        heading: copy("Work with the board"),
-        description: copyParagraph(
-          "We welcome conversations with funders, community organisations and people who want to contribute specialist skills.",
-        ),
-        ctas: [
-          cta({ label: "Contact the team", href: "/contact/" }),
-          cta({ label: "Explore volunteering", href: "/volunteer/" }),
-        ],
-      },
+      articleHtml([page]),
     ],
   };
 }
