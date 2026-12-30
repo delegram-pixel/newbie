@@ -584,120 +584,227 @@ function recordAttemptPage() {
   const title = recordAttemptProject.title;
   const description =
     `Follow The Newbie Parent’s plans for the ${title}. Find project updates, volunteering opportunities, sponsorship and media information.`;
+  const bookingHref = recordAttemptHref + "book/";
+  const arrow = `<svg class="np-wa-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`;
 
-  const facts = `<p class="np-lede">${escapeHtml(recordAttemptProject.summary)}</p>
-    <dl class="np-facts">
-      <div><dt>Status</dt><dd>${escapeHtml(recordAttemptProject.status)}</dd></div>
-      <div><dt>Record category</dt><dd>${escapeHtml(recordAttemptProject.recordCategory ?? "To be confirmed")}</dd></div>
-      <div><dt>Attempt date</dt><dd>${escapeHtml(recordAttemptProject.attemptDate ?? "To be confirmed")}</dd></div>
-      <div><dt>Venue</dt><dd>${escapeHtml(recordAttemptProject.venue ?? "To be confirmed")}</dd></div>
-    </dl>
-    ${sectionIndex([
-      ["how-it-works", "How the attempt will come together"],
-      ["reserve-slot", "Reserve a slot"],
-      ["updates", "Project updates"],
-      ["volunteer", "Volunteer"],
-      ["sponsor", "Sponsorship"],
-      ["faqs", "Questions"],
-      ["media", "Press"],
-    ])}
-    <h2>Why we are doing this</h2>
-    <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the organisation needs for its next stage.</p>
-    <ul class="np-cards np-cards--3" role="list">
-      <li class="np-card"><h3>Bring families together</h3><p>Create a safe, accessible event that families can join together rather than watch from the sidelines.</p></li>
-      <li class="np-card"><h3>Show what community can do</h3><p>Demonstrate the practical difference of a governed, volunteer-powered organisation working with partners.</p></li>
-      <li class="np-card"><h3>Build something lasting</h3><p>Turn the attempt into volunteers, partnerships and learning that continue after the day itself.</p></li>
-    </ul>`;
+  const facts = [
+    ["Status", recordAttemptProject.status],
+    ["Record category", recordAttemptProject.recordCategory ?? "To be confirmed"],
+    ["Attempt date", recordAttemptProject.attemptDate ?? "To be confirmed"],
+    ["Venue", recordAttemptProject.venue ?? "To be confirmed"],
+  ] as const;
 
-  const booking = `<section class="np-section" aria-labelledby="reserve-slot">
-    <p class="np-eyebrow">Participant interviews</p>
-    <h2 id="reserve-slot">Reserve my slot</h2>
-    <p>200 interviews in 24 hours. Each rehearsal interview lasts six minutes, followed by a one-minute transition. Registration stays closed until the date, event time zone, format and timing rules are confirmed, then the 200-slot schedule is locked.</p>
-    <p><a href="${recordAttemptHref}book/">Reserve my slot</a></p>
-  </section>`;
+  const reasons = [
+    {
+      title: "Bring families together",
+      body: "Create a safe, accessible event that families can join together rather than watch from the sidelines.",
+    },
+    {
+      title: "Show what community can do",
+      body: "Demonstrate the practical difference of a governed, volunteer-powered organisation working with partners.",
+    },
+    {
+      title: "Build something lasting",
+      body: "Turn the attempt into volunteers, partnerships and learning that continue after the day itself.",
+    },
+  ] as const;
 
-  const phases = `<section class="np-section" aria-labelledby="how-it-works">
-    <h2 id="how-it-works">How the attempt will come together</h2>
-    <p>There are four stages between the idea and a verified result. We will update this page as each one is confirmed.</p>
-    <ol class="np-timeline" role="list">
-      ${recordAttemptProject.phases.map((phase, index) => `<li data-state="${phase.state}"${phase.state === "current" ? ' aria-current="step"' : ""}>
-        <span class="np-step__number">${String(index + 1).padStart(2, "0")}</span>
-        <div>
-          <h3>${escapeHtml(phase.title)}${phase.state === "current" ? '<span class="np-badge">Current stage</span>' : ""}</h3>
-          <p>${escapeHtml(phase.description)}</p>
+  const updates = recordAttemptProject.updates.length
+    ? `<ol class="np-wa-updates-list" role="list">${recordAttemptProject.updates.map((update) => `<li>
+        <p class="np-wa-update-date">${escapeHtml(update.date)}</p>
+        <h3>${escapeHtml(update.title)}</h3>
+        <p>${escapeHtml(update.body)}</p>
+      </li>`).join("")}</ol>`
+    : `<div class="np-wa-empty">
+        <p class="np-wa-empty__title">No public updates yet</p>
+        <p>The record category, date and venue are still being confirmed. <a href="#newsletter">Get project updates by email</a> to hear before anything is announced publicly.</p>
+      </div>`;
+
+  const page = `<div class="np-wa">
+    <div class="np-wa-hero">
+      <div class="np-wa-inner np-wa-hero__grid">
+        <div class="np-wa-hero__copy">
+          <p class="np-wa-status"><span class="np-wa-status__dot" aria-hidden="true"></span>${escapeHtml(recordAttemptProject.label)} · ${escapeHtml(recordAttemptProject.status)}</p>
+          <h1 class="np-wa-hero__title">Official World<br><em>Record Attempt</em></h1>
+          <p class="np-wa-hero__lede">200 interviews in 24 hours. ${escapeHtml(recordAttemptProject.summary)}</p>
+          <div class="np-wa-hero__actions">
+            <a class="np-wa-button" href="${bookingHref}">Reserve my slot</a>
+            <a class="np-wa-textlink np-wa-textlink--light" href="#volunteer">Volunteer on the day</a>
+          </div>
         </div>
-      </li>`).join("")}
-    </ol>
-  </section>
-  <section class="np-section" aria-labelledby="updates">
-    <h2 id="updates">Project updates</h2>
-    ${recordAttemptProject.updates.length
-      ? `<ol class="np-updates" role="list">${recordAttemptProject.updates.map((update) => `<li>
-          <p class="np-update__date">${escapeHtml(update.date)}</p>
-          <h3>${escapeHtml(update.title)}</h3>
-          <p>${escapeHtml(update.body)}</p>
-        </li>`).join("")}</ol>`
-      : `<div class="np-empty">
-          <p>There are no public updates yet. The record category, date and venue are still being confirmed.</p>
-          <p><a href="#newsletter">Get project updates by email</a> to hear before anything is announced publicly.</p>
-        </div>`}
-  </section>`;
-
-  const volunteer = `<span class="np-anchor" id="volunteer" aria-hidden="true"></span>
-  <section class="np-section" aria-labelledby="volunteer-heading">
-    <p class="np-eyebrow">Volunteer</p>
-    <h2 id="volunteer-heading">Be part of the attempt</h2>
-    <p>The attempt will need a team of trained volunteers on the day, and help with planning before it. Tell us what interests you and we will send role details when they are agreed.</p>
-    <ul class="np-roles" role="list">
-      ${recordAttemptProject.volunteerRoles.map((role) => `<li><h3>${escapeHtml(role.title)}</h3><p>${escapeHtml(role.description)}</p></li>`).join("")}
-    </ul>
-    ${enquiryForm({
-      id: "record-attempt-volunteer",
-      fields: volunteerFields,
-      submitLabel: "Register your interest",
-      subject: `${title} — volunteer interest`,
-    })}
-  </section>`;
-
-  const sponsor = `<span class="np-anchor" id="sponsor" aria-hidden="true"></span>
-  <section class="np-section" aria-labelledby="sponsor-heading">
-    <p class="np-eyebrow">Sponsorship</p>
-    <h2 id="sponsor-heading">Sponsor the attempt</h2>
-    <p>Support can be financial, practical or in-kind. Each level below describes what the contribution makes possible and how we would recognise it.</p>
-    <ul class="np-tiers" role="list">
-      ${recordAttemptProject.sponsorTiers.map((tier) => `<li class="np-tier">
-        <h3>${escapeHtml(tier.name)}</h3>
-        <p class="np-tier__summary">${escapeHtml(tier.summary)}</p>
-        <h4>What it supports</h4>
-        <ul>${tier.support.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-        <p class="np-tier__recognition">${escapeHtml(tier.recognition)}</p>
-      </li>`).join("")}
-    </ul>
-    ${enquiryForm({
-      id: "record-attempt-sponsor",
-      fields: sponsorFields,
-      submitLabel: "Request the sponsorship pack",
-      subject: `${title} — sponsorship enquiry`,
-    })}
-  </section>`;
-
-  const faqs = `<section class="np-section" aria-labelledby="faqs">
-    <h2 id="faqs">Questions</h2>
-    <div class="np-faq">
-      ${recordAttemptProject.faqs.map((faq) => `<details>
-        <summary>${escapeHtml(faq.question)}</summary>
-        <p>${escapeHtml(faq.answer)}</p>
-      </details>`).join("")}
+        <figure class="np-wa-hero__figure">
+          <img src="${escapeHtml(communityImage.src)}" alt="${escapeHtml(communityImage.alt)}" width="1216" height="896" loading="eager" decoding="async">
+        </figure>
+      </div>
     </div>
-  </section>
-  <section class="np-section" aria-labelledby="media">
-    <div class="np-callout">
-      <p class="np-eyebrow">Press</p>
-      <h2 id="media">${escapeHtml(recordAttemptProject.media.title)}</h2>
-      <p>${escapeHtml(recordAttemptProject.media.description)}</p>
-      <p><a href="/media/">Make a media enquiry</a> or <a href="/contact/">contact the team</a>.</p>
-    </div>
-  </section>`;
+
+    <section class="np-wa-facts" aria-label="Project status">
+      <div class="np-wa-inner">
+        <dl class="np-wa-facts__grid">
+          ${facts.map(([term, detail]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(detail)}</dd></div>`).join("")}
+        </dl>
+      </div>
+    </section>
+
+    <section class="np-wa-why" id="why" aria-labelledby="why-title">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <h2 id="why-title">Why we are doing this</h2>
+          <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the organisation needs for its next stage.</p>
+        </div>
+        <ol class="np-wa-reasons" role="list">
+          ${reasons.map((reason, index) => `<li>
+            <span class="np-wa-reasons__num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+            <h3>${escapeHtml(reason.title)}</h3>
+            <p>${escapeHtml(reason.body)}</p>
+          </li>`).join("")}
+        </ol>
+      </div>
+    </section>
+
+    <section class="np-wa-book" id="reserve-slot" aria-labelledby="reserve-title">
+      <div class="np-wa-inner np-wa-book__grid">
+        <div class="np-wa-book__copy">
+          <p class="np-wa-kicker">Participant interviews</p>
+          <h2 id="reserve-title">Reserve my slot</h2>
+          <p>200 interviews in 24 hours. Each rehearsal interview lasts six minutes, followed by a one-minute transition. Registration stays closed until the date, event time zone, format and timing rules are confirmed, then the 200-slot schedule is locked.</p>
+          <a class="np-wa-button" href="${bookingHref}">Reserve my slot</a>
+        </div>
+        <ul class="np-wa-metrics" role="list">
+          <li><strong>200</strong><span>rehearsal interviews</span></li>
+          <li><strong>24</strong><span>hours</span></li>
+          <li><strong>6</strong><span>minutes each</span></li>
+          <li><strong>1</strong><span>minute changeover</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="np-wa-stages" id="how-it-works" aria-labelledby="how-it-works-title">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <h2 id="how-it-works-title">How the attempt will come together</h2>
+          <p>There are four stages between the idea and a verified result. We will update this page as each one is confirmed.</p>
+        </div>
+        <ol class="np-wa-stages__list" role="list">
+          ${recordAttemptProject.phases.map((phase, index) => `<li class="np-wa-stage" data-state="${phase.state}"${phase.state === "current" ? ' aria-current="step"' : ""}>
+            <span class="np-wa-stage__marker" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+            <div class="np-wa-stage__body">
+              <h3>${escapeHtml(phase.title)}${phase.state === "current" ? '<span class="np-wa-badge">Current stage</span>' : ""}</h3>
+              <p>${escapeHtml(phase.description)}</p>
+            </div>
+          </li>`).join("")}
+        </ol>
+      </div>
+    </section>
+
+    <section class="np-wa-updates" id="updates" aria-labelledby="updates-title">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <h2 id="updates-title">Project updates</h2>
+          <p>Milestones, decisions and announcements will be published here as the project moves forward.</p>
+        </div>
+        ${updates}
+      </div>
+    </section>
+
+    <section class="np-wa-volunteer" id="volunteer" aria-labelledby="volunteer-heading">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <p class="np-wa-kicker">Volunteer</p>
+          <h2 id="volunteer-heading">Be part of the attempt</h2>
+          <p>The attempt will need a team of trained volunteers on the day, and help with planning before it. Tell us what interests you and we will send role details when they are agreed.</p>
+        </div>
+        <ul class="np-wa-roles" role="list">
+          ${recordAttemptProject.volunteerRoles.map((role, index) => `<li>
+            <span class="np-wa-roles__num" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>${escapeHtml(role.title)}</h3>
+              <p>${escapeHtml(role.description)}</p>
+            </div>
+          </li>`).join("")}
+        </ul>
+        <div class="np-wa-form" id="volunteer-form">
+          <h3 class="np-wa-form__title">Register your interest</h3>
+          <p class="np-wa-form__lede">Tell us which roles interest you and how you would like to help. We will be in touch when role details are agreed.</p>
+          ${enquiryForm({
+            id: "record-attempt-volunteer",
+            fields: volunteerFields,
+            submitLabel: "Register your interest",
+            subject: `${title} — volunteer interest`,
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section class="np-wa-sponsor" id="sponsor" aria-labelledby="sponsor-heading">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <p class="np-wa-kicker">Sponsorship</p>
+          <h2 id="sponsor-heading">Sponsor the attempt</h2>
+          <p>Support can be financial, practical or in-kind. Each level below describes what the contribution makes possible and how we would recognise it.</p>
+        </div>
+        <ul class="np-wa-tiers" role="list">
+          ${recordAttemptProject.sponsorTiers.map((tier) => `<li class="np-wa-tier">
+            <h3>${escapeHtml(tier.name)}</h3>
+            <p class="np-wa-tier__summary">${escapeHtml(tier.summary)}</p>
+            <p class="np-wa-tier__label">What it supports</p>
+            <ul class="np-wa-tier__list" role="list">${tier.support.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+            <p class="np-wa-tier__recognition">${escapeHtml(tier.recognition)}</p>
+          </li>`).join("")}
+        </ul>
+        <div class="np-wa-form">
+          <h3 class="np-wa-form__title">Request the sponsorship pack</h3>
+          <p class="np-wa-form__lede">Tell us what you could offer and we will send costs, recognition options and next steps.</p>
+          ${enquiryForm({
+            id: "record-attempt-sponsor",
+            fields: sponsorFields,
+            submitLabel: "Request the sponsorship pack",
+            subject: `${title} — sponsorship enquiry`,
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section class="np-wa-faq" id="faqs" aria-labelledby="faqs-title">
+      <div class="np-wa-inner">
+        <div class="np-wa-head">
+          <h2 id="faqs-title">Questions</h2>
+          <p>What is confirmed so far, and what happens next.</p>
+        </div>
+        <div class="np-wa-faq__list">
+          ${recordAttemptProject.faqs.map((faq) => `<details>
+            <summary>${escapeHtml(faq.question)}</summary>
+            <p>${escapeHtml(faq.answer)}</p>
+          </details>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="np-wa-media" id="media" aria-labelledby="media-title">
+      <div class="np-wa-inner">
+        <div class="np-wa-media__box">
+          <p class="np-wa-kicker">Press</p>
+          <h2 id="media-title">${escapeHtml(recordAttemptProject.media.title)}</h2>
+          <p>${escapeHtml(recordAttemptProject.media.description)}</p>
+          <p class="np-wa-media__links"><a class="np-wa-textlink" href="/media/">Make a media enquiry</a><a class="np-wa-textlink" href="/contact/">Contact the team</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="np-wa-cta" aria-labelledby="cta-title">
+      <div class="np-wa-inner np-wa-cta__grid">
+        <div class="np-wa-cta__head">
+          <h2 id="cta-title">Help make it happen</h2>
+          <p>Whether you can give an hour, a skill or a partnership, there is a place for you in this attempt.</p>
+        </div>
+        <ul class="np-wa-cta__links" role="list">
+          <li><a href="${bookingHref}"><span><strong>Reserve my slot</strong><span>Book a six-minute interview time</span></span>${arrow}</a></li>
+          <li><a href="#volunteer"><span><strong>Volunteer on the attempt</strong><span>Join the team on the day or help with planning</span></span>${arrow}</a></li>
+          <li><a href="#sponsor"><span><strong>Sponsor the attempt</strong><span>Funding, venues, equipment or services</span></span>${arrow}</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>`;
 
   return {
     title,
@@ -710,24 +817,11 @@ function recordAttemptPage() {
           description:
             "The Newbie Parent is planning 200 interviews in 24 hours. Reserve an interview time, volunteer on the day or partner with us to make it happen.",
           section: recordAttemptProject.label,
-          action: { label: "Reserve my slot", href: recordAttemptHref + "book/" },
+          action: { label: "Reserve my slot", href: bookingHref },
         },
         communityImage,
       ),
-      articleHtml([facts + booking + phases + volunteer + sponsor + faqs]),
-      {
-        type: "signpost_no_image",
-        settings: { ...bodySettings, hide_border: true },
-        layout: "button_right",
-        heading: copy("Help make it happen"),
-        description: copyParagraph(
-          "Whether you can give an hour, a skill or a partnership, there is a place for you in this attempt.",
-        ),
-        ctas: [
-          cta({ label: "Volunteer on the attempt", href: "#volunteer" }),
-          cta({ label: "Sponsor the attempt", href: "#sponsor" }),
-        ],
-      },
+      articleHtml([page]),
     ],
   };
 }
