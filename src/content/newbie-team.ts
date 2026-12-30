@@ -58,6 +58,10 @@ export const teamMembers: TeamMember[] = [
     role: "Director of Operations and Governance",
     group: "board",
     icon: "operations",
+    photo: {
+      src: "/newbie/team/james-oyinlola.webp",
+      alt: "James Oyinlola, Director of Operations and Governance",
+    },
     bio:
       "James Oyinlola is a Senior Product Security Analyst with over a decade of professional experience spanning engineering, project management, and product security. He is also the founder of JAYSTIIKS Production, where he expresses his passion for music, media, and creative storytelling.\n\nA devoted husband, father, and Christian, James actively serves in his local church through leadership, music, and multimedia. He is passionate about personal development, empowering others, and turning ideas into meaningful projects that positively impact people and communities.",
     responsibilities: [

@@ -6,6 +6,7 @@ import { CookiePreferences, filterAnalyticsEvent } from "@/components/layout/Coo
 import "./globals.css";
 import "./editorial.css";
 import "./team-governance.css";
+import "./record-attempt.css";
 
 export const metadata: Metadata = {
   title: "The Newbie Parent",
