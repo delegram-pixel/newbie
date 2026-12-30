@@ -7,7 +7,6 @@ import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword, passwordProblem, verifyPassword } from "../src/lib/admin/password";
-import { base32Encode, currentTotpStep, generateTotpSecret, otpauthUri, totpCode, verifyTotp } from "../src/lib/admin/totp";
 import { can, canAny, isAdminRole, permissionsFor, roleLabels } from "../src/lib/admin/roles";
 import { bookingStatus, slotStatusLabels } from "../src/lib/admin/types";
 import { evidenceCsv, evidenceReportHtml, scheduleCsv } from "../src/lib/admin/evidence";
@@ -37,22 +36,6 @@ test("password policy and hashing", () => {
   assert.equal(verifyPassword("anything", "not-a-hash"), false);
 });
 
-test("TOTP codes verify within the drift window and reject wrong codes", () => {
-  const secret = generateTotpSecret();
-  assert.match(secret, /^[A-Z2-7]{32}$/);
-  const step = currentTotpStep();
-  assert.equal(verifyTotp(secret, totpCode(secret, step)), true);
-  assert.equal(verifyTotp(secret, totpCode(secret, step - 1)), true);
-  assert.equal(verifyTotp(secret, totpCode(secret, step + 1)), true);
-  assert.equal(verifyTotp(secret, totpCode(secret, step + 5)), false);
-  assert.equal(verifyTotp(secret, "abcdef"), false);
-  const wrong = totpCode(secret, step) === "000000" ? "111111" : "000000";
-  assert.equal(verifyTotp(secret, wrong), false);
-  const uri = otpauthUri(secret, "ops@example.test");
-  assert.ok(uri.startsWith("otpauth://totp/"));
-  assert.ok(uri.includes("secret=" + secret));
-  assert.equal(base32Encode(Uint8Array.from([0])), "AA");
-});
 
 test("roles map to the documented permissions", () => {
   assert.equal(isAdminRole("super_admin"), true);

@@ -50,7 +50,7 @@ The drain queues at most one reminder per booking per threshold: 7 days, 24 hour
 
 ### Admin panel
 
-The admin panel lives at `/admin/` (sign in at `/admin/login/`). It needs the `202612190002_admin_panel` migration: run `yarn booking:migrate` with the admin migration present. Admin accounts sign in with email and password, then enrol or verify a six-digit authenticator code (TOTP).
+The admin panel lives at `/admin/` (sign in at `/admin/login/`). It needs the `202612190002_admin_panel` migration: run `yarn booking:migrate` with the admin migration present. Admin accounts sign in with email and password.
 
 Create the first super admin from the command line, then add other staff as **super admin** inside the panel (or with the same script for recovery):
 

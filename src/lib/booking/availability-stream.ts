@@ -1,4 +1,4 @@
-import { readSchedule } from "./schedule";
+import { publicSlots, readSchedule } from "./schedule";
 
 type Listener = { send: (message: string) => void; close: () => void };
 const listeners = new Set<Listener>();
@@ -13,7 +13,7 @@ async function poll() {
   polling = true;
   try {
     while (listeners.size) {
-      const payload = JSON.stringify((await readSchedule()).slots);
+      const payload = JSON.stringify(publicSlots((await readSchedule()).slots));
       if (payload !== last) {
         last = payload;
         for (const listener of listeners) listener.send("data: " + payload + "\n\n");

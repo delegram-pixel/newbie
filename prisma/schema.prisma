@@ -101,8 +101,6 @@ model AdminUser {
   email           String          @unique
   role            String
   passwordHash    String
-  totpSecret      String?
-  totpConfirmedAt DateTime?       @db.Timestamptz(3)
   disabledAt      DateTime?       @db.Timestamptz(3)
   createdAt       DateTime        @default(now()) @db.Timestamptz(3)
   sessions        AdminSession[]

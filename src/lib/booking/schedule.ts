@@ -1,5 +1,5 @@
 import { database } from "./db";
-import { eventId, slotMinutes, slotTimes, type Availability, type Schedule } from "./model";
+import { eventId, slotMinutes, slotTimes, type Availability, type Schedule, type Slot } from "./model";
 
 type Row = {
   openedAt: Date | null; opensAt: Date | null; closesAt: Date | null; startsAt: Date | null; timeZone: string | null; format: string | null; timingRules: string | null;
@@ -35,4 +35,9 @@ export async function readSchedule(): Promise<Schedule> {
     slots: rows.flatMap(row => row.number === null ? [] : [{ number: row.number, ...slotTimes(first.startsAt!, row.number), availability: row.availability ?? "available" }]),
     ...(opensAt ? { opensAt } : {}),
   };
+}
+
+/** Slots the public may see: booked slots are hidden from the timetable and APIs. */
+export function publicSlots(slots: Slot[]): Slot[] {
+  return slots.filter(slot => slot.availability !== "booked");
 }

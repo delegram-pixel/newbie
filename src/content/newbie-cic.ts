@@ -6,10 +6,6 @@ export const cicFacts = [
   { term: "Legal form", detail: "Community Interest Company (CIC), limited by guarantee" },
   { term: "Registration status", detail: "Successfully incorporated in the UK" },
   { term: "Company number", detail: "17618930" },
-  {
-    term: "Registered office",
-    detail: "167-169 Great Portland Street, 5th Floor, London W1W 5PF, United Kingdom",
-  },
   { term: "Website", detail: "www.thenewbieparent.com" },
   { term: "Regulator", detail: "Office of the Regulator of Community Interest Companies" },
 ] as const;

@@ -1,18 +1,15 @@
 import "server-only";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { database, BookingError } from "@/lib/booking/db";
-import { sign } from "@/lib/booking/secrets";
 import type { AdminAuditLog, AdminUser } from "@prisma/client";
 import { verifyPassword } from "./password";
-import { generateTotpSecret, verifyTotp } from "./totp";
 import { can, type AdminRole, type Permission } from "./roles";
 import { audit } from "./audit";
 
 export { audit };
 
 export const sessionCookie = "np_admin_session";
-export const pendingCookie = "np_admin_pending";
 const sessionHours = 12;
 
 export type AdminActor = {
@@ -30,26 +27,6 @@ function secureCookies() {
 
 export function toActor(user: AdminUser): AdminActor {
   return { id: user.id, email: user.email, name: user.name, role: user.role as AdminRole };
-}
-
-export function signPending(userId: string) {
-  const token = randomBytes(24).toString("base64url");
-  const expiresAt = Date.now() + 10 * 60_000;
-  const payload = userId + "." + expiresAt + "." + token;
-  const mac = sign("admin-pending", payload);
-  return payload + "." + mac;
-}
-
-export function verifyPending(value: string | undefined) {
-  if (!value) return null;
-  const parts = value.split(".");
-  if (parts.length !== 4) return null;
-  const [userId, expires, token, mac] = parts;
-  if (Number(expires) < Date.now()) return null;
-  const expected = sign("admin-pending", [userId, expires, token].join("."));
-  const left = Buffer.from(mac), right = Buffer.from(expected);
-  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
-  return userId;
 }
 
 async function recentFailures(email: string) {
@@ -72,32 +49,6 @@ export async function checkPassword(email: string, password: string) {
   return user;
 }
 
-export async function beginTotpSetup(userId: string) {
-  const db = database();
-  const user = await db.adminUser.findUniqueOrThrow({ where: { id: userId } });
-  if (user.totpConfirmedAt) {
-    return { secret: user.totpSecret!, otpauth: totpUri(user), confirmed: true };
-  }
-  const secret = user.totpSecret || generateTotpSecret();
-  if (!user.totpSecret) await db.adminUser.update({ where: { id: user.id }, data: { totpSecret: secret } });
-  return { secret, otpauth: totpUri(user, secret), confirmed: false };
-}
-
-function totpUri(user: AdminUser, secret = user.totpSecret!) {
-  const issuer = "The Newbie Parent Admin";
-  return `otpauth://totp/${encodeURIComponent(issuer + ":" + user.email)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&digits=6&period=30&algorithm=SHA1`;
-}
-
-export async function confirmTotp(userId: string, code: string) {
-  const db = database();
-  const user = await db.adminUser.findUniqueOrThrow({ where: { id: userId } });
-  if (!user.totpSecret || !verifyTotp(user.totpSecret, code)) {
-    throw new BookingError("invalid_code", "That code did not match. Check the latest code in your authenticator app.", 400);
-  }
-  if (!user.totpConfirmedAt) await db.adminUser.update({ where: { id: user.id }, data: { totpConfirmedAt: new Date() } });
-  return user;
-}
-
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + sessionHours * 3_600_000);
@@ -106,17 +57,6 @@ export async function createSession(userId: string) {
   store.set(sessionCookie, token, {
     httpOnly: true, sameSite: "lax", path: "/", secure: secureCookies(), expires: expiresAt,
   });
-}
-
-export async function setPending(userId: string) {
-  const store = await cookies();
-  store.set(pendingCookie, signPending(userId), {
-    httpOnly: true, sameSite: "lax", path: "/", secure: secureCookies(), maxAge: 600,
-  });
-}
-
-export async function clearPending() {
-  (await cookies()).delete({ name: pendingCookie, path: "/" });
 }
 
 export async function destroySession() {

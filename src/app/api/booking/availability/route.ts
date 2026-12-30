@@ -1,6 +1,6 @@
 import { handle } from "@/lib/booking/http";
-import { readSchedule } from "@/lib/booking/schedule";
+import { publicSlots, readSchedule } from "@/lib/booking/schedule";
 
 export async function GET() {
-  return handle(async () => (await readSchedule()).slots);
+  return handle(async () => publicSlots((await readSchedule()).slots));
 }

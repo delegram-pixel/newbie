@@ -159,7 +159,7 @@ export function Dashboard({ initial, error: loadError, actor, permissions }: Adm
         {permissions.evidence && <Link className="adm-action-card" href="/admin/evidence/"><strong>Evidence</strong><span>Timing record, witness sign-off and exports.</span></Link>}
         {permissions.messages && <Link className="adm-action-card" href="/admin/messages/"><strong>Messages</strong><span>Send reminders or updates to participants.</span></Link>}
         {permissions.settings && <Link className="adm-action-card" href="/admin/settings/"><strong>Settings</strong><span>Publish the schedule and open registration.</span></Link>}
-        {permissions.users && <Link className="adm-action-card" href="/admin/users/"><strong>Users</strong><span>Admin accounts, roles and 2FA status.</span></Link>}
+        {permissions.users && <Link className="adm-action-card" href="/admin/users/"><strong>Users</strong><span>Admin accounts and roles.</span></Link>}
         {permissions.audit && <Link className="adm-action-card" href="/admin/audit/"><strong>Audit</strong><span>Every admin action, who and when.</span></Link>}
       </div>
     </section>
