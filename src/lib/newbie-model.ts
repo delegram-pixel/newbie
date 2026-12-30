@@ -104,7 +104,7 @@ const header = {
 
 const navs = {
   header: [about, team, work, projects, podcast],
-  menu: [about, team, work, projects, podcast, resources, involved, contact],
+  menu: [about, team, work, projects, nav(recordAttemptProject.title, recordAttemptHref), podcast, resources, involved, contact],
   social: [
     nav("Instagram", contactChannels.instagram),
     nav("YouTube", contactChannels.youtube),

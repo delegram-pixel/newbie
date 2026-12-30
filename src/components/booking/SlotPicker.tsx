@@ -23,7 +23,6 @@ const availabilityOptions: { value: Availability | "all"; label: string }[] = [
   { value: "available", label: "Available" },
   { value: "all", label: "All slots" },
   { value: "held", label: "On hold" },
-  { value: "booked", label: "Booked" },
   { value: "blocked", label: "Unavailable" },
   { value: "past", label: "Past" },
 ];

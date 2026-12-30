@@ -5,7 +5,7 @@ import { BookingFlow } from "@/components/booking/BookingFlow";
 import { OpeningCountdown } from "@/components/booking/OpeningCountdown";
 import { recordAttemptHref } from "@/content/newbie-record-attempt";
 import { bookingPath, eventTitle, slotCount } from "@/lib/booking/model";
-import { readSchedule } from "@/lib/booking/schedule";
+import { publicSlots, readSchedule } from "@/lib/booking/schedule";
 import { drainAfterResponse } from "@/lib/booking/drain";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ export default async function BookingPage() {
         <Image src="/newbie/community.webp" alt="Parents and babies sitting together in a circle at a community group" width={1216} height={896} priority sizes="(min-width: 56rem) 38vw, 100vw" />
       </figure>
     </section>
-    {schedule?.event ? <BookingFlow initial={schedule} /> :
+    {schedule?.event ? <BookingFlow initial={{ ...schedule, slots: publicSlots(schedule.slots) }} /> :
       <section className="book-closed" aria-labelledby="booking-closed-title">
         <p className="book-kicker">{schedule ? "Registration not open yet" : "Schedule unavailable"}</p>
         <h2 id="booking-closed-title">{schedule ? "Registration has not opened" : "The schedule is temporarily unavailable"}</h2>
