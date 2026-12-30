@@ -45,7 +45,7 @@ async function main() {
     data: { name, email, role, passwordHash: hashPassword(password) },
   });
   await audit(null, "user_created_cli", email, undefined, { role: user.role });
-  console.log(`Created ${role} account ${email}. They will set up two-factor authentication on first sign-in.`);
+  console.log(`Created ${role} account ${email}.`);
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(async () => {

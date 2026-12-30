@@ -3,7 +3,6 @@ import { database, BookingError } from "@/lib/booking/db";
 import { audit, type AdminActor } from "./auth";
 import { hashPassword, passwordProblem } from "./password";
 import { isAdminRole, type AdminRole } from "./roles";
-import { generateTotpSecret } from "./totp";
 
 export async function createAdminUser(actor: AdminActor, input: { name: string; email: string; role: string; password: string }) {
   const name = input.name.trim();
@@ -18,8 +17,6 @@ export async function createAdminUser(actor: AdminActor, input: { name: string; 
   const user = await database().adminUser.create({
     data: {
       name, email, role: input.role, passwordHash: hashPassword(input.password),
-      // New super admins must enrol 2FA on first sign-in before the constraint allows the row.
-      totpSecret: input.role === "super_admin" ? generateTotpSecret() : null,
     },
   });
   await audit(actor, "user_created", email, undefined, { role: user.role });
@@ -41,7 +38,7 @@ export async function updateAdminUser(actor: AdminActor, id: string, input: { ro
   const disabledAt = input.disabled === undefined ? before.disabledAt : input.disabled ? before.disabledAt ?? new Date() : null;
   const after = await db.adminUser.update({
     where: { id },
-    data: { role, disabledAt, ...(role === "super_admin" && !before.totpSecret ? { totpSecret: generateTotpSecret() } : {}) },
+    data: { role, disabledAt },
   });
   if (input.disabled) await db.adminSession.deleteMany({ where: { userId: id } });
   await audit(actor, "user_updated", before.email, { role: before.role, disabled: Boolean(before.disabledAt) }, { role: after.role, disabled: Boolean(after.disabledAt) });
@@ -52,6 +49,6 @@ export async function listAdminUsers() {
   const users = await database().adminUser.findMany({ orderBy: { createdAt: "asc" } });
   return users.map(user => ({
     id: user.id, name: user.name, email: user.email, role: user.role,
-    totp: Boolean(user.totpConfirmedAt), disabled: Boolean(user.disabledAt), createdAt: user.createdAt.toISOString(),
+    disabled: Boolean(user.disabledAt), createdAt: user.createdAt.toISOString(),
   }));
 }

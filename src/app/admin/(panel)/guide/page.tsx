@@ -46,7 +46,7 @@ const sections: Section[] = [
   },
   {
     href: "/admin/users/", title: "Users",
-    description: "Staff admin accounts. Create accounts with a role and temporary password, change roles, enable or disable accounts, and see who has set up two-factor authentication.",
+    description: "Staff admin accounts. Create accounts with a role and temporary password, change roles, enable or disable accounts.",
     permission: "manage_users",
   },
   {
@@ -76,7 +76,6 @@ const glossary: [string, string][] = [
   ["Witness sign-off", "A witness confirms that an interview's timing record is accurate. It is part of the evidence pack."],
   ["Amendment", "A correction added to the evidence log. The original record is never deleted."],
   ["Evidence log", "The permanent record of interview timestamps and staff actions, used as proof for the record attempt."],
-  ["Two-factor authentication (2FA)", "An extra six-digit code from an authenticator app that staff enter at sign-in, on top of their password."],
   ["Role", "What a staff account is allowed to see and do: Super admin, Admin, Host / Floor manager or Witness (read-only)."],
 ];
 

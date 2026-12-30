@@ -10,8 +10,8 @@ import { Modal } from "./Modal";
 import { HelpTip } from "./HelpTip";
 
 const actionLabels: Record<string, string> = {
-  login_succeeded: "Signed in", login_password_ok: "Password accepted", login_failed: "Failed sign-in",
-  totp_enrolled: "Two-factor set up", user_created: "Admin created", user_updated: "Admin updated", user_created_cli: "Admin created (CLI)",
+  login_succeeded: "Signed in", login_failed: "Failed sign-in",
+  user_created: "Admin created", user_updated: "Admin updated", user_created_cli: "Admin created (CLI)",
   participant_updated: "Participant updated", participant_added: "Participant added", booking_moved: "Booking moved",
   booking_cancelled: "Booking cancelled", booking_restored: "Booking restored", email_blocked: "Email blocked", email_unblocked: "Email unblocked",
   slot_blocked: "Slot blocked", slot_unblocked: "Slot unblocked", checked_in: "Checked in", marked_no_show: "Marked no-show",

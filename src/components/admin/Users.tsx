@@ -23,7 +23,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
 
   async function createUser(event: React.FormEvent) {
     event.preventDefault();
-    const ok = await action.run("create", () => adminRequest("", { action: "user.create", ...form }), `${form.email.trim()} created. They will enrol two-factor authentication on first sign-in.`);
+    const ok = await action.run("create", () => adminRequest("", { action: "user.create", ...form }), `${form.email.trim()} created.`);
     if (ok) { setAdding(false); setForm({ name: "", email: "", role: "host", password: "" }); await reload(); }
   }
 
@@ -36,8 +36,8 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
     <div className="adm-page-head">
       <div>
         <p className="adm-kicker">Official World Record Attempt</p>
-        <h1>Users <HelpTip text="2FA (two-factor authentication) adds a six-digit code from an authenticator app at sign-in, on top of the password." /></h1>
-        <p className="adm-lede">Staff accounts and roles. Every admin sets up two-factor authentication on first sign-in. Disabling an account ends its sessions immediately.</p>
+        <h1>Users</h1>
+        <p className="adm-lede">Staff accounts and roles. Disabling an account ends its sessions immediately.</p>
       </div>
       <div className="adm-head-actions">
         {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
@@ -68,7 +68,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
         <div className="adm-field">
           <div className="adm-label-row">
             <label htmlFor="user-password">Temporary password</label>
-            <HelpTip text="Share this password with the person securely. They will set up an authenticator app the first time they sign in." />
+            <HelpTip text="Share this password with the person securely." />
           </div>
           <input id="user-password" type="password" autoComplete="new-password" required minLength={12} maxLength={200} value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} />
           <p className="adm-hint">At least 12 characters with upper and lower case and a number.</p>
@@ -82,7 +82,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
     {data.length === 0 ? <p className="adm-empty">No admin users found.</p> :
       <div className="adm-table-wrap">
         <table className="adm-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th title="Two-factor authentication: a six-digit code from an authenticator app, checked at every sign-in.">2FA</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
           <tbody>
             {data.map(user => {
               const self = user.id === actor.id;
@@ -98,7 +98,6 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
                     {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </td>
-                <td>{user.totp ? <span className="adm-badge" data-status="available" title="Authenticator app set up.">Enrolled</span> : <span className="adm-badge" data-status="checked_in" title="Not set up yet — they will set it up on first sign-in.">Pending</span>}</td>
                 <td>{disabled ? <span className="adm-badge" data-status="no_show">Disabled</span> : <span className="adm-badge" data-status="booked">Active</span>}</td>
                 <td className="adm-nowrap"><span className="adm-sub">{localTime(user.createdAt)}</span></td>
                 <td>

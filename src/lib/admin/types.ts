@@ -195,7 +195,7 @@ export type SettingsView = {
 
 export type AdminUserView = {
   id: string; name: string; email: string; role: string;
-  totp: boolean; disabled: boolean; createdAt: string;
+  disabled: boolean; createdAt: string;
 };
 
 export type AuditEntryView = {

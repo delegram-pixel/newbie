@@ -13,7 +13,7 @@ const nav: { href: string; label: string; hint: string; permission?: Permission 
   { href: "/admin/evidence/", label: "Evidence", hint: "Official timing record, witness sign-offs and exports for the record attempt.", permission: ["export_evidence", "witness_signoff"] },
   { href: "/admin/messages/", label: "Messages", hint: "Emails queued for participants — reminders and custom updates.", permission: "send_messages" },
   { href: "/admin/settings/", label: "Settings", hint: "Publish the schedule and open or close registration.", permission: "manage_schedule" },
-  { href: "/admin/users/", label: "Users", hint: "Staff accounts, roles and two-factor authentication status.", permission: "manage_users" },
+  { href: "/admin/users/", label: "Users", hint: "Staff accounts and roles.", permission: "manage_users" },
   { href: "/admin/audit/", label: "Audit", hint: "A log of every action staff take, who did it and when.", permission: "manage_users" },
   { href: "/admin/guide/", label: "Guide", hint: "Plain-English guide to every admin page and the words used." },
 ];
