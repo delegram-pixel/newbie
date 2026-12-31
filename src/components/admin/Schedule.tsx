@@ -170,7 +170,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         <dt>Participant</dt><dd>{selected.name || "—"}</dd>
         <dt>Email</dt><dd>{selected.email || "—"}</dd>
         <dt>Phone</dt><dd>{selected.phone || "—"}</dd>
-        <dt>Country</dt><dd>{selected.country || "—"}</dd>
+        <dt>County</dt><dd>{selected.country || "—"}</dd>
         <dt>Topic</dt><dd>{selected.topic || "—"}</dd>
         <dt>Reference</dt><dd>{selected.reference ? <Link href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>{selected.reference}</Link> : "—"}</dd>
         <dt>Attendance confirmed <HelpTip text="Yes means the participant used the link in their booking email to say they can attend." /></dt><dd>{selected.attendanceConfirmed ? "Yes" : "No"}</dd>

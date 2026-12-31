@@ -114,6 +114,14 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
       <p className="book-ticket-lede">You are taking part in 200 Parenting Voices. We will email your confirmation and calendar invitation to <strong>{verified.email}</strong>.</p>
       <div className="book-ticket-time">
         <div>
+          <p className="book-ticket-label">Participant</p>
+          <strong>{verified.name}</strong>
+        </div>
+        <div>
+          <p className="book-ticket-label">Discussion area</p>
+          <strong>{verified.topic}</strong>
+        </div>
+        <div>
           <p className="book-ticket-label">Your time{localZone ? ` · ${localZone}` : ""}</p>
           <strong>{when(verified.startsAt, localZone || timeZone)}</strong>
         </div>

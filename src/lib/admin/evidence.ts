@@ -113,7 +113,7 @@ export function evidenceCsv(data: Awaited<ReturnType<typeof readEvidence>>) {
 }
 
 export function scheduleCsv(slots: SlotView[], timeZone: string) {
-  const header = ["slot", "starts_at_utc", "starts_at_event_time", "ends_at_utc", "status", "reference", "name", "email", "phone", "country", "topic", "block_reason"];
+  const header = ["slot", "starts_at_utc", "starts_at_event_time", "ends_at_utc", "status", "reference", "name", "email", "phone", "county", "topic", "block_reason"];
   const lines = [header.join(",")];
   const formatter = new Intl.DateTimeFormat("en-GB", { timeZone, dateStyle: "medium", timeStyle: "short" });
   for (const slot of slots) {

@@ -21,6 +21,8 @@ test("calendar slots are elapsed UTC minutes across midnight and both UK clock c
     const last = slotTimes(first, 200);
     assert.equal(Date.parse(last.endsAt) + 41 * 60_000 - first.getTime(), 24 * 3600_000);
     const booking = { ...slotTimes(first, 1), reference: "NP-TEST", email: "test@example.test", bookedAt: start,
+      name: "Test participant", topic: "Parenting Challenges",
+      eventStartsAt: start, eventEndsAt: new Date(first.getTime() + 24 * 3600_000).toISOString(),
       timeZone: "Europe/London", format: "Studio, London;\n" + "é".repeat(50), attendanceConfirmed: false };
     const file = calendarFile(booking, "https://example.test");
     const google = new URL(googleCalendar(booking));
@@ -84,7 +86,8 @@ test("participant booking on real Postgres", { skip: target ? false : "Set BOOKI
   process.env.RESEND_BASE_URL = "http://127.0.0.1:" + address.port;
   t.after(() => new Promise<void>(resolve => inbox.close(() => resolve())));
 
-  const participant = { ...emptyParticipant, name: "Test participant", email: "Participant@example.test", phone: "+44 7700 900123", country: "United Kingdom", topic: "Family support",
+  const participant = { ...emptyParticipant, firstName: "Test", lastName: "participant", participantType: "Parent",
+    email: "Participant@example.test", phone: "+44 7700 900123", country: "United Kingdom", topic: "Parenting Challenges",
     consents: Object.fromEntries(consentTerms.map(term => [term.kind, term.version])) };
   const sessions = Array.from({ length: 300 }, () => randomUUID());
   let owner = "";

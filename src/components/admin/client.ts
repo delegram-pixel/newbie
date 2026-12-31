@@ -108,6 +108,6 @@ export const participantStatusLabel: Record<string, string> = {
   completed: "Completed", no_show: "No-show", cancelled: "Cancelled",
 };
 
-export function exportUrl(kind: "evidence" | "schedule" | "report") {
-  return "/api/admin/export/?kind=" + kind;
+export function exportUrl(kind: "evidence" | "schedule" | "report" | "participants", format?: "csv" | "xlsx") {
+  return "/api/admin/export/?kind=" + kind + (format ? "&format=" + format : "");
 }

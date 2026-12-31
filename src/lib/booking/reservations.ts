@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { Prisma, type BookingEvent, type InterviewBooking, type SlotHold } from "@prisma/client";
 import { database, databaseTime, BookingError, lostHold, type Transaction } from "./db";
-import { consentTerms, eventId, rescheduleCutoffMs, slotCount, slotTimes, type Confirmation, type Hold, type ManagedBooking, type Participant } from "./model";
+import { consentTerms, eventDurationMs, eventId, rescheduleCutoffMs, slotCount, slotTimes, type Confirmation, type Hold, type ManagedBooking, type Participant } from "./model";
 import { equalSignature, sign } from "./secrets";
 import { readParticipant } from "./validation";
 
@@ -22,7 +22,10 @@ function publicHold(row: SlotHold, now: Date): Hold {
 export function confirmation(booking: InterviewBooking, event: BookingEvent): Confirmation {
   if (!event.startsAt || !event.timeZone || !event.format) throw new Error("Missing locked event schedule");
   return {
-    reference: booking.reference, email: booking.email, ...slotTimes(event.startsAt, booking.slotNumber),
+    reference: booking.reference, email: booking.email, name: booking.name, topic: booking.topic,
+    ...slotTimes(event.startsAt, booking.slotNumber),
+    eventStartsAt: event.startsAt.toISOString(),
+    eventEndsAt: new Date(event.startsAt.getTime() + eventDurationMs).toISOString(),
     bookedAt: booking.bookedAt.toISOString(), timeZone: event.timeZone, format: event.format,
     attendanceConfirmed: Boolean(booking.attendanceConfirmedAt),
   };
@@ -126,13 +129,14 @@ export async function verifyCode(session: string, id: string, code: unknown): Pr
     if (!consumed) throw lostHold();
     const duplicate = await tx.interviewBooking.findFirst({ where: { eventId, email: participant.email, cancelledAt: null } });
     if (duplicate) return { error: new BookingError("already_booked", "This verified email already has an interview. Check your original confirmation email.", 409) };
-    const { email, name, phone, country, topic, social, photoUrl, accessibility, language, organisation, biography } = participant;
+    const { email, firstName, lastName, phone, country, participantType, topic, accessibility, language, organisation, biography } = participant;
+    const name = `${firstName} ${lastName}`.trim();
     const reference = "NP-" + randomBytes(8).toString("hex").toUpperCase();
     const booking = await tx.interviewBooking.create({
       data: {
         reference, eventId, slotNumber: hold.slotNumber, holdId: id, sessionKey: session,
         email, name, phone: phone || null, topic,
-        profile: { country, social, photoUrl, accessibility, language, organisation, biography },
+        profile: { firstName, lastName, participantType, country, accessibility, language, organisation, biography },
         consents: { create: consentTerms.map(term => ({ ...term, acceptedAt: hold.codeSentAt! })) },
         confirmationEmail: { create: {} },
       },

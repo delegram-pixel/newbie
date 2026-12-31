@@ -18,13 +18,13 @@ export const consentTerms = [
 ] as const;
 
 export type Participant = {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   country: string;
+  participantType: string;
   topic: string;
-  social: string;
-  photoUrl: string;
   accessibility: string;
   language: string;
   organisation: string;
@@ -33,7 +33,7 @@ export type Participant = {
 };
 
 export const emptyParticipant: Participant = {
-  name: "", email: "", phone: "", country: "", topic: "", social: "", photoUrl: "",
+  firstName: "", lastName: "", email: "", phone: "", country: "", participantType: "", topic: "",
   accessibility: "", language: "", organisation: "", biography: "", consents: {},
 };
 
@@ -42,9 +42,14 @@ export type Slot = { number: number; startsAt: string; endsAt: string; availabil
 export type EventDetails = { timeZone: string; format: string; timingRules: string };
 export type Schedule = { event: EventDetails | null; slots: Slot[]; opensAt?: string; closed?: boolean };
 export type Hold = { id: string; number: number; expiresAt: string; serverNow: string };
+export const eventVenue = "Unit 1, Lion Estates, 8 Coldham's Rd, Cambridge CB1 3EW";
+export const eventDurationMs = 24 * 60 * 60_000;
+
 export type Confirmation = {
-  reference: string; email: string; startsAt: string; endsAt: string; bookedAt: string;
-  timeZone: string; format: string; attendanceConfirmed: boolean;
+  reference: string; email: string; name: string; topic: string;
+  startsAt: string; endsAt: string;
+  eventStartsAt: string; eventEndsAt: string;
+  bookedAt: string; timeZone: string; format: string; attendanceConfirmed: boolean;
 };
 export type ManagedBooking = Confirmation & { canReschedule: boolean; canCancel: boolean };
 export const managePath = bookingPath + "manage/";

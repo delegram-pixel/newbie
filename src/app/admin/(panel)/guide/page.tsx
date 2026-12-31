@@ -11,7 +11,7 @@ type Section = { href: string; title: string; description: string; permission?: 
 const sections: Section[] = [
   {
     href: "/admin/", title: "Dashboard",
-    description: "Your at-a-glance summary: how many of the 200 slots are booked, available or on hold, plus attendance, check-ins, interviews completed, no-shows and cancellations. Also shows bookings per day and participants by country.",
+    description: "Your at-a-glance summary: how many of the 200 slots are booked, available or on hold, plus attendance, check-ins, interviews completed, no-shows and cancellations. Also shows bookings per day and participants by county.",
     permission: "view_dashboard",
   },
   {

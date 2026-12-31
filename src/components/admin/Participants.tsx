@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ParticipantDetail, ParticipantsView } from "@/lib/admin/types";
 import type { AdminPageProps } from "./types";
-import { adminRequest, localTime, participantStatusLabel, viewPath } from "./client";
+import { adminRequest, exportUrl, localTime, participantStatusLabel, viewPath } from "./client";
 import { Modal } from "./Modal";
 import { HelpTip } from "./HelpTip";
 import { StatusBadge, ErrorNote, Notice } from "./feedback";
@@ -109,6 +109,10 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
       <div className="adm-head-actions">
         {offline && <span className="adm-badge" data-status="no_show">Offline</span>}
         {updatedAt && <span className="adm-muted">Updated {localTime(updatedAt, zones)}</span>}
+        {permissions.exportEvidence && <>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("participants", "csv")} download>Export CSV</a>
+          <a className="adm-btn adm-btn--ghost adm-btn--small" href={exportUrl("participants", "xlsx")} download>Export Excel</a>
+        </>}
         <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => void reload()}>Refresh</button>
         <button type="button" className="adm-btn" onClick={() => { action.clear(); setAdding(true); }}>Add participant</button>
       </div>
@@ -119,9 +123,9 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
       <div className="adm-field">
         <div className="adm-label-row">
           <label htmlFor="participant-search">Search</label>
-          <HelpTip text="Searches the participant's name, email, phone, country, topic, tags and booking reference (the NP-… code)." />
+          <HelpTip text="Searches the participant's name, email, phone, county, topic, tags and booking reference (the NP-… code)." />
         </div>
-        <input id="participant-search" type="search" placeholder="Name, email, reference, country, tag…" value={search} onChange={event => setSearch(event.target.value)} />
+        <input id="participant-search" type="search" placeholder="Name, email, reference, county, tag…" value={search} onChange={event => setSearch(event.target.value)} />
       </div>
       <div className="adm-field adm-field--narrow">
         <div className="adm-label-row">
@@ -178,7 +182,7 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
               <th><button type="button" onClick={() => toggleSort("name")}>Participant{sortMark("name")}</button></th>
               <th>Topic</th>
               <th><button type="button" onClick={() => toggleSort("status")}>Status{sortMark("status")}</button></th>
-              <th>Country</th>
+              <th>County</th>
               <th><button type="button" onClick={() => toggleSort("bookedAt")}>Booked{sortMark("bookedAt")}</button></th>
               <th>Tags</th>
             </tr>
@@ -204,7 +208,7 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
                 </td>
                 <td style={{ maxWidth: "16rem" }}><span className="adm-sub" style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{row.topic}</span></td>
                 <td><StatusBadge status={row.status} label={participantStatusLabel[row.status] || row.status} /></td>
-                <td data-label="Country">{row.country || "—"}</td>
+                <td data-label="County">{row.country || "—"}</td>
                 <td className="adm-nowrap" data-label="Booked"><span className="adm-sub">{row.bookedAt ? localTime(row.bookedAt, zones) : "—"}</span></td>
                 <td>{row.tags.length ? <span className="adm-tag-list">{row.tags.map(value => <span key={value} className="adm-tag">{value}</span>)}</span> : null}</td>
               </tr>;
@@ -270,7 +274,7 @@ function AddParticipantModal({ timeZone, eventStartsAt, onClose, onAdded }: {
         <div className="adm-field"><label htmlFor="add-name">Full name</label><input id="add-name" required maxLength={120} {...field("name")} /></div>
         <div className="adm-field"><label htmlFor="add-email">Email</label><input id="add-email" type="email" required maxLength={254} {...field("email")} /></div>
         <div className="adm-field"><label htmlFor="add-phone">Phone</label><input id="add-phone" type="tel" maxLength={40} {...field("phone")} /></div>
-        <div className="adm-field"><label htmlFor="add-country">Country</label><input id="add-country" maxLength={100} {...field("country")} /></div>
+        <div className="adm-field"><label htmlFor="add-country">County</label><input id="add-country" maxLength={100} {...field("country")} /></div>
         <div className="adm-field">
           <div className="adm-label-row">
             <label htmlFor="add-source">Source</label>
@@ -428,8 +432,9 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
             <dl className="adm-kv">
               <dt>Email</dt><dd><a href={`mailto:${detail.email}`}>{detail.email}</a> {detail.emailDelivered ? <span className="adm-ok-text">· confirmation delivered</span> : <span className="adm-muted">· confirmation {detail.emailAttempts ? `attempted ${detail.emailAttempts}×` : "not yet sent"}</span>}</dd>
               <dt>Phone</dt><dd>{detail.phone || "—"}</dd>
-              <dt>Country</dt><dd>{detail.profile.country || "—"}</dd>
-              <dt>Topic / bio</dt><dd>{detail.topic || "—"}</dd>
+              <dt>County</dt><dd>{detail.profile.country || "—"}</dd>
+              <dt>Participant type</dt><dd>{detail.profile.participantType || "—"}</dd>
+              <dt>Discussion area</dt><dd>{detail.topic || "—"}</dd>
               <dt>Booked</dt><dd>{detail.bookedAt ? localTime(detail.bookedAt, timeZone) : "—"} ({detail.source})</dd>
               <dt>Attendance <HelpTip text="Confirmed by participant means they used the link in their booking email to say they can attend." /></dt><dd>{detail.attendanceConfirmed ? "Confirmed by participant" : "Not confirmed"}</dd>
               <dt>Notes</dt><dd>{detail.notes || "—"}</dd>
@@ -440,11 +445,9 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
             <h3>Profile</h3>
             <dl className="adm-kv">
               <dt>Organisation</dt><dd>{detail.profile.organisation || "—"}</dd>
-              <dt>Social</dt><dd>{detail.profile.social || "—"}</dd>
               <dt>Language</dt><dd>{detail.profile.language || "—"}</dd>
               <dt>Accessibility</dt><dd>{detail.profile.accessibility || "—"}</dd>
               <dt>Biography</dt><dd>{detail.profile.biography || "—"}</dd>
-              <dt>Photo link</dt><dd>{detail.profile.photoUrl ? <a href={detail.profile.photoUrl} target="_blank" rel="noreferrer">{detail.profile.photoUrl}</a> : "—"}</dd>
             </dl>
           </section>
           <section>

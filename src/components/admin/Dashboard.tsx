@@ -139,8 +139,8 @@ export function Dashboard({ initial, error: loadError, actor, permissions }: Adm
         </div>
         {data.trend.length ? <TrendChart data={data.trend} timeZone={timeZone} /> : <p className="adm-empty">No bookings yet.</p>}
       </section>
-      <section className="adm-card" aria-label="Participants by country">
-        <div className="adm-panel-head"><h2>Participants by country</h2></div>
+      <section className="adm-card" aria-label="Participants by county">
+        <div className="adm-panel-head"><h2>Participants by county</h2></div>
         {data.countries.length ? <ul className="adm-country-list">
           {data.countries.slice(0, 12).map(item => <li key={item.country}>
             <span>{item.country}</span>

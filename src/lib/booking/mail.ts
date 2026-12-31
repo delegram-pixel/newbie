@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { escapeHtml } from "../../content/html";
 import { calendarFile } from "./calendar";
 import { database } from "./db";
-import { bookingPath, dateFormatter, eventTitle, googleCalendar, managePath, wordmark } from "./model";
+import { bookingPath, dateFormatter, eventTitle, eventVenue, googleCalendar, managePath, wordmark } from "./model";
 import { confirmation } from "./reservations";
 import { sign } from "./secrets";
 
@@ -58,6 +58,9 @@ export async function deliverNextConfirmation() {
     });
     const booked = confirmation(row, row.slot.event);
     const when = dateFormatter(booked.timeZone).format(new Date(booked.startsAt)) + " (" + booked.timeZone + ")";
+    const eventFrom = dateFormatter(booked.timeZone).format(new Date(booked.eventStartsAt));
+    const eventTo = dateFormatter(booked.timeZone).format(new Date(booked.eventEndsAt));
+    const eventInfo = "200 Parenting Voices runs from " + eventFrom + " to " + eventTo + " at " + eventVenue + ". Your six-minute interview is at " + when + ". Discussion area: " + booked.topic + ".";
     const attend = new URL(bookingPath + "attendance/", origin);
     attend.hash = new URLSearchParams({ ref: booked.reference, token: sign("attendance", booked.reference) }).toString();
     const manage = manageLink(origin, booked.reference);
@@ -65,9 +68,9 @@ export async function deliverNextConfirmation() {
     const details = "Booking " + booked.reference + " · " + when + " · " + booked.format;
     const response = await resend.emails.send({
       from, to: booked.email, subject: eventTitle + " · Booking confirmed",
-      text: eventTitle + "\n\n" + details + "\nYour interview lasts six minutes.\n\nManage your booking: " + manage + "\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent",
-      html: emailBody(origin, "<h2>Your interview is booked</h2><p>" + escapeHtml(details) +
-        '</p><p>Your interview lasts six minutes. Your calendar invitation is attached.</p><p><a href="' +
+      text: eventTitle + "\n\nHello " + booked.name + ",\n\n" + details + "\n" + eventInfo + "\nYour interview lasts six minutes.\n\nManage your booking: " + manage + "\nConfirm attendance: " + attend.href + "\nGoogle Calendar: " + google + "\n\nThe Newbie Parent",
+      html: emailBody(origin, "<h2>Your interview is booked</h2><p>Hello " + escapeHtml(booked.name) + ",</p><p>" + escapeHtml(details) +
+        '</p><p>' + escapeHtml(eventInfo) + '</p><p>Your interview lasts six minutes. Your calendar invitation is attached.</p><p><a href="' +
         escapeHtml(manage) + '">Manage your booking</a> · <a href="' +
         escapeHtml(google) + '">Add to Google Calendar</a></p><p><a href="' + escapeHtml(attend.href) + '">Confirm attendance</a></p>'),
       tags: [{ name: "booking_reference", value: booked.reference }],

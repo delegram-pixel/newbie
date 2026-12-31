@@ -164,7 +164,7 @@ export async function addParticipant(actor: AdminActor, input: {
       data: {
         reference, eventId, slotNumber: input.slotNumber, holdId, sessionKey: crypto.randomUUID(),
         email, name, phone: input.phone?.trim() || null, topic,
-        profile: { country: input.country?.trim() || "", social: "", photoUrl: "", accessibility: "", language: "", organisation: "", biography: "" },
+        profile: { country: input.country?.trim() || "", accessibility: "", language: "", organisation: "", biography: "" },
         source: input.source?.trim() || "admin",
         notes: input.notes?.trim() || null,
         bookedAt: now,
