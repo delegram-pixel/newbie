@@ -1,0 +1,620 @@
+/* --------------------------------------------------------------------------
+   200 Parenting Voices homepage promo carousel
+   Scoped to .np-promo, rendered by src/components/HomePromo.tsx.
+   -------------------------------------------------------------------------- */
+
+.np-promo-host {
+  display: block;
+  width: 100%;
+}
+
+.np-promo {
+  --promo-ink: #29252f;
+  --promo-paper: #f7f2ea;
+  --promo-lavender: var(--color-primary);
+  --promo-orange: var(--color-accent);
+  --promo-orange-hover: var(--color-accent-hover);
+  --promo-focus: var(--color-focus);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--promo-lavender);
+  color: var(--promo-ink);
+  font-family: var(--brand-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: left;
+  isolation: isolate;
+  transition: background-color 0.3s ease;
+}
+
+.np-promo[data-slide="1"] {
+  background-color: var(--promo-ink);
+}
+
+.np-promo *,
+.np-promo *::before,
+.np-promo *::after {
+  box-sizing: border-box;
+}
+
+.np-promo :where(h2, p, ul, li, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.np-promo :where(ul) {
+  list-style: none;
+}
+
+.np-promo__inner {
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* Slides ------------------------------------------------------------------ */
+
+.np-promo__viewport {
+  display: grid;
+  touch-action: pan-y;
+}
+
+.np-promo__slide {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(2.25rem, 4.5vw, 3.5rem) clamp(3.75rem, 6vw, 4.75rem);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.np-promo__slide[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.np-promo__slide--invite {
+  color: var(--promo-ink);
+}
+
+.np-promo__slide--countdown {
+  color: var(--promo-paper);
+}
+
+/* Slide 1: campaign + invite link ------------------------------------------ */
+
+.np-promo__invite-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(1.75rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.np-promo__intro {
+  min-width: 0;
+}
+
+#content .np-promo .np-promo__title {
+  color: var(--promo-ink);
+  font-family: var(--brand-serif);
+  font-size: clamp(2.25rem, 4.4vw, 3.6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+#content .np-promo .np-promo__title em {
+  color: var(--promo-ink);
+  font-style: italic;
+}
+
+.np-promo__lede {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: rgb(41 37 47 / 0.86);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+}
+
+.np-promo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  align-items: center;
+  margin-top: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+#content .np-promo a.np-promo__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid var(--promo-orange);
+  border-radius: 999px;
+  background: var(--promo-orange);
+  color: var(--promo-ink);
+  font-family: var(--brand-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#content .np-promo a.np-promo__button:hover {
+  border-color: var(--promo-orange-hover);
+  background: var(--promo-orange-hover);
+  transform: translateY(-1px);
+}
+
+#content .np-promo a.np-promo__textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--promo-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+
+.np-promo__textlink svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 0.2s ease;
+}
+
+#content .np-promo a.np-promo__textlink:hover svg {
+  transform: translateX(4px);
+}
+
+.np-promo__invite {
+  min-width: 0;
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border: 1px solid rgb(41 37 47 / 0.2);
+  border-radius: 22px;
+  background: rgb(247 242 234 / 0.78);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.np-promo__invite-label {
+  margin-bottom: 0.55rem;
+  color: rgb(41 37 47 / 0.78);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.np-promo__invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+#content .np-promo a.np-promo__invite-link {
+  flex: 1 1 13rem;
+  min-width: 0;
+  color: var(--promo-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.np-promo__copy {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--promo-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--promo-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.np-promo__copy:hover {
+  background: var(--promo-ink);
+  color: var(--promo-paper);
+}
+
+.np-promo__invite-foot {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgb(41 37 47 / 0.18);
+}
+
+.np-promo__qr {
+  flex: none;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.np-promo__invite-hint {
+  max-width: 26ch;
+  color: rgb(41 37 47 / 0.78);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* Slide 2: countdown ------------------------------------------------------ */
+
+.np-promo__countdown-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.np-promo__countdown-copy,
+.np-promo__countdown {
+  min-width: 0;
+}
+
+.np-promo__kicker {
+  margin-bottom: 0.75rem;
+  color: rgb(247 242 234 / 0.66);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+#content .np-promo .np-promo__countdown-title {
+  color: var(--promo-paper);
+  font-family: var(--brand-serif);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+#content .np-promo .np-promo__countdown-title em {
+  color: var(--promo-lavender);
+  font-style: italic;
+}
+
+.np-promo__countdown-lede {
+  max-width: 32rem;
+  margin-top: 0.9rem;
+  color: rgb(247 242 234 / 0.8);
+  font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
+  line-height: 1.6;
+}
+
+.np-promo__when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: baseline;
+  margin-top: 1rem;
+  color: var(--promo-paper);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.np-promo__when span {
+  color: rgb(247 242 234 / 0.62);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.np-promo__when strong {
+  color: var(--promo-paper);
+  font-weight: 600;
+}
+
+.np-promo__countdown-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.75rem);
+}
+
+.np-promo__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(0.8rem, 1.5vw, 1.1rem) clamp(0.4rem, 1vw, 0.75rem);
+  border: 1px solid rgb(247 242 234 / 0.18);
+  border-radius: 16px;
+  background: rgb(247 242 234 / 0.05);
+  text-align: center;
+}
+
+.np-promo__cell-value {
+  color: var(--promo-paper);
+  font-family: var(--brand-serif);
+  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.np-promo__cell:last-child .np-promo__cell-value {
+  color: var(--promo-orange);
+}
+
+.np-promo__cell-label {
+  color: rgb(247 242 234 / 0.62);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.np-promo__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgb(247 242 234 / 0.2);
+  border-radius: 20px;
+}
+
+.np-promo__metrics li {
+  padding: clamp(1rem, 2vw, 1.35rem);
+  background: rgb(247 242 234 / 0.04);
+}
+
+.np-promo__metrics li:nth-child(odd) {
+  border-right: 1px solid rgb(247 242 234 / 0.2);
+}
+
+.np-promo__metrics li:nth-child(n + 3) {
+  border-top: 1px solid rgb(247 242 234 / 0.2);
+}
+
+#content .np-promo .np-promo__metrics strong {
+  display: block;
+  color: var(--promo-paper);
+  font-family: var(--brand-serif);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.np-promo__metrics span {
+  display: block;
+  margin-top: 0.35rem;
+  color: rgb(247 242 234 / 0.68);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+.np-promo__controls {
+  position: absolute;
+  right: 0;
+  bottom: clamp(0.85rem, 2vw, 1.25rem);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+  color: var(--promo-ink);
+  pointer-events: none;
+  transition: color 0.3s ease;
+}
+
+.np-promo[data-slide="1"] .np-promo__controls {
+  color: var(--promo-paper);
+}
+
+.np-promo__controls > * {
+  pointer-events: auto;
+}
+
+.np-promo__dots,
+.np-promo__arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.np-promo__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.np-promo__dot > span {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.35;
+  transition: width 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.np-promo__dot[aria-current="true"] > span {
+  width: 1.4rem;
+  opacity: 1;
+}
+
+.np-promo[data-slide="1"] .np-promo__dot[aria-current="true"] > span {
+  background: var(--promo-orange);
+}
+
+.np-promo__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid rgb(41 37 47 / 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.np-promo__arrow svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.np-promo__arrow:hover {
+  border-color: var(--promo-ink);
+  background: var(--promo-ink);
+  color: var(--promo-paper);
+}
+
+.np-promo[data-slide="1"] .np-promo__arrow {
+  border-color: rgb(247 242 234 / 0.34);
+}
+
+.np-promo[data-slide="1"] .np-promo__arrow:hover {
+  border-color: var(--promo-paper);
+  background: var(--promo-paper);
+  color: var(--promo-ink);
+}
+
+#app .np-promo :is(a, button):focus-visible {
+  outline: 2px solid var(--promo-ink);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+#app .np-promo[data-slide="1"] :is(a, button):focus-visible,
+#app .np-promo .np-promo__slide--countdown :is(a, button):focus-visible {
+  outline-color: var(--promo-paper);
+}
+
+/* Utilities --------------------------------------------------------------- */
+
+.np-promo__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .np-promo__slide {
+    align-items: stretch;
+    padding-block: clamp(2rem, 5vw, 2.75rem) clamp(3.5rem, 8vw, 4.25rem);
+  }
+
+  .np-promo__invite-grid,
+  .np-promo__countdown-grid {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  .np-promo__invite,
+  .np-promo__countdown {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 720px) {
+  .np-promo__inner,
+  .np-promo__controls {
+    width: calc(100% - 32px);
+  }
+
+  .np-promo__controls {
+    bottom: 0.85rem;
+  }
+
+  .np-promo__invite-foot {
+    display: none;
+  }
+
+  .np-promo__invite-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .np-promo__copy {
+    align-self: flex-start;
+    min-height: 2.75rem;
+  }
+
+  .np-promo__cell {
+    gap: 0.35rem;
+    padding: 0.75rem 0.25rem;
+    border-radius: 12px;
+  }
+
+  .np-promo__cell-value {
+    font-size: clamp(1.5rem, 8vw, 2.25rem);
+  }
+
+  .np-promo__cell-label {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+  }
+
+  .np-promo__metrics {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-promo,
+  .np-promo *,
+  .np-promo *::before,
+  .np-promo *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  #content .np-promo a.np-promo__button:hover {
+    transform: none;
+  }
+
+  #content .np-promo a.np-promo__textlink:hover svg {
+    transform: none;
+  }
+}

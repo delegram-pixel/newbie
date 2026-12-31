@@ -35,7 +35,7 @@ export function Users({ initial, error: loadError, actor }: AdminPageProps<Admin
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Users</h1>
         <p className="adm-lede">Staff accounts and roles. Disabling an account ends its sessions immediately.</p>
       </div>

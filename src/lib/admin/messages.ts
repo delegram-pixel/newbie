@@ -106,12 +106,13 @@ export async function deliverPendingOutbox() {
   return delivered;
 }
 
-/** Reminder thresholds before each interview: 7 days, 24 hours, 1 hour and 15 minutes. */
+/** Reminder thresholds before each interview: 30 days, 7 days, 48 hours, 24 hours and 2 hours. */
 export const reminderOffsets: readonly [string, number][] = [
+  ["30d", 30 * 24 * 3_600_000],
   ["7d", 7 * 24 * 3_600_000],
+  ["48h", 48 * 3_600_000],
   ["24h", 24 * 3_600_000],
-  ["1h", 3_600_000],
-  ["15m", 900_000],
+  ["2h", 2 * 3_600_000],
 ];
 
 /**

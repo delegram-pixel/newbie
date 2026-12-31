@@ -5,7 +5,7 @@ import { listAdminUsers } from "@/lib/admin/users";
 import { Users } from "@/components/admin/Users";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Users · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Users · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminUsersPage() {
   const { actor, data, error } = await loadPage("manage_users", () => listAdminUsers());

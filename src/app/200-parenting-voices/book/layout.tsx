@@ -11,13 +11,13 @@ export default function BookingLayout({ children }: Readonly<{ children: React.R
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/" className="book-brand"><Image src={wordmark} alt="The Newbie Parent" width={112} height={80} unoptimized priority /></a>
       <div className="book-header-meta">
-        <span className="book-header-tag">Official World Record Attempt</span>
+        <span className="book-header-tag">200 Parenting Voices</span>
         <a href={recordAttemptHref} className="book-back"><span aria-hidden="true">←</span> Back to campaign</a>
       </div>
     </header>
     <main className="book-main" id="book-content">{children}</main>
     <footer className="book-footer">
-      <p>The Newbie Parent · Official World Record Attempt</p>
+      <p>The Newbie Parent · 200 Parenting Voices</p>
       <a href={recordAttemptHref}>Campaign page</a>
     </footer>
   </div>;

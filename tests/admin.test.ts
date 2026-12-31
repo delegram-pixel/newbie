@@ -61,18 +61,21 @@ test("roles map to the documented permissions", () => {
 test("reminder windows pick the latest opened threshold and never burst", () => {
   const hour = 3_600_000;
   const start = Date.parse("2030-01-01T12:00:00Z");
-  assert.equal(dueReminderLabel(start, start - 8 * 24 * hour), null);
+  assert.equal(dueReminderLabel(start, start - 31 * 24 * hour), null);
+  assert.equal(dueReminderLabel(start, start - 30 * 24 * hour), "30d");
+  assert.equal(dueReminderLabel(start, start - 8 * 24 * hour), "30d");
   assert.equal(dueReminderLabel(start, start - 7 * 24 * hour), "7d");
-  assert.equal(dueReminderLabel(start, start - 2 * 24 * hour), "7d");
+  assert.equal(dueReminderLabel(start, start - 50 * hour), "7d");
+  assert.equal(dueReminderLabel(start, start - 47 * hour), "48h");
   assert.equal(dueReminderLabel(start, start - 24 * hour), "24h");
-  assert.equal(dueReminderLabel(start, start - 50 * 60_000), "1h");
-  assert.equal(dueReminderLabel(start, start - 15 * 60_000), "15m");
+  assert.equal(dueReminderLabel(start, start - 3 * hour), "24h");
+  assert.equal(dueReminderLabel(start, start - 2 * hour), "2h");
   assert.equal(dueReminderLabel(start, start), null);
   assert.equal(dueReminderLabel(start, start + hour), null);
-  // A first drain two hours before the interview sends only the 24h reminder,
-  // and one 10 minutes before sends only the 15m reminder (no backfill burst).
-  assert.equal(dueReminderLabel(start, start - 2 * hour), "24h");
-  assert.equal(dueReminderLabel(start, start - 10 * 60_000), "15m");
+  // A first drain 25 hours before the interview sends only the 48h reminder,
+  // and one 90 minutes before sends only the 2h reminder (no backfill burst).
+  assert.equal(dueReminderLabel(start, start - 25 * hour), "48h");
+  assert.equal(dueReminderLabel(start, start - 90 * 60_000), "2h");
 });
 
 test("booking status precedence and CSV/report escaping", () => {

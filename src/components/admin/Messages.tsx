@@ -33,7 +33,7 @@ export function Messages({ initial, error: loadError, initialReference = "" }: A
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Messages</h1>
         <p className="adm-lede">Outbox for reminder and custom emails. Each row is queued with the booking and delivered by the background worker; failures retry automatically.</p>
       </div>

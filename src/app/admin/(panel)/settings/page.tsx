@@ -5,7 +5,7 @@ import { readEventSettings } from "@/lib/admin/actions";
 import { Settings } from "@/components/admin/Settings";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Settings · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Settings · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminSettingsPage() {
   const { actor, data, error } = await loadPage("manage_schedule", async own => {

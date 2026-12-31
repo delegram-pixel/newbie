@@ -14,9 +14,9 @@ yarn dev
 
 Open http://localhost:3000. For production, run `yarn build` and then `yarn start`. Next.js serves the editorial pages and the participant booking routes.
 
-## Official World Record Attempt bookings
+## 200 Parenting Voices bookings
 
-The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/book/`. Participants choose a slot, hold it for five minutes, enter their details (name, email, phone with country code, country and interview topic or bio line, plus optional details and the four participation, recording, publication and privacy consents) and verify their email. The landing page shows the number of slots remaining out of 200 and a countdown when registration is scheduled with `--opens-at`. Each confirmation email carries a signed **Manage your booking** link to `/official-world-record-attempt/book/manage/`, where participants can view their slot, reschedule until 48 hours before the interview (which reopens the old slot at once), cancel, and confirm attendance; reschedules and cancellations queue an email notice. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
+The campaign’s **Reserve my slot** link opens `/200-parenting-voices/book/`. Participants choose a slot, hold it for five minutes, enter their details (name, email, phone with country code, country and interview topic or bio line, plus optional details and the four participation, recording, publication and privacy consents) and verify their email. The landing page shows the number of slots remaining out of 200 and a countdown when registration is scheduled with `--opens-at`. Each confirmation email carries a signed **Manage your booking** link to `/200-parenting-voices/book/manage/`, where participants can view their slot, reschedule until 48 hours before the interview (which reopens the old slot at once), cancel, and confirm attendance; reschedules and cancellations queue an email notice. Copy `.env.example` to `.env.local` and fill in the settings for the environment you want to use.
 
 | Setting | Purpose |
 | --- | --- |
@@ -28,6 +28,8 @@ The campaign’s **Reserve my slot** link opens `/official-world-record-attempt/
 | `BOOKING_SECRET` | Stable random secret of at least 32 characters for verification codes and attendance signatures |
 
 Run `yarn booking:migrate` to create the closed event and its 200 numbered slots. Run `yarn booking:event` to inspect registration. Each interview has six minutes and a one-minute transition. The last transition ends 40 minutes before the 24 hours are up.
+
+The event date, time and time zone saved in the admin panel drive the public site automatically: the homepage promo carousel switches from “to be announced” to a live countdown, the campaign page facts and FAQ show the confirmed date, and the booking page lists only the details still missing. Changes revalidate the public pages when saved, with a 60-second refresh as a fallback, so no content edits are needed.
 
 Use a separate Postgres database or Neon branch for rehearsal. The following command **opens and locks the schedule in the selected database**. These values are a rehearsal fixture. Use the organisers’ confirmed values on the public database.
 

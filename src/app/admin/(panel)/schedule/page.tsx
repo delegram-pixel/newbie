@@ -5,7 +5,7 @@ import { scheduleSlots } from "@/lib/admin/schedule";
 import { Schedule } from "@/components/admin/Schedule";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Schedule · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Schedule · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminSchedulePage() {
   const { actor, data, error } = await loadPage("manage_schedule", () => scheduleSlots());

@@ -47,7 +47,7 @@ export function AdminChrome({ actor, nav, children }: Props) {
 
   return <div className={control ? "admin admin--control" : "admin"}>
     <header className="adm-header" ref={headerRef}>
-      <Link className="adm-brand" href="/admin/"><strong>World Record Attempt</strong><span>Admin panel</span></Link>
+      <Link className="adm-brand" href="/admin/"><strong>200 Parenting Voices</strong><span>Admin panel</span></Link>
       <button
         type="button"
         className="adm-menu-toggle"

@@ -61,7 +61,7 @@ export function ControlRoom({ initial, error: loadError, permissions }: AdminPag
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Control room</h1>
         <p className="adm-lede">Run the live day from here. Times are recorded on the server clock and written to the immutable evidence log.</p>
       </div>

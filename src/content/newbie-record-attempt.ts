@@ -25,9 +25,11 @@ export type SponsorTier = {
 
 export type Faq = { question: string; answer: string };
 
-const slug = "official-world-record-attempt";
+const slug = "200-parenting-voices";
 export const recordAttemptHref = `/${slug}/`;
-export const recordAttemptTitle = "Official World Record Attempt";
+export const recordAttemptTitle = "200 Parenting Voices";
+export const recordAttemptInvitePath = `${recordAttemptHref}book/?invite=qr`;
+export const recordAttemptInviteUrl = `https://www.thenewbieparent.com${recordAttemptInvitePath}`;
 
 /**
  * Project facts live here so the page can be updated without touching layout.
@@ -39,7 +41,7 @@ export const recordAttemptProject = {
   label: "Community project",
   status: "In development",
   summary:
-    "A proposed record attempt designed to bring families, volunteers and partners together — and to show what community support can achieve when it is properly organised.",
+    "A proposed event designed to bring families, volunteers and partners together — and to show what community support can achieve when it is properly organised.",
   recordCategory: null as string | null,
   attemptDate: null as string | null,
   venue: null as string | null,
@@ -47,25 +49,25 @@ export const recordAttemptProject = {
     {
       title: "Planning and consultation",
       description:
-        "Agree the purpose of the attempt, speak to families and partners, and test whether the idea can be delivered safely and accessibly.",
+        "Agree the purpose of 200 Parenting Voices, speak to families and partners, and test whether the idea can be delivered safely and accessibly.",
       state: "current",
     },
     {
       title: "Record registration",
       description:
-        "Submit the proposed attempt for registration, confirm the category and rules, and publish what participants will need to do.",
+        "Submit the proposed event for record registration, confirm the category and rules, and publish what participants will need to do.",
       state: "next",
     },
     {
       title: "Recruitment and rehearsal",
       description:
-        "Open volunteer and participant sign-up, confirm the venue, train stewards and rehearse the attempt with accessibility in mind.",
+        "Open volunteer and participant sign-up, confirm the venue, train stewards and rehearse 200 Parenting Voices with accessibility in mind.",
       state: "later",
     },
     {
-      title: "Attempt and verification",
+      title: "Event and verification",
       description:
-        "Deliver the attempt with independent witnesses and evidence collection, then publish the verified outcome and project report.",
+        "Deliver 200 Parenting Voices with independent witnesses and evidence collection, then publish the verified outcome and project report.",
       state: "later",
     },
   ] satisfies ProjectPhase[],
@@ -73,7 +75,7 @@ export const recordAttemptProject = {
   volunteerRoles: [
     {
       title: "Event stewards",
-      description: "Guide participants, manage zones and keep the attempt running to the record rules.",
+      description: "Guide participants, manage zones and keep 200 Parenting Voices running to the record rules.",
       icon: "steward",
     },
     {
@@ -83,7 +85,7 @@ export const recordAttemptProject = {
     },
     {
       title: "Family activity helpers",
-      description: "Support children and caregivers during the attempt and the activities around it.",
+      description: "Support children and caregivers during 200 Parenting Voices and the activities around it.",
       icon: "family",
     },
     {
@@ -111,27 +113,27 @@ export const recordAttemptProject = {
     },
     {
       name: "Project partner",
-      summary: "Provide a venue, equipment or a service the attempt depends on.",
+      summary: "Provide a venue, equipment or a service 200 Parenting Voices depends on.",
       support: ["Venue or facilities", "Equipment and logistics", "Catering or transport"],
-      recognition: "Partner credit on the project page and at the attempt",
+      recognition: "Partner credit on the project page and at 200 Parenting Voices",
     },
     {
       name: "Headline partner",
-      summary: "Back the attempt as its principal sponsor and help shape the public story.",
+      summary: "Back 200 Parenting Voices as its principal sponsor and help shape the public story.",
       support: ["Core delivery costs", "Media and production", "Community engagement work"],
       recognition: "Headline billing across project communications",
     },
   ] satisfies SponsorTier[],
   faqs: [
     {
-      question: "What is the record attempt?",
+      question: "What is 200 Parenting Voices?",
       answer:
-        "The record category is still being finalised. Once it is confirmed, we will publish the category, the rules, who can take part and what participants will need to do on the day.",
+        "200 Parenting Voices is an event built around 200 interviews in 24 hours. The record category is still being finalised. Once it is confirmed, we will publish the category, the rules, who can take part and what participants will need to do on the day.",
     },
     {
-      question: "Has the attempt been registered?",
+      question: "Has 200 Parenting Voices been registered?",
       answer:
-        "The project is in the planning stage. We will publish an update here when registration is confirmed.",
+        "The event is in the planning stage. We will publish an update here when registration is confirmed.",
     },
     {
       question: "Who can take part?",
@@ -151,22 +153,22 @@ export const recordAttemptProject = {
     {
       question: "How will safeguarding work?",
       answer:
-        "The attempt will have a named safeguarding lead, clear ratios for activities involving children, a risk assessment and a simple way to raise a concern. Read our safeguarding information for how concerns are handled.",
+        "200 Parenting Voices will have a named safeguarding lead, clear ratios for activities involving children, a risk assessment and a simple way to raise a concern. Read our safeguarding information for how concerns are handled.",
     },
     {
-      question: "Can my organisation sponsor or partner on the attempt?",
+      question: "Can my organisation sponsor or partner on 200 Parenting Voices?",
       answer:
         "Yes. We are looking for community supporters, project partners and a headline partner. Tell us what you can offer and we will send the sponsorship pack with costs and recognition options.",
     },
     {
       question: "How do media enquiries work?",
       answer:
-        "Contact the team with your outlet, the angle you are covering and your deadline. We can arrange interviews, photography and access to the project leads around the attempt.",
+        "Contact the team with your outlet, the angle you are covering and your deadline. We can arrange interviews, photography and access to the project leads around 200 Parenting Voices.",
     },
   ] satisfies Faq[],
   media: {
     title: "Media information",
     description:
-      "For interviews, photography or filming around the attempt, contact the team with your outlet and deadline. A media pack will be published once the record category is confirmed.",
+      "For interviews, photography or filming around 200 Parenting Voices, contact the team with your outlet and deadline. A media pack will be published once the record category is confirmed.",
   },
 };

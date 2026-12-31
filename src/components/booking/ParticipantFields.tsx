@@ -1,11 +1,19 @@
+
+
+
+import { useState } from "react";
 import { consentTerms, type Participant } from "@/lib/booking/model";
+import { discussionTopicGroups, discussionTopics, otherTopicOption, participantTypes } from "@/lib/booking/options";
+import { ukCounties } from "@/lib/booking/counties";
 
 type Props = { value: Participant; onChange: (value: Participant) => void };
 
 export function ParticipantFields({ value, onChange }: Props) {
+  const [customTopic, setCustomTopic] = useState(() => value.topic !== "" && !discussionTopics.includes(value.topic));
   const update = (key: keyof Omit<Participant, "consents" | "organisation" | "biography">, text: string) =>
     onChange({ ...value, [key]: text });
   const updateProfile = (key: "organisation" | "biography", text: string) => onChange({ ...value, [key]: text });
+  const topicSelectValue = customTopic ? otherTopicOption : discussionTopics.includes(value.topic) ? value.topic : "";
   return <div className="book-form-sections">
     <section className="book-form-section" aria-labelledby="details-about">
       <div className="book-form-section-head">
@@ -14,8 +22,12 @@ export function ParticipantFields({ value, onChange }: Props) {
       </div>
       <div className="book-fields">
         <div className="book-field">
-          <label htmlFor="booking-name">Full name</label>
-          <input id="booking-name" autoComplete="name" required maxLength={120} value={value.name} onChange={e => update("name", e.target.value)} />
+          <label htmlFor="booking-first-name">First name</label>
+          <input id="booking-first-name" autoComplete="given-name" required maxLength={60} value={value.firstName} onChange={e => update("firstName", e.target.value)} />
+        </div>
+        <div className="book-field">
+          <label htmlFor="booking-last-name">Last name</label>
+          <input id="booking-last-name" autoComplete="family-name" required maxLength={60} value={value.lastName} onChange={e => update("lastName", e.target.value)} />
         </div>
         <div className="book-field">
           <label htmlFor="booking-email">Email address</label>
@@ -27,11 +39,26 @@ export function ParticipantFields({ value, onChange }: Props) {
           <label htmlFor="booking-phone">Phone number</label>
           <input id="booking-phone" type="tel" autoComplete="tel" required maxLength={40} placeholder="+44 7700 900123"
             aria-describedby="booking-phone-hint" value={value.phone} onChange={e => update("phone", e.target.value)} />
-          <p className="book-hint" id="booking-phone-hint">Include your country code, for example +44.</p>
+          <p className="book-hint" id="booking-phone-hint">UK numbers only. Include the +44 country code, for example +44 7700 900123.</p>
         </div>
         <div className="book-field">
-          <label htmlFor="booking-country">Country</label>
-          <input id="booking-country" autoComplete="country-name" required maxLength={100} value={value.country} onChange={e => update("country", e.target.value)} />
+          <label htmlFor="booking-county">County</label>
+          <select id="booking-county" autoComplete="address-level1" required aria-describedby="booking-county-hint"
+            value={value.country} onChange={e => update("country", e.target.value)}>
+            <option value="" disabled>Select your county</option>
+            {ukCounties.map(group => <optgroup key={group.nation} label={group.nation}>
+              {group.counties.map(county => <option key={county} value={county}>{county}</option>)}
+            </optgroup>)}
+          </select>
+          <p className="book-hint" id="booking-county-hint">This event is only open to people living in the UK.</p>
+        </div>
+        <div className="book-field">
+          <label htmlFor="booking-participant-type">Participant type</label>
+          <select id="booking-participant-type" required value={value.participantType}
+            onChange={e => update("participantType", e.target.value)}>
+            <option value="" disabled>Select participant type</option>
+            {participantTypes.map(type => <option key={type} value={type}>{type}</option>)}
+          </select>
         </div>
       </div>
     </section>
@@ -39,23 +66,29 @@ export function ParticipantFields({ value, onChange }: Props) {
     <section className="book-form-section" aria-labelledby="details-interview">
       <div className="book-form-section-head">
         <h3 id="details-interview">Your interview</h3>
-        <p>Give us a starting point for the six-minute conversation.</p>
+        <p>Choose the discussion area for your six-minute conversation.</p>
       </div>
       <div className="book-field">
-        <label htmlFor="booking-topic">Interview topic or bio line</label>
-        <textarea id="booking-topic" required maxLength={1000} rows={3} aria-describedby="booking-topic-hint"
-          value={value.topic} onChange={e => update("topic", e.target.value)} />
-        <p className="book-hint" id="booking-topic-hint">A sentence or two about what you would like to talk about, or a short line about you.</p>
+        <label htmlFor="booking-topic">Discussion area</label>
+        <select id="booking-topic" required aria-describedby="booking-topic-hint" value={topicSelectValue}
+          onChange={e => {
+            if (e.target.value === otherTopicOption) { setCustomTopic(true); update("topic", ""); }
+            else { setCustomTopic(false); update("topic", e.target.value); }
+          }}>
+          <option value="" disabled>Select a discussion area</option>
+          {discussionTopicGroups.map(group => <optgroup key={group.label} label={group.label}>
+            {group.topics.map(topic => <option key={topic} value={topic}>{topic}</option>)}
+          </optgroup>)}
+          <option value={otherTopicOption}>{otherTopicOption}</option>
+        </select>
+        <p className="book-hint" id="booking-topic-hint">Pick one discussion area for your interview.</p>
       </div>
+      {customTopic && <div className="book-field">
+        <label htmlFor="booking-topic-other">Your discussion area</label>
+        <input id="booking-topic-other" required maxLength={500} value={value.topic}
+          onChange={e => update("topic", e.target.value)} />
+      </div>}
       <div className="book-fields">
-        <div className="book-field">
-          <label htmlFor="booking-social">Social handles <span className="book-optional">Optional</span></label>
-          <input id="booking-social" maxLength={300} placeholder="@yourhandle" value={value.social} onChange={e => update("social", e.target.value)} />
-        </div>
-        <div className="book-field">
-          <label htmlFor="booking-photo">Photo link <span className="book-optional">Optional</span></label>
-          <input id="booking-photo" type="url" maxLength={500} placeholder="https://" value={value.photoUrl} onChange={e => update("photoUrl", e.target.value)} />
-        </div>
         <div className="book-field">
           <label htmlFor="booking-language">Preferred language <span className="book-optional">Optional</span></label>
           <input id="booking-language" autoComplete="language" maxLength={80} value={value.language} onChange={e => update("language", e.target.value)} />

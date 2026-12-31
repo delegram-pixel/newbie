@@ -1,10 +1,22 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
+import { revalidatePath } from "next/cache";
+import { recordAttemptHref } from "@/content/newbie-record-attempt";
 import { database, databaseTime, BookingError, type Transaction } from "@/lib/booking/db";
 import { eventId, slotCount, slotTimes } from "@/lib/booking/model";
 import { audit, type AdminActor } from "./auth";
 import { readEvent } from "./schedule";
 import { bookingStatus, type SlotStatus } from "./types";
+
+/** Public pages showing the event date revalidate on the next request. */
+function revalidatePublicPages() {
+  try {
+    revalidatePath("/");
+    revalidatePath(recordAttemptHref);
+  } catch {
+    // Outside a Next.js request (for example CLI scripts or tests).
+  }
+}
 
 async function lock(tx: Transaction, key: string) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
@@ -152,7 +164,7 @@ export async function addParticipant(actor: AdminActor, input: {
       data: {
         reference, eventId, slotNumber: input.slotNumber, holdId, sessionKey: crypto.randomUUID(),
         email, name, phone: input.phone?.trim() || null, topic,
-        profile: { country: input.country?.trim() || "", social: "", photoUrl: "", accessibility: "", language: "", organisation: "", biography: "" },
+        profile: { country: input.country?.trim() || "", accessibility: "", language: "", organisation: "", biography: "" },
         source: input.source?.trim() || "admin",
         notes: input.notes?.trim() || null,
         bookedAt: now,
@@ -342,6 +354,7 @@ export async function setEventSettings(actor: AdminActor, input: {
     },
   });
   await audit(actor, "event_settings_updated", eventId, { startsAt: before.startsAt, opensAt: before.opensAt, closesAt: before.closesAt, timeZone: before.timeZone, format: before.format, timingRules: before.timingRules }, { startsAt: after.startsAt, opensAt: after.opensAt, closesAt: after.closesAt, timeZone: after.timeZone, format: after.format, timingRules: after.timingRules });
+  revalidatePublicPages();
   return after;
 }
 
@@ -360,6 +373,7 @@ export async function openRegistration(actor: AdminActor) {
     WHERE id = ${eventId} AND "openedAt" IS NULL`;
   if (!changed) throw new BookingError("open", "Registration is already open.", 409);
   await audit(actor, "registration_opened", eventId);
+  revalidatePublicPages();
 }
 
 export async function closeRegistration(actor: AdminActor) {
@@ -368,6 +382,7 @@ export async function closeRegistration(actor: AdminActor) {
   if (!event.openedAt && !event.closesAt) throw new BookingError("closed", "Registration is already closed.", 409);
   await db.bookingEvent.update({ where: { id: eventId }, data: { closesAt: new Date() } });
   await audit(actor, "registration_closed", eventId);
+  revalidatePublicPages();
 }
 
 export async function reopenRegistration(actor: AdminActor) {
@@ -376,6 +391,7 @@ export async function reopenRegistration(actor: AdminActor) {
   if (!event.openedAt) throw new BookingError("not_open", "Registration has not opened yet.", 409);
   await db.bookingEvent.update({ where: { id: eventId }, data: { closesAt: null } });
   await audit(actor, "registration_reopened", eventId);
+  revalidatePublicPages();
 }
 
 export async function publishSchedule(actor: AdminActor, input: { start: string; zone: string; format: string; rules: string }) {
@@ -390,6 +406,7 @@ export async function publishSchedule(actor: AdminActor, input: { start: string;
   if (!format || !rules) throw new BookingError("invalid", "Enter the interview format and timing rules.");
   await db.bookingEvent.update({ where: { id: eventId }, data: { startsAt: start, timeZone: input.zone, format, timingRules: rules } });
   await audit(actor, "schedule_published", eventId, { startsAt: event.startsAt, timeZone: event.timeZone, format: event.format, timingRules: event.timingRules }, { startsAt: start, timeZone: input.zone, format, timingRules: rules });
+  revalidatePublicPages();
 }
 
 export async function readEventSettings() {

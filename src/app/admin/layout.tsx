@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "Admin · Official World Record Attempt",
+  title: "Admin · 200 Parenting Voices",
   robots: { index: false, follow: false },
 };
 

@@ -5,7 +5,7 @@ import { readDashboard } from "@/lib/admin/dashboard";
 import { Dashboard } from "@/components/admin/Dashboard";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Dashboard · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Dashboard · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminDashboardPage() {
   const { actor, data, error } = await loadPage("view_dashboard", () => readDashboard());

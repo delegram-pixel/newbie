@@ -60,7 +60,7 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Evidence <HelpTip text="Sign off records that a witness has verified an interview's timings. Amend appends a correction without deleting the original record." /></h1>
         <p className="adm-lede">Timing record from the live day: scheduled vs actual start, duration, drift and witness sign-offs. Corrections are amendments — the log is immutable.</p>
       </div>
@@ -89,7 +89,7 @@ export function Evidence({ initial, error: loadError, permissions }: AdminPagePr
     {permissions.witness && <div className="adm-bulkbar">
       <strong>{selected.size} selected</strong>
       <button type="button" className="adm-btn adm-btn--small" onClick={() => { action.clear(); setMode("witness"); setTargetRef(null); }} disabled={selected.size === 0}>Witness sign-off</button>
-      <HelpTip label="About witness sign-off" text="A witness confirms the timing record for an interview is accurate. Signed-off interviews are part of the evidence pack for the record attempt." />
+      <HelpTip label="About witness sign-off" text="A witness confirms the timing record for an interview is accurate. Signed-off interviews are part of the evidence pack for 200 Parenting Voices." />
       <button type="button" className="adm-btn adm-btn--ghost adm-btn--small" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>Clear selection</button>
     </div>}
     {sorted.length === 0 ? <p className="adm-empty">No bookings to report yet.</p> :

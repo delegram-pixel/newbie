@@ -137,6 +137,249 @@ body.bg-brand-off-black {
   white-space: nowrap;
 }
 
+/* "Our work" / "Projects" navbar dropdown. The panel is always ink so it
+   reads on the home pill, photo headers and lavender heroes alike. */
+#app header .newbie-nav-dropdown {
+  position: relative;
+}
+
+#app header .newbie-nav-dropdown > details {
+  position: relative;
+}
+
+#app header .newbie-nav-dropdown > details > summary {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app header .newbie-nav-dropdown > details > summary::before {
+  position: absolute;
+  inset: -0.42rem -0.55rem;
+  z-index: -1;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 11%, transparent);
+  content: "";
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#app header .newbie-nav-dropdown > details > summary:hover::before,
+#app header .newbie-nav-dropdown > details[open] > summary::before,
+#app header .newbie-nav-dropdown > details > summary:focus-visible::before {
+  opacity: 1;
+}
+
+#app header .newbie-nav-dropdown > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#app header .newbie-nav-dropdown > details > summary::marker {
+  content: "";
+}
+
+#app header .newbie-nav-dropdown > details > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+#app header .newbie-nav-label {
+  white-space: nowrap;
+}
+
+#app header .newbie-nav-dropdown > details[data-current="true"] > summary .newbie-nav-label::after {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  content: "";
+  vertical-align: 0.28em;
+}
+
+#app header .newbie-nav-chevron {
+  flex: none;
+  width: 0.65rem;
+  height: 0.4375rem;
+  margin-top: 1px;
+  overflow: visible;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#app header .newbie-nav-dropdown > details[open] > summary .newbie-nav-chevron {
+  transform: rotate(180deg);
+}
+
+/* Keep the pointer path from the trigger to the panel intact. */
+#app header .newbie-nav-dropdown > details[open]::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 1.25rem;
+  content: "";
+}
+
+#app header .newbie-nav-dropdown > details > ul.newbie-menu {
+  --menu-surface: #29252f;
+  --menu-ink: #f7f2ea;
+  --menu-muted: rgb(247 242 234 / 0.68);
+  position: absolute;
+  top: calc(100% + 1.2rem);
+  left: 50%;
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  width: min(22rem, calc(100vw - 2rem));
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: var(--menu-surface);
+  color: var(--menu-ink);
+  box-shadow:
+    0 1.5rem 3rem -1rem rgb(15 12 20 / 0.5),
+    0 0.5rem 1.25rem -0.5rem rgb(15 12 20 / 0.38);
+  list-style: none;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  animation: newbie-menu-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#app header .newbie-nav-dropdown > details > ul.newbie-menu::before {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--menu-surface);
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes newbie-menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+#app header .newbie-nav-dropdown .newbie-menu > li {
+  margin: 0;
+  padding: 0;
+}
+
+#app header .newbie-nav-dropdown .newbie-menu-item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0.75rem 0.6rem 0.6rem;
+  border-radius: 0.875rem;
+  color: var(--menu-ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+
+#app header .newbie-nav-dropdown .newbie-menu-item:hover {
+  background-color: rgb(247 242 234 / 0.08);
+}
+
+#app header .newbie-nav-dropdown .newbie-menu-item[aria-current="page"] {
+  background-color: rgb(247 242 234 / 0.06);
+}
+
+#app header .newbie-nav-dropdown .newbie-menu-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+#app header .newbie-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  transition: background-color 0.2s ease;
+}
+
+#app header .newbie-menu-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+#app header .newbie-menu-item:hover .newbie-menu-icon,
+#app header .newbie-menu-item:focus-visible .newbie-menu-icon,
+#app header .newbie-menu-item[aria-current="page"] .newbie-menu-icon {
+  background-color: var(--color-accent);
+}
+
+#app header .newbie-menu-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+#app header .newbie-menu-title {
+  color: var(--menu-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+
+#app header .newbie-menu-desc {
+  color: var(--menu-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+#app header .newbie-menu-arrow {
+  width: 1rem;
+  height: 1rem;
+  color: var(--menu-muted);
+  opacity: 0.35;
+  transition: color 0.18s ease, opacity 0.18s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#app header .newbie-menu-item:hover .newbie-menu-arrow,
+#app header .newbie-menu-item:focus-visible .newbie-menu-arrow {
+  color: var(--color-accent);
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+#app header .newbie-menu-item[aria-current="page"] .newbie-menu-arrow {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app header .newbie-nav-dropdown > details > ul.newbie-menu {
+    animation: none;
+  }
+
+  #app header .newbie-nav-dropdown :is(.newbie-nav-chevron, .newbie-menu-item, .newbie-menu-icon, .newbie-menu-arrow) {
+    transition: none;
+  }
+}
+
 #app header .newbie-name-open {
   transform: translateX(max(0px, var(--navbar-name-end) - var(--navbar-logo-width) - var(--navbar-logo-gap) - 100%));
 }
@@ -162,11 +405,11 @@ body.bg-brand-off-black {
 }
 
 #app[data-template="editorial"]:not([data-hero-surface="photo"]) header
-  :is(a[data-seamless], nav[aria-label="Quick Links"] ul) {
+  :is(a[data-seamless], nav[aria-label="Quick Links"] > div > ul) {
   color: var(--color-text);
 }
 
-#app[data-template="home"] header nav[aria-label="Quick Links"] ul {
+#app[data-template="home"] header nav[aria-label="Quick Links"] > div > ul {
   min-height: 40px;
   padding-inline: 1rem;
   border-radius: 9999px;
@@ -309,7 +552,7 @@ body.bg-brand-off-black {
 
 @media (min-width: 768px) and (max-width: 1023px) {
   #app header nav[aria-label="Quick Links"] { margin-inline-end: 1rem; }
-  #app header nav[aria-label="Quick Links"] ul { gap: 0.75rem; }
+  #app header nav[aria-label="Quick Links"] > div > ul { gap: 0.75rem; }
   #content:has([aria-label="Bulletin pagination"]) #section-3 { overflow-x: clip; }
 }
 

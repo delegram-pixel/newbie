@@ -10,7 +10,7 @@ const nav: { href: string; label: string; hint: string; permission?: Permission 
   { href: "/admin/participants/", label: "Participants", hint: "Every booking — search, edit, move, cancel or message people.", permission: "manage_participants" },
   { href: "/admin/schedule/", label: "Schedule", hint: "All 200 interview slots; block or inspect any slot.", permission: "manage_schedule" },
   { href: "/admin/control/", label: "Control room", hint: "Run the live day: check people in, start and end interviews, mark no-shows.", permission: "run_control_room" },
-  { href: "/admin/evidence/", label: "Evidence", hint: "Official timing record, witness sign-offs and exports for the record attempt.", permission: ["export_evidence", "witness_signoff"] },
+  { href: "/admin/evidence/", label: "Evidence", hint: "Official timing record, witness sign-offs and exports for 200 Parenting Voices.", permission: ["export_evidence", "witness_signoff"] },
   { href: "/admin/messages/", label: "Messages", hint: "Emails queued for participants — reminders and custom updates.", permission: "send_messages" },
   { href: "/admin/settings/", label: "Settings", hint: "Publish the schedule and open or close registration.", permission: "manage_schedule" },
   { href: "/admin/users/", label: "Users", hint: "Staff accounts and roles.", permission: "manage_users" },

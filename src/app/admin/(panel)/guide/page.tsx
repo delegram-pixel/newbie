@@ -4,14 +4,14 @@ import { pageActor } from "@/lib/admin/page-guard";
 import { canAny, type Permission } from "@/lib/admin/roles";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Guide · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Guide · Admin · 200 Parenting Voices", robots: { index: false } };
 
 type Section = { href: string; title: string; description: string; permission?: Permission | Permission[] };
 
 const sections: Section[] = [
   {
     href: "/admin/", title: "Dashboard",
-    description: "Your at-a-glance summary: how many of the 200 slots are booked, available or on hold, plus attendance, check-ins, interviews completed, no-shows and cancellations. Also shows bookings per day and participants by country.",
+    description: "Your at-a-glance summary: how many of the 200 slots are booked, available or on hold, plus attendance, check-ins, interviews completed, no-shows and cancellations. Also shows bookings per day and participants by county.",
     permission: "view_dashboard",
   },
   {
@@ -31,7 +31,7 @@ const sections: Section[] = [
   },
   {
     href: "/admin/evidence/", title: "Evidence",
-    description: "The official timing record for the record attempt. Compare scheduled and actual times, see duration and drift, collect witness sign-offs, append amendments, and export CSV files or a printable report.",
+    description: "The official timing record for 200 Parenting Voices. Compare scheduled and actual times, see duration and drift, collect witness sign-offs, append amendments, and export CSV files or a printable report.",
     permission: ["export_evidence", "witness_signoff"],
   },
   {
@@ -75,7 +75,7 @@ const glossary: [string, string][] = [
   ["Locked schedule", "Registration has opened, so the event start, time zone, format and timing rules can no longer be changed."],
   ["Witness sign-off", "A witness confirms that an interview's timing record is accurate. It is part of the evidence pack."],
   ["Amendment", "A correction added to the evidence log. The original record is never deleted."],
-  ["Evidence log", "The permanent record of interview timestamps and staff actions, used as proof for the record attempt."],
+  ["Evidence log", "The permanent record of interview timestamps and staff actions, used as proof for 200 Parenting Voices."],
   ["Role", "What a staff account is allowed to see and do: Super admin, Admin, Host / Floor manager or Witness (read-only)."],
 ];
 
@@ -93,7 +93,7 @@ export default async function AdminGuidePage() {
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Guide</h1>
         <p className="adm-lede">A plain-English guide to the admin panel. Use this page whenever you are unsure what a section or word means.</p>
       </div>

@@ -18,7 +18,7 @@ export const projects: ProjectSummary[] = [
     label: recordAttemptProject.label,
     status: recordAttemptProject.status,
     summary:
-      "A proposed record attempt designed to bring families, volunteers and partners together — with updates, volunteering, sponsorship and media information in one place.",
+      "A proposed event designed to bring families, volunteers and partners together — with updates, volunteering, sponsorship and media information in one place.",
     href: recordAttemptHref,
     image: "/newbie/community.webp",
     imageAlt: "Parents and caregivers sitting together with their children",

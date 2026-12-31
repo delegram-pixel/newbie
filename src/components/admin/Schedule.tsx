@@ -75,7 +75,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Schedule</h1>
         <p className="adm-lede">
           {data.event.startsAt
@@ -170,7 +170,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
         <dt>Participant</dt><dd>{selected.name || "—"}</dd>
         <dt>Email</dt><dd>{selected.email || "—"}</dd>
         <dt>Phone</dt><dd>{selected.phone || "—"}</dd>
-        <dt>Country</dt><dd>{selected.country || "—"}</dd>
+        <dt>County</dt><dd>{selected.country || "—"}</dd>
         <dt>Topic</dt><dd>{selected.topic || "—"}</dd>
         <dt>Reference</dt><dd>{selected.reference ? <Link href={`/admin/participants/?search=${encodeURIComponent(selected.reference)}`}>{selected.reference}</Link> : "—"}</dd>
         <dt>Attendance confirmed <HelpTip text="Yes means the participant used the link in their booking email to say they can attend." /></dt><dd>{selected.attendanceConfirmed ? "Yes" : "No"}</dd>

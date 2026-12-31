@@ -141,7 +141,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
         ],
         links: [
           { label: "Explore volunteering", href: "/volunteer/" },
-          { label: `Volunteer for the ${recordAttemptTitle}`, href: recordAttemptHref + "#volunteer" },
+          { label: `Volunteer for ${recordAttemptTitle}`, href: recordAttemptHref + "#volunteer" },
         ],
       },
       {
@@ -219,7 +219,7 @@ export const newbiePages: Readonly<Record<string, EditorialPageData>> = {
       {
         title: "Booking an interview",
         paragraphs: [
-          "For the Official World Record Attempt, The Newbie Parent uses your name, email, interview topic and any optional details you provide to organise your interview. We record the terms you accept, when you accept them and any attendance confirmation you give.",
+          "For 200 Parenting Voices, The Newbie Parent uses your name, email, interview topic and any optional details you provide to organise your interview. We record the terms you accept, when you accept them and any attendance confirmation you give.",
           "We use Neon Postgres to store bookings and Resend to send verification codes and calendar invitations and track whether confirmation emails arrive or bounce. The public schedule shows interview times and availability. If you choose Google Calendar, the link shares your interview time, format and booking reference with Google.",
         ],
       },

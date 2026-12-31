@@ -19,6 +19,7 @@ const actionLabels: Record<string, string> = {
   evidence_amendment: "Evidence amendment", event_settings_updated: "Event settings updated", registration_opened: "Registration opened",
   registration_closed: "Registration closed", registration_reopened: "Registration reopened", schedule_published: "Schedule published",
   message_queued: "Message queued", export_evidence_csv: "Evidence CSV exported", export_schedule_csv: "Schedule CSV exported",
+  export_participants_csv: "Participant CSV exported", export_participants_xlsx: "Participant Excel exported",
   export_evidence_report: "Evidence report printed",
 };
 
@@ -49,7 +50,7 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Audit</h1>
         <p className="adm-lede">Most recent 100 staff actions. Each row records who did what, to which participant or slot, and the before/after values.</p>
       </div>

@@ -5,7 +5,7 @@ import { readControlRoom } from "@/lib/admin/control-room";
 import { ControlRoom } from "@/components/admin/ControlRoom";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Control room · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Control room · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminControlRoomPage() {
   const { actor, data, error } = await loadPage("run_control_room", () => readControlRoom());
