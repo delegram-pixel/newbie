@@ -4,7 +4,7 @@ import { currentActor } from "@/lib/admin/auth";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admin sign in · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Admin sign in · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminLoginPage() {
   const actor = await currentActor();

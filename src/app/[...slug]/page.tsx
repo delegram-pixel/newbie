@@ -5,13 +5,14 @@ import { readSitePage, sitePaths } from "@/lib/site";
 type Props = { params: Promise<{ slug: string[] }> };
 
 export const dynamicParams = false;
+export const revalidate = 60;
 export function generateStaticParams() {
   return sitePaths.filter(route => route !== "/").map(route => ({ slug: route.slice(1).split("/") }));
 }
 
 async function resolvePage({ params }: Props) {
   const { slug } = await params;
-  const page = readSitePage("/" + slug.join("/"));
+  const page = await readSitePage("/" + slug.join("/"));
   if (!page) notFound();
   return page;
 }

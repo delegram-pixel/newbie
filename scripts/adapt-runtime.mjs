@@ -101,5 +101,50 @@ export function adaptRuntime(source) {
   replace('flex gap-[20px] text-[14px] text-brand-white', 'flex flex-wrap gap-[20px] text-[14px] text-brand-white');
   replace(' Digital tips and charity tricks to your inbox ', ' News for parents and caregivers ');
 
+  // Header items with `children` open a rich menu; the rest stay plain links.
+  const headerNav = `(0,r.pI)(n.navs.header,(function(e,t){
+    return e.children&&e.children.length
+      ? ((0,r.uX)(),(0,r.CE)("li",{key:t,class:"newbie-nav-dropdown"},[
+          (0,r.Lk)("details",null,[
+            (0,r.Lk)("summary",null,[
+              (0,r.Lk)("span",{class:"newbie-nav-label"},e.copy.text),
+              (0,r.Lk)("svg",{class:"newbie-nav-chevron",viewBox:"0 0 12 8","aria-hidden":"true",focusable:"false"},[
+                (0,r.Lk)("path",{d:"M1.25 1.75 6 6.5l4.75-4.75",fill:"none",stroke:"currentColor","stroke-width":"1.5","stroke-linecap":"round","stroke-linejoin":"round"})
+              ])
+            ]),
+            (0,r.Lk)("ul",{class:"newbie-menu"},(0,r.pI)(e.children,(function(c,i){
+              return (0,r.Lk)("li",{key:i},[
+                (0,r.Lk)("a",{href:c.link.href,target:c.link.target||void 0,class:"newbie-menu-item"},[
+                  (0,r.Lk)("span",{class:"newbie-menu-icon","aria-hidden":"true"},[
+                    (0,r.Lk)("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.5","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",focusable:"false"},
+                      c.icon==="flag"
+                        ? [
+                            (0,r.Lk)("path",{d:"M5 21V4"}),
+                            (0,r.Lk)("path",{d:"M5 5h11l-2.5 4L16 13H5"})
+                          ]
+                        : [(0,r.Lk)("path",{d:"m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"})]
+                    )
+                  ]),
+                  (0,r.Lk)("span",{class:"newbie-menu-copy"},[
+                    (0,r.Lk)("span",{class:"newbie-menu-title"},c.copy.text),
+                    (0,r.Lk)("span",{class:"newbie-menu-desc"},c.description||"")
+                  ]),
+                  (0,r.Lk)("svg",{class:"newbie-menu-arrow",viewBox:"0 0 20 20","aria-hidden":"true",focusable:"false"},[
+                    (0,r.Lk)("path",{d:"M4 10h11m0 0-4.25-4.25M15 10l-4.25 4.25",fill:"none",stroke:"currentColor","stroke-width":"1.5","stroke-linecap":"round","stroke-linejoin":"round"})
+                  ])
+                ])
+              ])
+            })))
+          ])
+        ]))
+      : ((0,r.uX)(),(0,r.CE)("li",{key:t},[
+          (0,r.bo)((0,r.Lk)("a",(0,r.v6)({ref_for:!0},e.link),null,16),[[p,e.copy]])
+        ]))
+  })),128)`;
+  replace(
+    '(0,r.pI)(n.navs.header,(function(e,t){return(0,r.uX)(),(0,r.CE)("li",{key:t},[(0,r.bo)((0,r.Lk)("a",(0,r.v6)({ref_for:!0},e.link),null,16),[[p,e.copy]])])})),128)',
+    headerNav
+  );
+
   return source;
 }

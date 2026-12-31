@@ -6,7 +6,7 @@ import { Participants } from "@/components/admin/Participants";
 import { viewPath } from "@/components/admin/client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Participants · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Participants · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminParticipantsPage({
   searchParams,

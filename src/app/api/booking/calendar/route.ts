@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     });
     if (!row) throw new BookingError("missing", "Open the calendar invitation in your confirmation email.", 404);
     return new Response(calendarFile(confirmation(row, row.slot.event), process.env.BOOKING_ORIGIN || request.nextUrl.origin), {
-      headers: { ...privateHeaders, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="official-world-record-attempt.ics"' },
+      headers: { ...privateHeaders, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="200-parenting-voices.ics"' },
     });
   });
 }

@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   Official World Record Attempt — editorial campaign page
+   200 Parenting Voices — editorial campaign page
    Scoped to .np-wa, injected by recordAttemptPage() in
    src/content/newbie-interiors.ts.
    -------------------------------------------------------------------------- */
@@ -457,6 +457,109 @@
   color: rgb(41 37 47 / 0.82);
   font-size: 0.8125rem;
   line-height: 1.35;
+}
+
+.np-wa-book__side {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+/* Invite link + QR */
+.np-wa-invite {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(41 37 47 / 0.22);
+}
+
+.np-wa-invite__label {
+  margin-bottom: 0.5rem;
+  color: rgb(41 37 47 / 0.78);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.np-wa-book__copy,
+.np-wa-book__side {
+  min-width: 0;
+}
+
+.np-wa-invite__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.np-wa-invite__link {
+  display: block;
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--wa-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-wa-copy {
+  flex: none;
+  min-height: 2.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--wa-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wa-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.np-wa-copy:hover {
+  background: var(--wa-ink);
+  color: var(--wa-paper);
+}
+
+.np-wa-copy:focus-visible {
+  outline: 2px solid var(--wa-focus);
+  outline-offset: 2px;
+}
+
+.np-wa-qr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.9rem 1.1rem 0.9rem 0.9rem;
+  border: 1px solid rgb(41 37 47 / 0.22);
+  border-radius: 20px;
+  background: rgb(247 242 234 / 0.6);
+}
+
+.np-wa-qr img {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.np-wa-qr figcaption {
+  color: var(--wa-ink);
+  font-family: var(--brand-serif);
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 
 /* Stages ------------------------------------------------------------------ */

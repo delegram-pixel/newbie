@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import type { SitePage as PageData } from "@/lib/site-model";
+import type { HomePromoData } from "@/types/home-promo";
+import { HomePromo } from "./HomePromo";
 import { StartMotion } from "./StartMotion";
 
 const rendererVersion = createHash("sha256")
@@ -14,16 +16,17 @@ function text(value?: string) {
   return value?.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&").replaceAll("&#039;", "'") || "";
 }
 
-export function SitePage({ page }: { page: PageData }) {
+export function SitePage({ page, promo }: { page: PageData; promo?: HomePromoData }) {
   // The motion renderer owns this subtree after hydration. Its source page data
   // is isolated from the JavaScript parser, including literal closing script tags.
   const json = JSON.stringify(page.state).replace(/</g, "\\u003c");
+  const isHome = page.state.model.blocks[0]?.type === "home_hero_2024";
   return (
     <>
       <script id="app-json" type="application/json" dangerouslySetInnerHTML={{ __html: json }} />
       <div
         id="app"
-        data-template={page.state.model.blocks[0]?.type === "home_hero_2024" ? "home" : "editorial"}
+        data-template={isHome ? "home" : "editorial"}
         data-hero-surface={page.state.model.heroSurface}
       >
         <main className="page-fallback">
@@ -34,6 +37,7 @@ export function SitePage({ page }: { page: PageData }) {
         </main>
       </div>
       <StartMotion rendererSrc={`/reference/app.js?v=${rendererVersion}`} />
+      {isHome && promo ? <HomePromo data={promo} /> : null}
     </>
   );
 }

@@ -1,5 +1,6 @@
+import { formatEventMoment, type PublicEvent } from "@/lib/booking/event-format";
 import { escapeHtml } from "./html";
-import { recordAttemptHref, recordAttemptProject } from "./newbie-record-attempt";
+import { recordAttemptHref, recordAttemptInvitePath, recordAttemptInviteUrl, recordAttemptProject } from "./newbie-record-attempt";
 import { enquiryForm, type FormField } from "./newbie-forms";
 import { icon, type IconName } from "./newbie-icons";
 import { newbiePages, type EditorialLink, type EditorialPageData } from "./newbie-pages";
@@ -521,7 +522,7 @@ function teamPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Official World Record Attempt                                              */
+/* 200 Parenting Voices                                                       */
 /* -------------------------------------------------------------------------- */
 
 const volunteerFields: FormField[] = [
@@ -580,19 +581,65 @@ const sponsorFields: FormField[] = [
   },
 ];
 
-function recordAttemptPage() {
+function joinList(items: readonly string[]) {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+function recordAttemptPage(event: PublicEvent | null = null) {
   const title = recordAttemptProject.title;
   const description =
     `Follow The Newbie Parent’s plans for the ${title}. Find project updates, volunteering opportunities, sponsorship and media information.`;
   const bookingHref = recordAttemptHref + "book/";
   const arrow = `<svg class="np-wa-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`;
 
+  const venue = recordAttemptProject.venue;
+  const when = event?.startsAt ? formatEventMoment(event.startsAt, event.timeZone) || null : null;
+  const missingDetails = [
+    !recordAttemptProject.recordCategory ? "record category" : null,
+    !when ? "date" : null,
+    !venue ? "venue" : null,
+  ].filter((item): item is string => item !== null);
+
+  const bookingWhenSentence = when ? ` The event starts ${when}.` : "";
+  const bookingIntro = "200 interviews in 24 hours. Each rehearsal interview lasts six minutes, followed by a one-minute transition.";
+  let bookingCopy: string;
+  if (!event) {
+    bookingCopy = `${bookingIntro} Registration stays closed until the date, event time zone, format and timing rules are confirmed, then the 200-slot schedule is locked.`;
+  } else if (event.registration === "open") {
+    bookingCopy = `${bookingIntro}${bookingWhenSentence} Registration is open: choose a time, hold it while you add your details and confirm by email.`;
+  } else if (event.registration === "scheduled" && event.opensAt) {
+    bookingCopy = `${bookingIntro}${bookingWhenSentence} Registration opens ${formatEventMoment(event.opensAt, event.timeZone)}.`;
+  } else if (event.registration === "closed") {
+    bookingCopy = `${bookingIntro}${bookingWhenSentence} Registration has closed.`;
+  } else {
+    const missing = [
+      !event.startsAt ? "the date and start time" : null,
+      !event.timeZone ? "the event time zone" : null,
+      !event.format ? "the interview format" : null,
+      !event.timingRules ? "the timing rules" : null,
+    ].filter((item): item is string => item !== null);
+    bookingCopy = missing.length
+      ? `${bookingIntro}${bookingWhenSentence} Registration stays closed until ${joinList(missing)} ${missing.length === 1 ? "is" : "are"} confirmed, then the 200-slot schedule is locked.`
+      : `${bookingIntro}${bookingWhenSentence} Registration has not opened yet. Once it opens, the 200-slot schedule is locked.`;
+  }
+
   const facts = [
     ["Status", recordAttemptProject.status],
     ["Record category", recordAttemptProject.recordCategory ?? "To be confirmed"],
-    ["Attempt date", recordAttemptProject.attemptDate ?? "To be confirmed"],
-    ["Venue", recordAttemptProject.venue ?? "To be confirmed"],
+    ["Event date", when ?? recordAttemptProject.attemptDate ?? "To be confirmed"],
+    ["Venue", venue ?? "To be confirmed"],
   ] as const;
+
+  const faqs = recordAttemptProject.faqs.map((faq) => {
+    if (faq.question !== "When and where will it happen?" || (!when && !venue)) return faq;
+    const answer = [
+      when ? `200 Parenting Voices will take place on ${when}.` : "The date and time are not confirmed yet.",
+      venue ? `The venue is ${venue}.` : when ? "The venue will be confirmed separately." : "",
+      "Register your interest and we will contact you as soon as the details are agreed, before any public announcement.",
+    ].filter(Boolean).join(" ");
+    return { ...faq, answer };
+  });
 
   const reasons = [
     {
@@ -605,7 +652,7 @@ function recordAttemptPage() {
     },
     {
       title: "Build something lasting",
-      body: "Turn the attempt into volunteers, partnerships and learning that continue after the day itself.",
+      body: "Use 200 Parenting Voices to build volunteers, partnerships and learning that continue after the day itself.",
     },
   ] as const;
 
@@ -617,7 +664,9 @@ function recordAttemptPage() {
       </li>`).join("")}</ol>`
     : `<div class="np-wa-empty">
         <p class="np-wa-empty__title">No public updates yet</p>
-        <p>The record category, date and venue are still being confirmed. <a href="#newsletter">Get project updates by email</a> to hear before anything is announced publicly.</p>
+        <p>${missingDetails.length
+          ? `The ${joinList(missingDetails)} ${missingDetails.length === 1 ? "is" : "are"} still being confirmed.`
+          : "The next milestone will be published here."} <a href="#newsletter">Get project updates by email</a> to hear before anything is announced publicly.</p>
       </div>`;
 
   const page = `<div class="np-wa">
@@ -625,7 +674,7 @@ function recordAttemptPage() {
       <div class="np-wa-inner np-wa-hero__grid">
         <div class="np-wa-hero__copy">
           <p class="np-wa-status"><span class="np-wa-status__dot" aria-hidden="true"></span>${escapeHtml(recordAttemptProject.label)} · ${escapeHtml(recordAttemptProject.status)}</p>
-          <h1 class="np-wa-hero__title">Official World<br><em>Record Attempt</em></h1>
+          <h1 class="np-wa-hero__title">200 Parenting<br><em>Voices</em></h1>
           <p class="np-wa-hero__lede">200 interviews in 24 hours. ${escapeHtml(recordAttemptProject.summary)}</p>
           <div class="np-wa-hero__actions">
             <a class="np-wa-button" href="${bookingHref}">Reserve my slot</a>
@@ -650,7 +699,7 @@ function recordAttemptPage() {
       <div class="np-wa-inner">
         <div class="np-wa-head">
           <h2 id="why-title">Why we are doing this</h2>
-          <p>A record attempt is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the organisation needs for its next stage.</p>
+          <p>200 Parenting Voices is a reason to bring people together around a shared goal. It can give families something joyful and ambitious to take part in, while building the volunteer, partner and governance foundations the organisation needs for its next stage.</p>
         </div>
         <ol class="np-wa-reasons" role="list">
           ${reasons.map((reason, index) => `<li>
@@ -667,22 +716,35 @@ function recordAttemptPage() {
         <div class="np-wa-book__copy">
           <p class="np-wa-kicker">Participant interviews</p>
           <h2 id="reserve-title">Reserve my slot</h2>
-          <p>200 interviews in 24 hours. Each rehearsal interview lasts six minutes, followed by a one-minute transition. Registration stays closed until the date, event time zone, format and timing rules are confirmed, then the 200-slot schedule is locked.</p>
+          <p>${escapeHtml(bookingCopy)}</p>
           <a class="np-wa-button" href="${bookingHref}">Reserve my slot</a>
+          <div class="np-wa-invite">
+            <p class="np-wa-invite__label">Invite someone to take part</p>
+            <div class="np-wa-invite__row">
+              <a class="np-wa-invite__link" href="${escapeHtml(recordAttemptInvitePath)}">${escapeHtml(recordAttemptInviteUrl)}</a>
+              <button class="np-wa-copy" type="button" data-copy-link="${escapeHtml(recordAttemptInviteUrl)}">Copy link</button>
+            </div>
+          </div>
         </div>
-        <ul class="np-wa-metrics" role="list">
-          <li><strong>200</strong><span>rehearsal interviews</span></li>
-          <li><strong>24</strong><span>hours</span></li>
-          <li><strong>6</strong><span>minutes each</span></li>
-          <li><strong>1</strong><span>minute changeover</span></li>
-        </ul>
+        <div class="np-wa-book__side">
+          <ul class="np-wa-metrics" role="list">
+            <li><strong>200</strong><span>rehearsal interviews</span></li>
+            <li><strong>24</strong><span>hours</span></li>
+            <li><strong>6</strong><span>minutes each</span></li>
+            <li><strong>1</strong><span>minute changeover</span></li>
+          </ul>
+          <figure class="np-wa-qr">
+            <img src="/newbie/record-attempt-qr.svg" alt="QR code linking to the interview booking page" width="152" height="152" loading="lazy" decoding="async">
+            <figcaption>Scan to reserve a slot</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="np-wa-stages" id="how-it-works" aria-labelledby="how-it-works-title">
       <div class="np-wa-inner">
         <div class="np-wa-head">
-          <h2 id="how-it-works-title">How the attempt will come together</h2>
+          <h2 id="how-it-works-title">How 200 Parenting Voices will come together</h2>
           <p>There are four stages between the idea and a verified result. We will update this page as each one is confirmed.</p>
         </div>
         <ol class="np-wa-stages__list" role="list">
@@ -711,8 +773,8 @@ function recordAttemptPage() {
       <div class="np-wa-inner">
         <div class="np-wa-head">
           <p class="np-wa-kicker">Volunteer</p>
-          <h2 id="volunteer-heading">Be part of the attempt</h2>
-          <p>The attempt will need a team of trained volunteers on the day, and help with planning before it. Tell us what interests you and we will send role details when they are agreed.</p>
+          <h2 id="volunteer-heading">Be part of 200 Parenting Voices</h2>
+          <p>200 Parenting Voices will need a team of trained volunteers on the day, and help with planning before it. Tell us what interests you and we will send role details when they are agreed.</p>
         </div>
         <ul class="np-wa-roles" role="list">
           ${recordAttemptProject.volunteerRoles.map((role, index) => `<li>
@@ -740,7 +802,7 @@ function recordAttemptPage() {
       <div class="np-wa-inner">
         <div class="np-wa-head">
           <p class="np-wa-kicker">Sponsorship</p>
-          <h2 id="sponsor-heading">Sponsor the attempt</h2>
+          <h2 id="sponsor-heading">Sponsor 200 Parenting Voices</h2>
           <p>Support can be financial, practical or in-kind. Each level below describes what the contribution makes possible and how we would recognise it.</p>
         </div>
         <ul class="np-wa-tiers" role="list">
@@ -772,7 +834,7 @@ function recordAttemptPage() {
           <p>What is confirmed so far, and what happens next.</p>
         </div>
         <div class="np-wa-faq__list">
-          ${recordAttemptProject.faqs.map((faq) => `<details>
+          ${faqs.map((faq) => `<details>
             <summary>${escapeHtml(faq.question)}</summary>
             <p>${escapeHtml(faq.answer)}</p>
           </details>`).join("")}
@@ -795,12 +857,12 @@ function recordAttemptPage() {
       <div class="np-wa-inner np-wa-cta__grid">
         <div class="np-wa-cta__head">
           <h2 id="cta-title">Help make it happen</h2>
-          <p>Whether you can give an hour, a skill or a partnership, there is a place for you in this attempt.</p>
+          <p>Whether you can give an hour, a skill or a partnership, there is a place for you at 200 Parenting Voices.</p>
         </div>
         <ul class="np-wa-cta__links" role="list">
           <li><a href="${bookingHref}"><span><strong>Reserve my slot</strong><span>Book a six-minute interview time</span></span>${arrow}</a></li>
-          <li><a href="#volunteer"><span><strong>Volunteer on the attempt</strong><span>Join the team on the day or help with planning</span></span>${arrow}</a></li>
-          <li><a href="#sponsor"><span><strong>Sponsor the attempt</strong><span>Funding, venues, equipment or services</span></span>${arrow}</a></li>
+          <li><a href="#volunteer"><span><strong>Volunteer at 200 Parenting Voices</strong><span>Join the team on the day or help with planning</span></span>${arrow}</a></li>
+          <li><a href="#sponsor"><span><strong>Sponsor 200 Parenting Voices</strong><span>Funding, venues, equipment or services</span></span>${arrow}</a></li>
         </ul>
       </div>
     </section>
@@ -1083,7 +1145,7 @@ function partnersPage() {
         type: "signpost_no_image",
         settings: { ...bodySettings, hide_border: true },
         layout: "button_right",
-        heading: copy("Sponsor the record attempt"),
+        heading: copy("Sponsor 200 Parenting Voices"),
         description: copyParagraph(
           `The ${recordAttemptProject.title} has its own sponsorship levels, from community supporter to headline partner.`,
         ),
@@ -1829,12 +1891,12 @@ function projectsPage() {
   };
 }
 
-export function buildNewbieInterior(route: string) {
+export function buildNewbieInterior(route: string, event: PublicEvent | null = null) {
   const slug = route.replace(/^\/|\/$/g, "");
   if (slug === "podcast") return podcast();
   if (slug === "the-cic") return cicPage();
   if (slug === "team-and-governance") return teamPage();
-  if (slug === recordAttemptProject.slug) return recordAttemptPage();
+  if (slug === recordAttemptProject.slug) return recordAttemptPage(event);
   if (slug === "projects") return projectsPage();
   if (slug === "volunteer") return volunteerPage();
   if (slug === "partners") return partnersPage();

@@ -27,7 +27,7 @@ test("calendar slots are elapsed UTC minutes across midnight and both UK clock c
     const dates = google.searchParams.get("dates")!.split("/");
     assert.ok(file.includes("DTSTART:" + dates[0] + "\r\n"));
     assert.ok(file.includes("DTEND:" + dates[1] + "\r\n"));
-    assert.match(file, /SUMMARY:Official World Record Attempt/);
+    assert.match(file, /SUMMARY:200 Parenting Voices/);
     assert.ok(file.includes("Studio\\, London\\;\\n"));
     assert.ok(file.split("\r\n").every(line => Buffer.byteLength(line) <= 75));
   }
@@ -164,7 +164,7 @@ test("participant booking on real Postgres", { skip: target ? false : "Set BOOKI
     await Promise.all([deliverNextConfirmation(), deliverNextConfirmation()]);
     assert.equal(deliveries.size, 1);
     const message = [...deliveries.values()][0];
-    assert.ok(message.body.includes("official-world-record-attempt.ics"));
+    assert.ok(message.body.includes("200-parenting-voices.ics"));
     const row = await db.confirmationEmail.findUniqueOrThrow({ where: { reference } });
     assert.equal(row.providerId, message.id); assert.equal(row.attempts, 2);
     assert.equal(row.nextAttemptAt, null);

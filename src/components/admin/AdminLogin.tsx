@@ -92,7 +92,7 @@ export function AdminLogin() {
       </div>
       <div className="adm-auth-brand-copy">
         <p className="adm-auth-statement">Behind the record.</p>
-        <p className="adm-auth-sub">Staff access for The Newbie Parent&rsquo;s official world record attempt.</p>
+        <p className="adm-auth-sub">Staff access for The Newbie Parent&rsquo;s 200 Parenting Voices event.</p>
       </div>
     </aside>
 

@@ -6,6 +6,9 @@ type NavigationItem = {
   copy: { text: string };
   link: { href: string; target: "_blank" | null };
   indicator?: boolean;
+  icon?: "spark" | "flag";
+  description?: string;
+  children?: NavigationItem[];
 };
 
 function nav(text: string, href: string, indicator?: boolean): NavigationItem {
@@ -16,6 +19,14 @@ const about = nav("About us", "/about/");
 const team = nav("Team and governance", "/team-and-governance/");
 const work = nav("Our work", "/our-work/");
 const projects = nav("Projects", "/projects/");
+// "Our work" and "Projects" share one navbar dropdown so the bar stays compact.
+const workMenu: NavigationItem = {
+  ...work,
+  children: [
+    { ...work, icon: "spark", description: "Podcast, resources, events and impact" },
+    { ...projects, icon: "flag", description: "Community initiatives in development" },
+  ],
+};
 const podcast = nav("Podcast", "/podcast/");
 const resources = nav("Resources", "/resources/");
 const involved = nav("Get involved", "/get-involved/", true);
@@ -103,7 +114,7 @@ const header = {
 };
 
 const navs = {
-  header: [about, team, work, projects, podcast],
+  header: [about, team, workMenu, podcast],
   menu: [about, team, work, projects, nav(recordAttemptProject.title, recordAttemptHref), podcast, resources, involved, contact],
   social: [
     nav("Instagram", contactChannels.instagram),

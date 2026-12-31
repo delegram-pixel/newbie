@@ -5,7 +5,7 @@ import { readEvidence } from "@/lib/admin/evidence";
 import { Evidence } from "@/components/admin/Evidence";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Evidence · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Evidence · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminEvidencePage() {
   const { actor, data, error } = await loadPage(["export_evidence", "witness_signoff"], () => readEvidence());

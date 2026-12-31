@@ -86,7 +86,7 @@ export function Dashboard({ initial, error: loadError, actor, permissions }: Adm
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Dashboard</h1>
         <p className="adm-lede">Live picture of registration, attendance and interview progress. Signed in as {actor.name}.</p>
       </div>

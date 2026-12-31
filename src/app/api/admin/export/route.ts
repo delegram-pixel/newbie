@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
       const data = await scheduleSlots();
       await audit(actor, "export_schedule_csv");
       return new Response(scheduleCsv(data.slots, data.event.timeZone), {
-        headers: { ...adminHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="official-world-record-attempt-schedule.csv"' },
+        headers: { ...adminHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="200-parenting-voices-schedule.csv"' },
       });
     }
     const evidence = await readEvidence();
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     }
     await audit(actor, "export_evidence_csv");
     return new Response(evidenceCsv(evidence), {
-      headers: { ...adminHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="official-world-record-attempt-evidence.csv"' },
+      headers: { ...adminHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="200-parenting-voices-evidence.csv"' },
     });
   } catch (error) {
     const status = (error as { status?: number }).status ?? 500;

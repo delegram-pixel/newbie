@@ -17,9 +17,9 @@ const routes = [
   "/", "/about", "/the-cic", "/team-and-governance", "/founders", "/our-work", "/impact",
   "/resources", "/events", "/get-involved", "/volunteer", "/partners", "/donate", "/contact",
   "/safeguarding", "/privacy", "/media", "/cookie-policy", "/podcast",
-  "/projects", "/official-world-record-attempt",
+  "/projects", "/200-parenting-voices",
 ];
-const knownRoutes = new Set([...routes, "/official-world-record-attempt/book"]);
+const knownRoutes = new Set([...routes, "/200-parenting-voices/book"]);
 const widths = [1440, 768, 390, 320];
 
 function pathOf(url) {

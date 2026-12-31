@@ -54,7 +54,7 @@ export function Settings({ initial, error: loadError }: AdminPageProps<SettingsV
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Settings</h1>
         <p className="adm-lede">Publish the locked schedule and control registration. Once registration has opened, the schedule is locked — use close and reopen instead of editing times.</p>
       </div>

@@ -49,7 +49,7 @@ export function Audit({ initial, error: loadError }: AdminPageProps<AuditEntryVi
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Audit</h1>
         <p className="adm-lede">Most recent 100 staff actions. Each row records who did what, to which participant or slot, and the before/after values.</p>
       </div>

@@ -75,7 +75,7 @@ export function Schedule({ initial, error: loadError, permissions }: AdminPagePr
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Schedule</h1>
         <p className="adm-lede">
           {data.event.startsAt

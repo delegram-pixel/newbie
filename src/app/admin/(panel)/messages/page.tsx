@@ -5,7 +5,7 @@ import { readMessages } from "@/lib/admin/messages";
 import { Messages } from "@/components/admin/Messages";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Messages · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Messages · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminMessagesPage({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
   const params = await searchParams;

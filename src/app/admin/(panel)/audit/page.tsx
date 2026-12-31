@@ -5,7 +5,7 @@ import { readRecentAudit } from "@/lib/admin/evidence";
 import { Audit } from "@/components/admin/Audit";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Audit · Admin · Official World Record Attempt", robots: { index: false } };
+export const metadata: Metadata = { title: "Audit · Admin · 200 Parenting Voices", robots: { index: false } };
 
 export default async function AdminAuditPage() {
   const { actor, data, error } = await loadPage("manage_users", () => readRecentAudit());

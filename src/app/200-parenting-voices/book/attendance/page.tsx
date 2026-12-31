@@ -1,7 +1,7 @@
 import { AttendanceButton } from "@/components/booking/AttendanceButton";
 import { eventTitle } from "@/lib/booking/model";
 
-export const metadata = { title: "Confirm attendance · Official World Record Attempt", robots: { index: false } };
+export const metadata = { title: "Confirm attendance · 200 Parenting Voices", robots: { index: false } };
 
 export default function AttendancePage() {
   return <section className="book-panel book-attendance">

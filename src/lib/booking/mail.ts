@@ -71,7 +71,7 @@ export async function deliverNextConfirmation() {
         escapeHtml(manage) + '">Manage your booking</a> · <a href="' +
         escapeHtml(google) + '">Add to Google Calendar</a></p><p><a href="' + escapeHtml(attend.href) + '">Confirm attendance</a></p>'),
       tags: [{ name: "booking_reference", value: booked.reference }],
-      attachments: [{ filename: "official-world-record-attempt.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }],
+      attachments: [{ filename: "200-parenting-voices.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }],
     }, { idempotencyKey: "interview-confirmation/" + booked.reference });
     if (response.error || !response.data?.id) {
       definitelyRejected = [400, 401, 403, 422, 429].includes(response.error?.statusCode ?? 0);
@@ -130,7 +130,7 @@ export async function deliverNextNotice() {
         '</p><p><a href="' + escapeHtml(manage) + '">Manage your booking</a>' +
         (kind === "rescheduled" ? ' · <a href="' + escapeHtml(google) + '">Add to Google Calendar</a>' : "") + "</p>"),
       tags: [{ name: "booking_reference", value: booked.reference }],
-      ...(kind === "rescheduled" ? { attachments: [{ filename: "official-world-record-attempt.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }] } : {}),
+      ...(kind === "rescheduled" ? { attachments: [{ filename: "200-parenting-voices.ics", contentType: "text/calendar", content: Buffer.from(calendarFile(booked, origin)) }] } : {}),
     }, { idempotencyKey: "interview-notice/" + job.id });
     if (response.error || !response.data?.id) throw new Error("Booking notice was not accepted");
     await db.bookingNotice.updateMany({ where: { id: job.id, lease }, data: { providerId: response.data.id, nextAttemptAt: null, lease: null } });

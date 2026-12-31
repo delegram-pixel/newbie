@@ -111,7 +111,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
         <span className="book-ticket-ref">Reference {verified.reference}</span>
       </div>
       <h2 id="booking-confirmed" ref={heading} tabIndex={-1}>Your interview is booked</h2>
-      <p className="book-ticket-lede">You are taking part in the Official World Record Attempt. We will email your confirmation and calendar invitation to <strong>{verified.email}</strong>.</p>
+      <p className="book-ticket-lede">You are taking part in 200 Parenting Voices. We will email your confirmation and calendar invitation to <strong>{verified.email}</strong>.</p>
       <div className="book-ticket-time">
         <div>
           <p className="book-ticket-label">Your time{localZone ? ` · ${localZone}` : ""}</p>
@@ -152,7 +152,7 @@ export function BookingFlow({ initial }: { initial: Schedule }) {
           </button>
         </section>}
         <section className="book-rail-info" aria-labelledby="event-facts-title">
-          <p className="book-rail-org">Official World Record Attempt</p>
+          <p className="book-rail-org">200 Parenting Voices</p>
           <h2 id="event-facts-title" className="book-rail-title">200 interviews in 24 hours</h2>
           <dl className="book-facts">
             <div><dt>Interview</dt><dd>6 minutes</dd></div>

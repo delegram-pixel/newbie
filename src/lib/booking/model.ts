@@ -1,5 +1,6 @@
 import { recordAttemptHref, recordAttemptTitle } from "../../content/newbie-record-attempt";
 
+// Stable database identifier for the event; keep unchanged so existing bookings stay linked.
 export const eventId = "official-world-record-attempt";
 export const bookingPath = recordAttemptHref + "book/";
 export const eventTitle = recordAttemptTitle;
@@ -11,7 +12,7 @@ export const slotMinutes = interviewMinutes + transitionMinutes;
 
 export const consentTerms = [
   { kind: "participation", version: "1", wording: "I agree to the event terms, take part in the interview and follow the published event timing rules." },
-  { kind: "recording", version: "1", wording: "I consent to my interview being recorded and filmed by The Newbie Parent for the Official World Record Attempt and its evidence." },
+  { kind: "recording", version: "1", wording: "I consent to my interview being recorded and filmed by The Newbie Parent for 200 Parenting Voices and its evidence." },
   { kind: "publication", version: "1", wording: "I consent to my interview being published by The Newbie Parent." },
   { kind: "privacy", version: "1", wording: "I have read the privacy notice and agree to The Newbie Parent using my details to organise my interview and contact me about this booking." },
 ] as const;

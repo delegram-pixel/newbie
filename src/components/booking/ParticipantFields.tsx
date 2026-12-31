@@ -48,14 +48,14 @@ export function ParticipantFields({ value, onChange }: Props) {
         <p className="book-hint" id="booking-topic-hint">A sentence or two about what you would like to talk about, or a short line about you.</p>
       </div>
       <div className="book-fields">
-        <div className="book-field">
+        {/* <div className="book-field">
           <label htmlFor="booking-social">Social handles <span className="book-optional">Optional</span></label>
           <input id="booking-social" maxLength={300} placeholder="@yourhandle" value={value.social} onChange={e => update("social", e.target.value)} />
         </div>
         <div className="book-field">
           <label htmlFor="booking-photo">Photo link <span className="book-optional">Optional</span></label>
           <input id="booking-photo" type="url" maxLength={500} placeholder="https://" value={value.photoUrl} onChange={e => update("photoUrl", e.target.value)} />
-        </div>
+        </div> */}
         <div className="book-field">
           <label htmlFor="booking-language">Preferred language <span className="book-optional">Optional</span></label>
           <input id="booking-language" autoComplete="language" maxLength={80} value={value.language} onChange={e => update("language", e.target.value)} />

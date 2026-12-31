@@ -102,7 +102,7 @@ export function Participants({ initial, error: loadError, permissions }: AdminPa
   return <>
     <div className="adm-page-head">
       <div>
-        <p className="adm-kicker">Official World Record Attempt</p>
+        <p className="adm-kicker">200 Parenting Voices</p>
         <h1>Participants</h1>
         <p className="adm-lede">Every booking, including cancelled and restored entries. Select a name to open the full record and act on it.</p>
       </div>
@@ -471,7 +471,7 @@ function ParticipantDetailModal({ reference, timeZone, permissions, onClose, onC
             </ul> : <p className="adm-muted">No reschedule or cancellation notices.</p>}
           </section>
           <section>
-            <h3>Evidence timeline <HelpTip text="A permanent log of everything staff did to this booking — check-ins, starts, ends, moves and sign-offs. Used as evidence for the record attempt." /></h3>
+            <h3>Evidence timeline <HelpTip text="A permanent log of everything staff did to this booking — check-ins, starts, ends, moves and sign-offs. Used as evidence for 200 Parenting Voices." /></h3>
             {detail.events.length ? <ol className="adm-timeline">
               {detail.events.map(item => <li key={item.id} data-type={item.type}>
                 <strong>{item.type.replaceAll("_", " ")}</strong>
