@@ -1,6 +1,8 @@
 
 
 
+"use client";
+
 import { useState } from "react";
 import { consentTerms, type Participant } from "@/lib/booking/model";
 import { discussionTopicGroups, discussionTopics, otherTopicOption, participantTypes } from "@/lib/booking/options";
@@ -13,7 +15,8 @@ export function ParticipantFields({ value, onChange }: Props) {
   const update = (key: keyof Omit<Participant, "consents" | "organisation" | "biography">, text: string) =>
     onChange({ ...value, [key]: text });
   const updateProfile = (key: "organisation" | "biography", text: string) => onChange({ ...value, [key]: text });
-  const topicSelectValue = customTopic ? otherTopicOption : discussionTopics.includes(value.topic) ? value.topic : "";
+  const typedTopic = value.topic !== "" && !discussionTopics.includes(value.topic);
+  const topicSelectValue = customTopic || typedTopic ? otherTopicOption : discussionTopics.includes(value.topic) ? value.topic : "";
   return <div className="book-form-sections">
     <section className="book-form-section" aria-labelledby="details-about">
       <div className="book-form-section-head">
@@ -83,11 +86,13 @@ export function ParticipantFields({ value, onChange }: Props) {
         </select>
         <p className="book-hint" id="booking-topic-hint">Pick one discussion area for your interview.</p>
       </div>
-      {customTopic && <div className="book-field">
-        <label htmlFor="booking-topic-other">Your discussion area</label>
-        <input id="booking-topic-other" required maxLength={500} value={value.topic}
-          onChange={e => update("topic", e.target.value)} />
-      </div>}
+      <div className="book-field">
+        <label htmlFor="booking-topic-other">Topic of your choice{topicSelectValue === otherTopicOption ? "" : <span className="book-optional"> Optional</span>}</label>
+        <input id="booking-topic-other" required={topicSelectValue === otherTopicOption} maxLength={500} placeholder="Type a topic of your own"
+          aria-describedby="booking-topic-other-hint" value={typedTopic ? value.topic : ""}
+          onChange={e => { setCustomTopic(true); update("topic", e.target.value); }} />
+        <p className="book-hint" id="booking-topic-other-hint">If your topic is not listed, type it here instead of choosing a discussion area.</p>
+      </div>
       <div className="book-fields">
         <div className="book-field">
           <label htmlFor="booking-language">Preferred language <span className="book-optional">Optional</span></label>
